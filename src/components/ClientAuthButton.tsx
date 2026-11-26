@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import AuthButton from './AuthButton';
 
-export default function ClientAuthButton() {
+export default function ClientAuthButton({ compact = false }: { compact?: boolean }) {
   const [session, setSession] = useState<any>(null);
   
   useEffect(() => {
@@ -16,5 +16,5 @@ export default function ClientAuthButton() {
       .catch(err => console.error("Failed to fetch session", err));
   }, []);
 
-  return <AuthButton session={session} />;
+  return <AuthButton session={session} compact={compact} />;
 }

@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 
 export async function GET() {
-  const guard = await requireWorkspaceAdmin();
+  const guard = await requireWorkspaceAdmin({ devOnly: true });
   if (!guard.ok) return guard.response;
 
   try {

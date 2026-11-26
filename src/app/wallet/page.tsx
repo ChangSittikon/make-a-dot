@@ -64,30 +64,29 @@ export default function WalletPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-[#161a1e] font-prompt sm:py-10 transition-colors duration-300">
       <div className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-gray-50 dark:bg-[#161a1e] relative flex flex-col overflow-hidden shadow-2xl text-gray-900 dark:text-gray-100 transition-colors duration-300">
-        <div className="absolute top-4 right-4 z-[60]">
-          <ClientAuthButton />
-        </div>
-
-        {/* Header Tabs */}
-        <header className="px-5 py-4 pt-5 pr-28 flex gap-4 text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1e2329] transition-colors duration-300">
-          <button
-            onClick={() => setActiveTab('OVERVIEW')}
-            className={activeTab === 'OVERVIEW' ? 'text-brand-red font-bold' : ''}
-          >
-            ภาพรวม
-          </button>
-          <button
-            onClick={() => setActiveTab('ESCROW')}
-            className={activeTab === 'ESCROW' ? 'text-brand-red font-bold' : ''}
-          >
-            Escrow รวมล็อต ({rooms.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('HISTORY')}
-            className={activeTab === 'HISTORY' ? 'text-brand-red font-bold' : ''}
-          >
-            ประวัติ ({transactions.length})
-          </button>
+        {/* Header Tabs + Compact Auth (No Overlap) */}
+        <header className="px-4 py-3.5 flex items-center justify-between gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#1e2329] transition-colors duration-300">
+          <div className="flex items-center gap-3 overflow-x-auto scrollable-content min-w-0">
+            <button
+              onClick={() => setActiveTab('OVERVIEW')}
+              className={`whitespace-nowrap shrink-0 pb-0.5 ${activeTab === 'OVERVIEW' ? 'text-brand-red font-bold border-b-2 border-brand-red' : ''}`}
+            >
+              ภาพรวม
+            </button>
+            <button
+              onClick={() => setActiveTab('ESCROW')}
+              className={`whitespace-nowrap shrink-0 pb-0.5 ${activeTab === 'ESCROW' ? 'text-brand-red font-bold border-b-2 border-brand-red' : ''}`}
+            >
+              Escrow รวมล็อต ({rooms.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('HISTORY')}
+              className={`whitespace-nowrap shrink-0 pb-0.5 ${activeTab === 'HISTORY' ? 'text-brand-red font-bold border-b-2 border-brand-red' : ''}`}
+            >
+              ประวัติ ({transactions.length})
+            </button>
+          </div>
+          <ClientAuthButton compact />
         </header>
 
         <main className="flex-1 overflow-y-auto pb-6">
@@ -103,12 +102,20 @@ export default function WalletPage() {
                 />
                 <span>ยอดสินทรัพย์รวมของคุณ</span>
               </span>
-              <Link
-                href="/ecosystem"
-                className="text-[11px] font-bold text-brand-red hover:underline"
-              >
-                ← กลับไปหน้าเชื่อมดอท
-              </Link>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href="/pitch"
+                  className="px-2 py-0.5 rounded-full border border-slate-900 bg-white text-[10px] font-bold text-slate-950 hover:bg-slate-950 hover:text-white transition whitespace-nowrap"
+                >
+                  ภาพรวมดีล & Pitch
+                </Link>
+                <Link
+                  href="/ecosystem"
+                  className="text-[11px] font-bold text-brand-red hover:underline whitespace-nowrap"
+                >
+                  ← เชื่อมดอท
+                </Link>
+              </div>
             </div>
             <div className="flex items-end gap-2">
               <h1 className="text-3xl font-bold tracking-tight text-brand-black dark:text-white font-mono">

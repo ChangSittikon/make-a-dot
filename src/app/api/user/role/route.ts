@@ -15,6 +15,19 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
     }
 
+    const currentUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true },
+    });
+
+    const privilegedRoles = ['GUARANTOR', 'DIRECTOR', 'ADMIN'];
+    if (privilegedRoles.includes(role) && currentUser?.role !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'Forbidden: privileged roles require ADMIN approval' },
+        { status: 403 }
+      );
+    }
+
     const updatedUser = await prisma.user.update({
       where: { id: session.user.id },
       data: { role }

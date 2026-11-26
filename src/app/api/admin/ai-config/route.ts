@@ -32,11 +32,12 @@ export async function GET() {
     });
   }
 
-  // We do not store the API Key in the database for security reasons.
-  // It is pulled from process.env.GOOGLE_GENERATIVE_AI_API_KEY
+  // Never expose raw API secrets over HTTP; return only configuration status.
+  const hasApiKey = Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY);
   return NextResponse.json({
     ...config,
-    apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY || ''
+    hasApiKey,
+    apiKey: hasApiKey ? 'CONFIGURED_IN_ENV' : ''
   });
 }
 
