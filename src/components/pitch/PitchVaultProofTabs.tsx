@@ -21,7 +21,7 @@ export function PitchVaultTab({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl bg-white border border-slate-900 p-4 space-y-3">
+      <div className="rounded-2xl bg-white border border-red-200/80 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-extrabold text-slate-950">
             เลือกช่องทางมูลค่า (4 Value Rails)
@@ -42,15 +42,15 @@ export function PitchVaultTab({
               onClick={() => onPatchSim({ valueRail: rId })}
               className={`px-3 py-1.5 rounded-lg text-[10.5px] font-bold whitespace-nowrap transition border ${
                 sim.valueRail === rId
-                  ? 'bg-slate-950 text-white border-slate-950'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
+                  ? 'bg-brand-red text-white border-brand-red'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-red-200 hover:text-brand-red'
               }`}
             >
               {VALUE_RAILS[rId].label}
             </button>
           ))}
         </div>
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+        <div className="rounded-xl bg-red-50/40 border border-red-100 p-3 space-y-1">
           <div className="text-xs font-bold text-slate-950">{railMeta.title}</div>
           <p className="text-[11px] text-slate-600 leading-relaxed">{railMeta.rule}</p>
         </div>
@@ -65,7 +65,7 @@ export function PitchVaultTab({
         ].map((s) => (
           <div key={s.step} className="px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-6 h-6 rounded-full bg-slate-950 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 rounded-full bg-red-50 border border-red-200 text-brand-red text-[10px] font-extrabold flex items-center justify-center shrink-0">
                 {s.step}
               </span>
               <span className="text-[11.5px] font-semibold text-slate-800 truncate">{s.title}</span>

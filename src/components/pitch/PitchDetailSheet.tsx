@@ -19,7 +19,7 @@ export function PitchDetailSheet({ item, onClose }: PitchDetailSheetProps) {
         onClick={onClose}
         className="absolute inset-0 bg-black/45 backdrop-blur-[2px] animate-fadeIn"
       />
-      <aside className="relative z-10 bg-white border-t border-slate-900 rounded-t-[26px] max-h-[82%] flex flex-col shadow-[0_-16px_48px_rgba(15,23,42,0.18)] animate-slide-up">
+      <aside className="relative z-10 bg-white border-t-2 border-brand-red rounded-t-[26px] max-h-[82%] flex flex-col shadow-[0_-16px_48px_rgba(15,23,42,0.12)] animate-slide-up">
         <div className="px-5 pt-3 pb-3 border-b border-slate-200 shrink-0">
           <div className="w-9 h-1 rounded-full bg-slate-300 mx-auto mb-3" />
           <div className="flex items-start justify-between gap-3">
@@ -72,8 +72,8 @@ export function PitchDetailSheet({ item, onClose }: PitchDetailSheetProps) {
                 key={idx}
                 className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-white px-3 py-2.5"
               >
-                <span className="w-4 h-4 rounded-full bg-slate-950 text-white flex items-center justify-center shrink-0 mt-0.5">
-                  <Check className="w-2.5 h-2.5" strokeWidth={2.6} />
+                <span className="w-4 h-4 rounded-full bg-red-50 border border-red-200 text-brand-red flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-2.5 h-2.5" strokeWidth={2.8} />
                 </span>
                 <span className="text-[11.5px] text-slate-800 leading-relaxed">{b}</span>
               </div>
@@ -81,13 +81,13 @@ export function PitchDetailSheet({ item, onClose }: PitchDetailSheetProps) {
           </div>
         </div>
 
-        <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50/90 flex items-center gap-2 shrink-0">
+        <div className="px-5 py-3.5 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0">
           <Link
             href={`/docs?doc=${item.docSlug}`}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            className="flex-1 py-2.5 px-4 rounded-xl bg-brand-red hover:bg-red-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-[0_6px_18px_rgba(255,26,26,0.22)]"
           >
             <span>{item.docLabel}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-brand-red" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-white" />
           </Link>
         </div>
       </aside>

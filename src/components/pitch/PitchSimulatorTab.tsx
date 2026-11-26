@@ -39,7 +39,7 @@ export function PitchSimulatorTab({
       name: 'ผู้ดำเนินการหลัก',
       sub: 'แยกงบคุมงานชั้น 1 แล้ว',
       pct: metrics.operatorSharePct,
-      color: '#0284C7',
+      color: '#FF1A1A',
       detailId: 'node-makeadot',
     },
     {
@@ -47,7 +47,7 @@ export function PitchSimulatorTab({
       name: 'ระบบ & สวัสดิการ',
       sub: 'Director • ระบบ • กองทุน UBS',
       pct: metrics.systemUbsSharePct,
-      color: '#475569',
+      color: '#334155',
       detailId: 'node-director',
     },
     {
@@ -63,7 +63,7 @@ export function PitchSimulatorTab({
       name: 'ซัพพลายเออร์ / โรงงาน',
       sub: 'สินค้า + โบนัสเครดิต',
       pct: metrics.supplierSharePct,
-      color: '#7C3AED',
+      color: '#0284C7',
       detailId: 'node-vault',
     },
     {
@@ -335,8 +335,8 @@ export function PitchSimulatorTab({
             onClick={() => onChangeSim({ supplierCredit: !sim.supplierCredit })}
             className={`py-2 px-2.5 rounded-xl border text-[10.5px] font-semibold transition ${
               sim.supplierCredit
-                ? 'bg-slate-950 text-white border-slate-950'
-                : 'bg-slate-50 text-slate-600 border-slate-200'
+                ? 'bg-red-50 text-brand-red border-red-200'
+                : 'bg-white text-slate-600 border-slate-200'
             }`}
           >
             เครดิตโรงงาน: {sim.supplierCredit ? 'เปิด' : 'ปิด'}
@@ -346,8 +346,8 @@ export function PitchSimulatorTab({
             onClick={() => onChangeSim({ hasGuarantor: !sim.hasGuarantor })}
             className={`py-2 px-2.5 rounded-xl border text-[10.5px] font-semibold transition ${
               sim.hasGuarantor
-                ? 'bg-slate-950 text-white border-slate-950'
-                : 'bg-slate-50 text-slate-600 border-slate-200'
+                ? 'bg-red-50 text-brand-red border-red-200'
+                : 'bg-white text-slate-600 border-slate-200'
             }`}
           >
             ผู้ค้ำประกัน: {sim.hasGuarantor ? 'มี' : 'ไม่มี'}
@@ -357,10 +357,10 @@ export function PitchSimulatorTab({
 
       <Link
         href="/docs?doc=financial"
-        className="w-full py-2.5 px-4 rounded-xl border border-slate-900 bg-white hover:bg-slate-50 text-slate-950 text-xs font-bold flex items-center justify-between transition"
+        className="w-full py-2.5 px-4 rounded-xl border border-red-200 bg-red-50/70 hover:bg-brand-red hover:text-white text-brand-red text-xs font-bold flex items-center justify-between transition"
       >
         <span>เปิดตารางและสูตรการเงินฉบับทางการ (Financial Model)</span>
-        <ArrowUpRight className="w-4 h-4 text-brand-red" />
+        <ArrowUpRight className="w-4 h-4" />
       </Link>
     </div>
   );
