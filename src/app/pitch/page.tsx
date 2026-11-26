@@ -2,16 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  FileText,
-  Lock,
-  Monitor,
-  Smartphone,
-  ShieldCheck,
-  Cpu,
-  Layers,
-} from 'lucide-react';
+import { ArrowUpRight, FileText, Monitor, Smartphone } from 'lucide-react';
 import { BottomTabBar } from '@/components/shared/BottomTabBar';
 import { PitchHeroCarousel } from '@/components/pitch/PitchHeroCarousel';
 import { PitchSimulatorTab } from '@/components/pitch/PitchSimulatorTab';
@@ -40,16 +31,16 @@ export default function PitchHubPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-100 font-prompt sm:py-6">
+    <div className="flex items-center justify-center min-h-screen bg-[#F1F3F6] font-prompt sm:py-6">
       <div
-        className={`relative bg-[#F8FAFC] flex flex-col overflow-hidden shadow-2xl transition-all duration-300 ${
+        className={`relative bg-[#F6F7F9] flex flex-col overflow-hidden shadow-2xl transition-all duration-300 ${
           viewMode === 'MOBILE'
-            ? 'w-full h-dvh sm:w-[430px] sm:h-[900px] sm:rounded-[44px] sm:border-[12px] sm:border-slate-950'
+            ? 'w-full h-dvh sm:w-[430px] sm:h-[900px] sm:rounded-[44px] sm:border-[12px] sm:border-[#0A0A0B]'
             : 'w-full max-w-[960px] h-dvh sm:h-[880px] sm:rounded-3xl sm:border sm:border-slate-300'
         }`}
       >
-        {/* Top Swiss Brand & Audience Bar */}
-        <header className="shrink-0 bg-white border-b border-slate-200 pt-3.5 pb-2.5 space-y-2.5 z-20">
+        {/* Top New Swiss Brand & Audience Bar */}
+        <header className="shrink-0 bg-white border-b border-slate-200/90 pt-3.5 pb-2.5 space-y-2.5 z-20">
           <div className="px-4 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span
@@ -59,8 +50,8 @@ export default function PitchHubPage() {
               <span className="text-xs font-extrabold tracking-tight text-slate-950 truncate">
                 MAKE A DOT
               </span>
-              <span className="px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[9.5px] font-bold text-slate-600 whitespace-nowrap">
-                INNOVATION HUB
+              <span className="px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[9px] font-bold tracking-wider text-slate-600 whitespace-nowrap">
+                NEW SWISS
               </span>
             </div>
 
@@ -95,7 +86,7 @@ export default function PitchHubPage() {
                 onClick={() => setAudience('INVESTOR')}
                 className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
                   audience === 'INVESTOR'
-                    ? 'bg-slate-950 text-white shadow-xs'
+                    ? 'bg-[#0A0A0B] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-950'
                 }`}
               >
@@ -115,7 +106,7 @@ export default function PitchHubPage() {
             </div>
           </div>
 
-          {/* 5-Slide Interactive Swiss Hero Carousel */}
+          {/* 5-Slide New Swiss Hero Carousel (Opens on Obsidian 3-Ring Anchor) */}
           <PitchHeroCarousel
             audience={audience}
             metrics={metrics}
@@ -139,7 +130,7 @@ export default function PitchHubPage() {
               onClick={() => setActiveTab(t.id)}
               className={`py-1.5 rounded-lg text-[10.5px] font-bold transition whitespace-nowrap ${
                 activeTab === t.id
-                  ? 'bg-slate-950 text-white'
+                  ? 'bg-[#0A0A0B] text-white'
                   : 'bg-slate-50 text-slate-600 hover:text-slate-950 border border-slate-200/80'
               }`}
             >
@@ -151,81 +142,157 @@ export default function PitchHubPage() {
         {/* Main Scrollable Viewport */}
         <main className="flex-1 overflow-y-auto scrollable-content px-4 py-3.5 space-y-3">
           {activeTab === 'OVERVIEW' && (
-            <div className="space-y-3">
-              {/* Role-Specific Value Proposition Card */}
-              <div className="rounded-2xl bg-white border border-slate-900 p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-brand-red">
-                    {audience === 'INVESTOR' ? 'INVESTOR THESIS' : 'DIRECTOR TIER 4 PROPOSITION'}
-                  </span>
-                  <span className="text-[10px] font-semibold text-slate-500">แตะการ์ดเพื่อลงลึก</span>
-                </div>
-                <h1 className="text-sm font-extrabold text-slate-950 leading-snug">
-                  {audience === 'INVESTOR'
-                    ? 'โครงสร้างพื้นฐานเศรษฐกิจ 3 ท่อ ที่ลดความเสี่ยงทิ้งงานด้วยคลังพักมูลค่า 2/3'
-                    : 'เปลี่ยนความเชี่ยวชาญและเครดิตของคุณให้เป็นระบบนิเวศรายได้ 3 ท่อ โดยคงสิทธิ์ IP 70%'}
-                </h1>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setActiveDetailId(audience === 'INVESTOR' ? 'node-vault' : 'node-director')}
-                    className="rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-950 p-2.5 text-left transition"
-                  >
-                    <div className="text-[10px] text-slate-500">
-                      {audience === 'INVESTOR' ? 'ROI โครงการตัวอย่าง' : 'รายได้ Director / เดือน'}
-                    </div>
-                    <div className="text-sm font-extrabold text-brand-red tabular-nums mt-0.5">
-                      {audience === 'INVESTOR'
-                        ? `${metrics.investorRoiPct.toFixed(1)}%`
-                        : fmtCompactThb(metrics.directorTotalMonthly)}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveDetailId('node-openapp')}
-                    className="rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-950 p-2.5 text-left transition"
-                  >
-                    <div className="text-[10px] text-slate-500">สถาปัตยกรรมขยายตัว</div>
-                    <div className="text-sm font-extrabold text-slate-950 mt-0.5">Open Plugin + MCP</div>
-                  </button>
-                </div>
+            <div className="space-y-2.5">
+              {/* Row 1: Two Balanced Semantic Micro-Tint Bento Cards */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveDetailId('node-makeadot')}
+                  style={{
+                    borderColor: 'rgba(2, 132, 199, 0.28)',
+                    background: 'linear-gradient(155deg, rgba(2,132,199,0.06) 0%, #FFFFFF 68%)',
+                  }}
+                  className="rounded-[20px] border p-3.5 text-left flex flex-col justify-between min-h-[112px] active:scale-[0.985] transition"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-2 h-2 rounded-full bg-sky-600" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                  </div>
+                  <div className="my-1.5">
+                    <div className="text-xs font-bold text-slate-950">Make a Dot Core</div>
+                    <div className="text-[9.5px] text-slate-500 mt-0.5">น้องดอท • บอร์ด • 12+1 หมวด</div>
+                  </div>
+                  <div className="flex items-baseline justify-between pt-2 border-t border-slate-900/[0.06]">
+                    <span className="text-sm font-extrabold text-sky-600 tabular-nums">43 งาน</span>
+                    <span className="text-[10.5px] font-bold text-slate-800 tabular-nums">12.51 ลบ.</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveDetailId('node-bigboss')}
+                  style={{
+                    borderColor: 'rgba(109, 40, 217, 0.26)',
+                    background: 'linear-gradient(155deg, rgba(109,40,217,0.06) 0%, #FFFFFF 68%)',
+                  }}
+                  className="rounded-[20px] border p-3.5 text-left flex flex-col justify-between min-h-[112px] active:scale-[0.985] transition"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-2 h-2 rounded-full bg-violet-700" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                  </div>
+                  <div className="my-1.5">
+                    <div className="text-xs font-bold text-slate-950">BigBoss Factory</div>
+                    <div className="text-[9.5px] text-slate-500 mt-0.5">บันไดคู่สร้าง AI & Plugin</div>
+                  </div>
+                  <div className="flex items-baseline justify-between pt-2 border-t border-slate-900/[0.06]">
+                    <span className="text-sm font-extrabold text-violet-700 tabular-nums">9 โมดูล</span>
+                    <span className="text-[10.5px] font-bold text-slate-800">Open MCP</span>
+                  </div>
+                </button>
               </div>
 
-              {/* Interactive Tap-to-Reveal Ecosystem Nodes */}
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { id: 'node-makeadot', label: '01 Make a Dot', sub: 'น้องดอท • บอร์ด • 12+1 หมวด', icon: Layers },
-                  { id: 'node-bigboss', label: '02 BigBoss Factory', sub: 'บันไดคู่สร้าง AI & Plugin', icon: Cpu },
-                  { id: 'node-omnibuild', label: '03 OmniBuild 01', sub: 'ต้นแบบ Director ก่อสร้างฯ', icon: ShieldCheck },
-                  { id: 'node-magnet', label: '04 Digitron & Suno', sub: 'ประตูหน้าบ้าน + แบรนด์เสียง', icon: Lock },
-                ].map((node) => {
-                  const Icon = node.icon;
-                  return (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => setActiveDetailId(node.id)}
-                      className="rounded-2xl bg-white border border-slate-200 hover:border-slate-950 p-3 text-left flex flex-col justify-between min-h-[92px] transition group"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Icon className="w-4 h-4 text-slate-950 group-hover:text-brand-red transition" />
-                        <span className="w-5 h-5 rounded-full border border-slate-200 text-[11px] font-bold text-slate-500 group-hover:border-brand-red group-hover:text-brand-red flex items-center justify-center">
-                          +
-                        </span>
-                      </div>
-                      <div className="mt-2">
-                        <div className="text-xs font-bold text-slate-950">{node.label}</div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{node.sub}</div>
-                      </div>
-                    </button>
-                  );
-                })}
+              {/* Row 2: Asymmetric Bento (Tall Featured Emerald Left + 2 Stacked Right) */}
+              <div className="grid grid-cols-[1.06fr_1fr] gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveDetailId(audience === 'INVESTOR' ? 'node-vault' : 'node-director')
+                  }
+                  style={{
+                    borderColor: 'rgba(5, 150, 105, 0.32)',
+                    background: 'linear-gradient(160deg, rgba(5,150,105,0.07) 0%, #FFFFFF 68%)',
+                  }}
+                  className="rounded-[20px] border p-3.5 text-left flex flex-col justify-between min-h-[196px] active:scale-[0.985] transition"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                  </div>
+
+                  <div className="my-2 space-y-1.5">
+                    <div className="text-[9.5px] font-bold tracking-wider uppercase text-emerald-700">
+                      {audience === 'INVESTOR' ? 'INVESTOR RETURN' : 'DIRECTOR TIER 4'}
+                    </div>
+                    <div className="text-[13px] font-extrabold text-slate-950 leading-snug">
+                      {audience === 'INVESTOR'
+                        ? 'ผู้สนับสนุนทุน & คลังพัก 2/3'
+                        : 'รายได้ Director 3 ท่อ'}
+                    </div>
+                    <div className="text-[10px] text-slate-500 leading-relaxed">
+                      {audience === 'INVESTOR'
+                        ? 'คืนเงินต้นก่อนแบ่งกำไรสุทธิ พร้อมกุญแจอนุมัติ 3 ฝ่าย'
+                        : 'ส่วนแบ่งงานรายวัน + กำกับโครงการ + IP เครื่องมือ 70%'}
+                    </div>
+                  </div>
+
+                  <div className="flex items-baseline justify-between pt-2.5 border-t border-slate-900/[0.07]">
+                    <span className="text-[18px] font-extrabold text-emerald-600 tabular-nums leading-none">
+                      {audience === 'INVESTOR'
+                        ? `${metrics.investorRoiPct.toFixed(1)}%`
+                        : '70% IP'}
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-900 tabular-nums">
+                      {audience === 'INVESTOR'
+                        ? fmtCompactThb(metrics.investorProjectProfit)
+                        : `${fmtCompactThb(metrics.directorTotalMonthly)}/ด.`}
+                    </span>
+                  </div>
+                </button>
+
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveDetailId('node-omnibuild')}
+                    style={{
+                      borderColor: 'rgba(255, 26, 26, 0.28)',
+                      background: 'linear-gradient(155deg, rgba(255,26,26,0.05) 0%, #FFFFFF 68%)',
+                    }}
+                    className="rounded-[20px] border p-3 text-left flex flex-col justify-between min-h-[94px] active:scale-[0.985] transition"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="w-2 h-2 rounded-full bg-brand-red" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                    </div>
+                    <div>
+                      <div className="text-[11.5px] font-bold text-slate-950">OmniBuild 5D Pro</div>
+                      <div className="text-[9.5px] text-slate-500">ต้นแบบ Director สาย 01</div>
+                    </div>
+                    <div className="flex items-baseline justify-between pt-1.5 border-t border-slate-900/[0.06]">
+                      <span className="text-xs font-extrabold text-brand-red">FLAGSHIP</span>
+                      <span className="text-[10px] font-bold text-slate-800">BIM + BOQ</span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveDetailId('node-magnet')}
+                    style={{
+                      borderColor: 'rgba(217, 119, 6, 0.30)',
+                      background: 'linear-gradient(155deg, rgba(217,119,6,0.06) 0%, #FFFFFF 68%)',
+                    }}
+                    className="rounded-[20px] border p-3 text-left flex flex-col justify-between min-h-[94px] active:scale-[0.985] transition"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="w-2 h-2 rounded-full bg-amber-600" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+                    </div>
+                    <div>
+                      <div className="text-[11.5px] font-bold text-slate-950">Digitron 13 & Suno</div>
+                      <div className="text-[9.5px] text-slate-500">ประตูหน้าบ้าน + เสียงแบรนด์</div>
+                    </div>
+                    <div className="flex items-baseline justify-between pt-1.5 border-t border-slate-900/[0.06]">
+                      <span className="text-xs font-extrabold text-amber-600">MAGNET</span>
+                      <span className="text-[10px] font-bold text-slate-800">สายพิเศษ 13</span>
+                    </div>
+                  </button>
+                </div>
               </div>
 
               {/* Gateway to Formal Reports */}
               <Link
                 href="/docs"
-                className="w-full rounded-2xl bg-slate-950 hover:bg-slate-800 text-white p-3.5 flex items-center justify-between transition"
+                className="w-full rounded-2xl bg-[#0A0A0B] hover:bg-slate-800 text-white p-3.5 flex items-center justify-between transition"
               >
                 <div>
                   <div className="text-xs font-bold">ศูนย์เอกสารทางการ (5 ฉบับแยกส่วน)</div>
