@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { BottomTabBar } from '@/components/shared/BottomTabBar';
 import ClientAuthButton from '@/components/ClientAuthButton';
+import MultiRailVaultDemoPanel from '@/components/wallet/MultiRailVaultDemoPanel';
 
 export default function WalletPage() {
   const [activeTab, setActiveTab] = useState<'OVERVIEW' | 'ESCROW' | 'HISTORY'>('OVERVIEW');
@@ -239,6 +240,12 @@ export default function WalletPage() {
               </div>
             </div>
           </div>
+
+          {(activeTab === 'OVERVIEW' || activeTab === 'ESCROW') && (
+            <div className="mt-4 px-4">
+              <MultiRailVaultDemoPanel />
+            </div>
+          )}
 
           {/* Active Group-Buy Escrow Rooms & OEM POs */}
           {(activeTab === 'OVERVIEW' || activeTab === 'ESCROW') && (

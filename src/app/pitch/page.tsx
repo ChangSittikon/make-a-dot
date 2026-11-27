@@ -160,10 +160,10 @@ export default function PitchHubPage() {
                   </div>
                   <div className="my-1.5">
                     <div className="text-xs font-bold text-slate-950">Make a Dot Core</div>
-                    <div className="text-[9.5px] text-slate-500 mt-0.5">น้องดอท • บอร์ด • 12+1 หมวด</div>
+                    <div className="text-[9.5px] text-slate-500 mt-0.5">น้องดอท • บอร์ด • Sandbox Seed</div>
                   </div>
                   <div className="flex items-baseline justify-between pt-2 border-t border-slate-100">
-                    <span className="text-sm font-extrabold text-brand-red tabular-nums">43 งาน</span>
+                    <span className="text-sm font-extrabold text-brand-red tabular-nums">43 งานจำลอง (Seed)</span>
                     <span className="text-[10.5px] font-bold text-slate-800 tabular-nums">12.51 ลบ.</span>
                   </div>
                 </button>

@@ -26,7 +26,7 @@ import { ProductChain } from '@/components/ecosystem/production/types';
 /* Tab Header Bar Items */
 const MAIN_TABS = [
 
-  { id: 'ND_TOOLS', label: 'เชื่อมดอท & ดีมานด์', icon: 'fa-solid fa-cubes', badge: 'N-D Hub' },
+  { id: 'ND_TOOLS', label: 'เชื่อมดอท', icon: 'fa-solid fa-cubes', badge: 'N-D Hub' },
   { id: 'CAPITAL', label: 'ทำทุน', icon: 'fa-solid fa-coins', badge: 'Cap Table' },
   { id: 'PRODUCTION', label: 'ทำผลิต', icon: 'fa-solid fa-industry', badge: 'Production' },
   { id: 'CITY', label: 'ทำเมือง', icon: 'fa-solid fa-city', badge: 'City' },

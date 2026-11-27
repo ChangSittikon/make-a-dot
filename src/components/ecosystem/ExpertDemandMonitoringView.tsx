@@ -154,7 +154,7 @@ export const ExpertDemandMonitoringView: React.FC<ExpertDemandMonitoringViewProp
   }, [bounties]);
 
   return (
-    <div className="w-full space-y-4 font-prompt">
+    <div className="w-full space-y-4 font-prompt pb-8">
       {/* Header Banner - Swiss Style */}
       <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
         <div className="relative z-10">
@@ -175,7 +175,7 @@ export const ExpertDemandMonitoringView: React.FC<ExpertDemandMonitoringViewProp
             มอนิเตอร์ดีมานด์ผู้เชี่ยวชาญ
           </h2>
           <p className="text-xs text-white/90 mt-1 leading-relaxed">
-            ดูความต้องการของ Requester (อาชีพ, ทักษะเฉพาะทาง Step 5) เพื่อปรับกลยุทธ์แพลตฟอร์มแบบเรียลไทม์
+            ดูความต้องการของผู้คนที่ประสบปัญหาแล้วต้องการใครช่วยเหลือ (อาชีพ, ทักษะเฉพาะทาง )
           </p>
         </div>
         <i className="fa-solid fa-user-gear absolute -right-3 -bottom-3 text-7xl text-white/10 pointer-events-none"></i>
@@ -218,27 +218,24 @@ export const ExpertDemandMonitoringView: React.FC<ExpertDemandMonitoringViewProp
         </div>
       ) : activeTab === 'OVERVIEW' ? (
         <div className="space-y-4 animate-fade-in">
-          {/* Executive Metrics Grid */}
+          {/* Executive Metrics Grid - Swiss Grid Clean Style */}
           <div className="grid grid-cols-2 gap-2.5">
-            {/* Total Quests */}
-            <div className="bg-brand-black text-white p-3.5 rounded-2xl shadow-xs relative overflow-hidden">
-              <div className="relative z-10">
-                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
-                  เควสต์ทั้งหมด
-                </p>
-                <p className="text-xl font-black">
-                  {summary?.totalBounties || 0}{' '}
-                  <span className="text-xs font-normal text-gray-400">งาน</span>
-                </p>
-                <p className="text-[10px] text-emerald-400 font-medium mt-0.5">
-                  <i className="fa-solid fa-check mr-1"></i>ในระบบทั้งหมด
-                </p>
-              </div>
-              <i className="fa-solid fa-layer-group absolute -right-2 -bottom-2 text-4xl text-white/5"></i>
+            {/* Total Quests - Clean Swiss White Card */}
+            <div className="bg-white dark:bg-[#131926] border border-gray-200 dark:border-gray-800 p-3.5 rounded-2xl shadow-2xs">
+              <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider mb-0.5">
+                เควสต์ทั้งหมด
+              </p>
+              <p className="text-xl font-black text-gray-900 dark:text-white">
+                {summary?.totalBounties || 0}{' '}
+                <span className="text-xs font-normal text-gray-400">งาน</span>
+              </p>
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                <i className="fa-solid fa-check mr-1"></i>ในระบบทั้งหมด
+              </p>
             </div>
 
-            {/* Tagged Rate */}
-            <div className="bg-red-50 dark:bg-brand-red/10 border border-red-100 dark:border-brand-red/20 p-3.5 rounded-2xl relative overflow-hidden">
+            {/* Tagged Rate - Premium with Background Circle Accent */}
+            <div className="bg-red-50/70 dark:bg-brand-red/10 border border-red-100 dark:border-brand-red/20 p-3.5 rounded-2xl relative overflow-hidden shadow-2xs">
               <div className="relative z-10">
                 <p className="text-[10px] text-brand-red font-bold uppercase tracking-wider mb-0.5">
                   ระบุผู้เชี่ยวชาญแล้ว
@@ -250,12 +247,13 @@ export const ExpertDemandMonitoringView: React.FC<ExpertDemandMonitoringViewProp
                   {summary?.taggedCount || 0} จาก {summary?.totalBounties || 0} งาน
                 </p>
               </div>
+              <div className="absolute -bottom-8 -right-8 w-24 h-24 rounded-full bg-red-200/40 dark:bg-red-500/10 pointer-events-none" />
               <i className="fa-solid fa-user-tag absolute -right-2 -bottom-2 text-4xl text-brand-red/10"></i>
             </div>
 
-            {/* Total Prize Pool */}
-            <div className="bg-gray-50 dark:bg-[#181a1f] border border-gray-100 dark:border-gray-800 p-3.5 rounded-2xl">
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
+            {/* Total Prize Pool - Clean Swiss White Card */}
+            <div className="bg-white dark:bg-[#131926] border border-gray-200 dark:border-gray-800 p-3.5 rounded-2xl shadow-2xs">
+              <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider mb-0.5">
                 งบค่าตอบแทนรวม
               </p>
               <p className="text-base font-black text-gray-900 dark:text-white font-mono">
@@ -266,9 +264,9 @@ export const ExpertDemandMonitoringView: React.FC<ExpertDemandMonitoringViewProp
               </p>
             </div>
 
-            {/* Pending Matching */}
-            <div className="bg-gray-50 dark:bg-[#181a1f] border border-gray-100 dark:border-gray-800 p-3.5 rounded-2xl">
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">
+            {/* Pending Matching - Clean Swiss White Card */}
+            <div className="bg-white dark:bg-[#131926] border border-gray-200 dark:border-gray-800 p-3.5 rounded-2xl shadow-2xs">
+              <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider mb-0.5">
                 รอผู้เชี่ยวชาญ
               </p>
               <p className="text-base font-black text-amber-600 dark:text-amber-400 font-mono">

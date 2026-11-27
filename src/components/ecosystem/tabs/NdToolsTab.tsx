@@ -7,7 +7,6 @@ import { HIGHLIGHT_TOOLS, UNIVERSAL_CORE_TOOLS } from '@/lib/ecosystem-tools/nd-
 import { CONSTRUCTION_TOOLS, OTHER_INDUSTRIES_TOOLS } from '@/lib/ecosystem-tools/specialized-industry-registry';
 import { NdHumanStateBar } from '../NdHumanStateBar';
 import { ToolInteractiveModal } from '../ToolInteractiveModal';
-import { ExpertDemandMonitoringView } from '../ExpertDemandMonitoringView';
 import {
   Sparkles,
   Layers,
@@ -57,7 +56,8 @@ interface NdToolsTabProps {
 
 export const NdToolsTab: React.FC<NdToolsTabProps> = ({ initialSubTab = 'highlight' }) => {
   const searchParams = useSearchParams();
-  const urlSubTab = searchParams ? (searchParams.get('subtab') || initialSubTab) : initialSubTab;
+  const rawSubTab = searchParams ? (searchParams.get('subtab') || initialSubTab) : initialSubTab;
+  const urlSubTab = rawSubTab === 'demand' ? 'highlight' : rawSubTab;
   const [activeSidebarTab, setActiveSidebarTab] = useState<string>(urlSubTab);
   const [selectedTool, setSelectedTool] = useState<EcosystemTool | null>(null);
 
@@ -68,7 +68,6 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({ initialSubTab = 'highlig
   });
 
   const sidebarItems = [
-    { id: 'demand', label: 'ดีมานด์', icon: TrendingUp, desc: 'มอนิเตอร์ดีมานด์ผู้เชี่ยวชาญ' },
     { id: 'highlight', label: 'เชื่อมดอท', icon: Sparkles, desc: '6 เครื่องยนต์เอกลักษณ์' },
     { id: 'universal', label: 'เครื่องมือสากล', icon: Layers, desc: 'D2.01 - D2.08' },
     { id: 'construction', label: '01 ก่อสร้าง/อสังหาฯ', icon: Building, desc: 'D3.01.00 - D3.01.07' },
@@ -147,12 +146,9 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({ initialSubTab = 'highlig
         {/* Right Content Area */}
         <main className="flex-1 min-w-0 overflow-y-auto pb-24 bg-white dark:bg-[#0F172A] p-3 sm:p-5 space-y-4">
           
-          {activeSidebarTab === 'demand' ? (
-            <ExpertDemandMonitoringView />
-          ) : (
-            <div className="space-y-4 animate-fade-in">
-              
-              {/* Category Governance Header */}
+          <div className="space-y-4 animate-fade-in">
+            
+            {/* Category Governance Header */}
               <div className="bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-gray-800 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-2xs">
                 <div>
                   <div className="flex items-center gap-2">
@@ -200,7 +196,6 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({ initialSubTab = 'highlig
               </div>
 
             </div>
-          )}
 
         </main>
       </div>

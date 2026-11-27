@@ -1,9 +1,21 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lock, Sparkles, Layers } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Lock, LockOpen } from 'lucide-react';
 import { AudienceMode, ThreeStreamMetrics } from './types';
-import { fmtCompactThb } from './data';
+import {
+  HERO_CARD_H,
+  RingFocus,
+  SLIDE_COUNT,
+  SLIDE_TITLES,
+  SlideFuture,
+  SlideNetwork,
+  SlideProof,
+  SlideSplit,
+  SlideVault,
+  computeSplit,
+  getDotAnchors,
+} from './PitchHeroSlides';
 
 interface PitchHeroCarouselProps {
   audience: AudienceMode;
@@ -11,373 +23,249 @@ interface PitchHeroCarouselProps {
   onOpenDetail: (detailId: string) => void;
 }
 
-const SLIDE_LABELS = [
-  'วงแหวนซ้อน 3 ชั้น',
-  'แผนผังทั้งเครือ',
-  'คลังพัก 2/3',
-  'หลักฐานของจริง',
-  'เข็มทิศอนาคต',
-];
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const EASE = 'cubic-bezier(0.32,0.72,0,1)';
+const FOCUS_ORDER: RingFocus[] = ['TOTAL', 'COST', 'PARTNER', 'SYSTEM'];
 
-export function PitchHeroCarousel({
-  audience,
-  metrics,
-  onOpenDetail,
-}: PitchHeroCarouselProps) {
+/**
+ * New Swiss hero. Signature gimmick: ONE living red dot ("Nong Dot") floats above
+ * the five cards and physically travels with the swipe — it stretches like liquid
+ * mid-flight, then lands as a different instrument on each slide
+ * (gauge core → network hub → vault lock → live beacon → radar origin).
+ */
+export function PitchHeroCarousel({ audience, metrics, onOpenDetail }: PitchHeroCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [slide, setSlide] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [cardW, setCardW] = useState(396);
+  const [focus, setFocus] = useState<RingFocus>('TOTAL');
+  const [vaultKeys, setVaultKeys] = useState<string[]>(['funder']);
+  const [pulse, setPulse] = useState<{ n: number; kind: 'squish' | 'shake' }>({ n: 0, kind: 'squish' });
 
-  const goTo = (idx: number) => {
-    const clamped = Math.max(0, Math.min(SLIDE_LABELS.length - 1, idx));
-    setSlide(clamped);
-    if (trackRef.current) {
-      trackRef.current.scrollTo({
-        left: clamped * trackRef.current.clientWidth,
-        behavior: 'smooth',
-      });
-    }
-  };
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const measure = () => setCardW(Math.max(260, el.clientWidth - 32));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const rows = useMemo(() => computeSplit(metrics, audience), [metrics, audience]);
+  const anchors = getDotAnchors(cardW);
+  const slide = Math.round(progress);
+  const unlocked = vaultKeys.length >= 2;
 
   const handleScroll = () => {
-    if (!trackRef.current || !trackRef.current.clientWidth) return;
-    const nextIdx = Math.round(trackRef.current.scrollLeft / trackRef.current.clientWidth);
-    if (nextIdx !== slide && nextIdx >= 0 && nextIdx < SLIDE_LABELS.length) {
-      setSlide(nextIdx);
+    const el = trackRef.current;
+    if (!el || !el.clientWidth) return;
+    setProgress(Math.min(SLIDE_COUNT - 1, Math.max(0, el.scrollLeft / el.clientWidth)));
+  };
+
+  const goTo = (idx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(SLIDE_COUNT - 1, idx));
+    el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
+  };
+
+  const bump = (kind: 'squish' | 'shake' = 'squish') => setPulse((p) => ({ n: p.n + 1, kind }));
+  const openSoon = (id: string) => window.setTimeout(() => onOpenDetail(id), 220);
+
+  const handleDotTap = (idx: number) => {
+    if (idx === 0) {
+      setFocus((f) => FOCUS_ORDER[(FOCUS_ORDER.indexOf(f) + 1) % FOCUS_ORDER.length]);
+      bump();
+    } else if (idx === 1) {
+      bump();
+      openSoon('node-makeadot');
+    } else if (idx === 2) {
+      if (unlocked) {
+        bump();
+        openSoon('node-vault');
+      } else {
+        bump('shake');
+      }
+    } else if (idx === 3) {
+      bump();
+      openSoon('node-makeadot');
+    } else {
+      bump();
+      openSoon('node-openapp');
     }
   };
 
-  const dotGridRedStyle: React.CSSProperties = {
-    backgroundImage: 'radial-gradient(rgba(255,26,26,0.12) 1px, transparent 1px)',
-    backgroundSize: '15px 15px',
-  };
+  const toggleKey = (id: string) =>
+    setVaultKeys((prev) => (prev.includes(id) ? prev.filter((k) => k !== id) : [...prev, id]));
 
-  const costPct = Math.round((metrics.projectTotalCost / Math.max(1, metrics.projectContract)) * 100);
-  const partnerPct = 100 - metrics.systemUbsSharePct;
-  const partnerAmt = metrics.projectNetProfit * (partnerPct / 100);
-  const sysAmt = metrics.projectNetProfit * (metrics.systemUbsSharePct / 100);
+  /* ---- Living dot physics: interpolate between slide anchors by scroll progress ---- */
+  const i0 = Math.floor(progress);
+  const i1 = Math.min(SLIDE_COUNT - 1, i0 + 1);
+  const f = progress - i0;
+  const a0 = anchors[i0];
+  const a1 = anchors[i1];
+  const stretch = Math.sin(Math.PI * f);
+  const d = lerp(a0.d, a1.d, f);
+  const dotW = d * (1 + 0.32 * stretch);
+  const dotH = d * (1 - 0.1 * stretch);
+  const dotX = 16 + lerp(a0.x, a1.x, f) - dotW / 2;
+  const dotY = lerp(a0.y, a1.y, f) - dotH / 2;
+  const labelOpacity = Math.max(0, 1 - Math.abs(progress - slide) * 4);
+  const dotColor = slide === 2 && unlocked ? '#059669' : '#FF1A1A';
+  const dotShadow =
+    slide === 2 && unlocked ? '0 10px 24px -8px rgba(5,150,105,0.55)' : '0 10px 24px -8px rgba(255,26,26,0.55)';
+
+  const focusRow = rows.find((r) => r.key === focus);
+  const dotLabel = (() => {
+    if (slide === 0) {
+      return focusRow ? (
+        <>
+          <span className="w-1.5 h-1.5 rounded-full mb-1 ring-1 ring-white" style={{ backgroundColor: focusRow.color }} />
+          <span className="text-[18px] font-black tabular-nums tracking-tight">{focusRow.dotValue}</span>
+          <span className="text-[8px] font-semibold mt-1 opacity-90">{focusRow.amt}</span>
+        </>
+      ) : (
+        <>
+          <span className="text-[19px] font-black tabular-nums tracking-tight">
+            {(metrics.projectContract / 1_000_000).toFixed(2)}
+          </span>
+          <span className="text-[8px] font-semibold mt-1 opacity-90">ล้านบาท · มูลค่าดีล</span>
+        </>
+      );
+    }
+    if (slide === 1) {
+      return (
+        <>
+          <span className="text-[15px] font-black tabular-nums tracking-tight">12+1</span>
+          <span className="text-[7.5px] font-semibold mt-0.5 opacity-90">สายงาน</span>
+        </>
+      );
+    }
+    if (slide === 2) {
+      return (
+        <>
+          {unlocked ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
+          <span className="text-[10px] font-extrabold tabular-nums mt-1">{vaultKeys.length}/3</span>
+        </>
+      );
+    }
+    return null;
+  })();
+
+  const pulseAnim =
+    pulse.n === 0
+      ? undefined
+      : pulse.kind === 'shake'
+        ? `madDotShake 420ms ${EASE}`
+        : `madDotSquish 520ms ${EASE}`;
 
   return (
     <div className="space-y-2">
-      <div
-        ref={trackRef}
-        onScroll={handleScroll}
-        className="flex overflow-x-auto snap-x snap-mandatory scrollable-content"
-      >
-        {/* SLIDE 1: AIRY NEW SWISS 70/20/5/5 — WHITE + BRAND RED CONCENTRIC 3-RING CARD */}
-        <div className="w-full shrink-0 snap-center px-4">
+      <style>{`
+        @keyframes madDotPing { 0% { transform: scale(1); opacity: .22 } 70%, 100% { transform: scale(1.3); opacity: 0 } }
+        @keyframes madDotSquish { 0% { transform: scale(1,1) } 30% { transform: scale(1.16,.84) } 55% { transform: scale(.93,1.07) } 80% { transform: scale(1.02,.98) } 100% { transform: scale(1,1) } }
+        @keyframes madDotShake { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(6px) } 60% { transform: translateX(-3px) } 80% { transform: translateX(3px) } }
+        @media (prefers-reduced-motion: reduce) { .mad-anim { animation: none !important } }
+      `}</style>
+
+      <div className="relative">
+        <div
+          ref={trackRef}
+          onScroll={handleScroll}
+          className="flex overflow-x-auto snap-x snap-mandatory scrollable-content"
+        >
+          <SlideSplit
+            w={cardW}
+            anchor={anchors[0]}
+            rows={rows}
+            focus={focus}
+            onFocus={setFocus}
+            onOpenDetail={onOpenDetail}
+            onDotTap={() => handleDotTap(0)}
+          />
+          <SlideNetwork w={cardW} anchor={anchors[1]} onOpenDetail={onOpenDetail} onDotTap={() => handleDotTap(1)} />
+          <SlideVault
+            w={cardW}
+            anchor={anchors[2]}
+            keys={vaultKeys}
+            onToggleKey={toggleKey}
+            onOpenDetail={onOpenDetail}
+            onDotTap={() => handleDotTap(2)}
+          />
+          <SlideProof w={cardW} anchor={anchors[3]} onOpenDetail={onOpenDetail} onDotTap={() => handleDotTap(3)} />
+          <SlideFuture w={cardW} anchor={anchors[4]} onOpenDetail={onOpenDetail} onDotTap={() => handleDotTap(4)} />
+        </div>
+
+        {/* The living Nong Dot — pointer-events none so swipes pass straight through */}
+        <div
+          aria-hidden
+          className="absolute pointer-events-none z-10"
+          style={{ left: dotX, top: dotY, width: dotW, height: dotH, maxHeight: HERO_CARD_H }}
+        >
+          <span
+            className="mad-anim absolute inset-0 rounded-full"
+            style={{ backgroundColor: dotColor, animation: `madDotPing 2.8s ${EASE} infinite` }}
+          />
           <div
+            key={pulse.n}
+            className="mad-anim relative w-full h-full rounded-full flex flex-col items-center justify-center text-white overflow-hidden"
             style={{
-              background: 'linear-gradient(145deg, #FFF5F5 0%, #FFFFFF 55%, #FFFFFF 100%)',
+              backgroundColor: dotColor,
+              boxShadow: dotShadow,
+              transition: 'background-color 320ms ease, box-shadow 320ms ease',
+              animation: pulseAnim,
             }}
-            className="rounded-[22px] border border-red-200/80 p-3.5 h-[172px] flex items-center gap-3 shadow-[0_6px_22px_rgba(255,26,26,0.06)]"
           >
-            <div className="relative w-[114px] h-[114px] shrink-0 flex items-center justify-center">
-              <svg viewBox="0 0 116 116" className="w-full h-full">
-                <circle cx="58" cy="58" r="48" fill="none" stroke="#FEE2E2" strokeWidth="8.5" />
-                <circle
-                  cx="58"
-                  cy="58"
-                  r="48"
-                  fill="none"
-                  stroke="#FF1A1A"
-                  strokeWidth="8.5"
-                  strokeLinecap="round"
-                  strokeDasharray={`${Math.round((costPct / 100) * 301)} 301`}
-                  transform="rotate(-90 58 58)"
-                />
-                <circle cx="58" cy="58" r="35.5" fill="none" stroke="#ECFDF5" strokeWidth="8.5" />
-                <circle
-                  cx="58"
-                  cy="58"
-                  r="35.5"
-                  fill="none"
-                  stroke="#059669"
-                  strokeWidth="8.5"
-                  strokeLinecap="round"
-                  strokeDasharray={`${Math.round((partnerPct / 100) * 223)} 223`}
-                  transform="rotate(-90 58 58)"
-                />
-                <circle cx="58" cy="58" r="23" fill="none" stroke="#F1F5F9" strokeWidth="8.5" />
-                <circle
-                  cx="58"
-                  cy="58"
-                  r="23"
-                  fill="none"
-                  stroke="#0284C7"
-                  strokeWidth="8.5"
-                  strokeLinecap="round"
-                  strokeDasharray={`${Math.round((metrics.systemUbsSharePct / 100) * 145)} 145`}
-                  transform="rotate(-90 58 58)"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                <span className="text-[12.5px] font-extrabold text-slate-950 tabular-nums leading-tight">
-                  {(metrics.projectContract / 1_000_000).toFixed(2)}
-                </span>
-                <span className="text-[9px] font-medium text-slate-500">ลบ.</span>
-              </div>
+            <div className="flex flex-col items-center leading-none" style={{ opacity: labelOpacity }}>
+              {dotLabel}
             </div>
-
-            <div className="flex-1 min-w-0 space-y-1.5">
-              <button
-                type="button"
-                onClick={() => onOpenDetail('node-vault')}
-                className="w-full rounded-xl bg-white hover:bg-red-50/40 border border-red-200/80 px-2.5 py-1.5 flex items-center justify-between text-left transition"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500">
-                    <span className="w-1.5 h-1.5 rounded-full bg-brand-red shrink-0" />
-                    <span className="truncate">กันต้นทุน ({costPct}%)</span>
-                  </div>
-                  <div className="text-[12px] font-extrabold text-brand-red tabular-nums">
-                    {fmtCompactThb(metrics.projectTotalCost)}
-                  </div>
-                </div>
-                <span className="text-red-300 text-xs">›</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenDetail(audience === 'INVESTOR' ? 'node-vault' : 'node-director')}
-                className="w-full rounded-xl bg-white hover:bg-emerald-50/40 border border-slate-200 px-2.5 py-1.5 flex items-center justify-between text-left transition"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                    <span className="truncate">
-                      {audience === 'INVESTOR'
-                        ? `พันธมิตรดีล (${partnerPct}%)`
-                        : 'รายได้ Director 3 ท่อ/ด.'}
-                    </span>
-                  </div>
-                  <div className="text-[12px] font-extrabold text-emerald-700 tabular-nums">
-                    {fmtCompactThb(
-                      audience === 'INVESTOR' ? partnerAmt : metrics.directorTotalMonthly
-                    )}
-                  </div>
-                </div>
-                <span className="text-slate-300 text-xs">›</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenDetail('node-openapp')}
-                className="w-full rounded-xl bg-white hover:bg-sky-50/40 border border-slate-200 px-2.5 py-1.5 flex items-center justify-between text-left transition"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[9.5px] text-slate-500">
-                    <span className="w-1.5 h-1.5 rounded-full bg-sky-600 shrink-0" />
-                    <span className="truncate">ระบบ & UBS ({metrics.systemUbsSharePct}%)</span>
-                  </div>
-                  <div className="text-[12px] font-extrabold text-slate-900 tabular-nums">
-                    {fmtCompactThb(sysAmt)}
-                  </div>
-                </div>
-                <span className="text-slate-300 text-xs">›</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* SLIDE 2: CONSTELLATION MAP (WHITE + RED DOT-GRID) */}
-        <div className="w-full shrink-0 snap-center px-4">
-          <div
-            style={dotGridRedStyle}
-            className="rounded-[22px] bg-white border border-red-200/80 p-3.5 h-[172px] flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-slate-950 tracking-tight">
-                02 // แผนผังเชื่อมระบบทั้งเครือ (แตะโหนด)
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-brand-red text-white text-[9px] font-bold">
-                TWIN ENGINE
-              </span>
-            </div>
-
-            <svg viewBox="0 0 340 84" className="w-full h-[86px] overflow-visible">
-              <line x1="88" y1="42" x2="122" y2="42" stroke="#FF1A1A" strokeWidth="1.5" strokeDasharray="3 3" />
-              <line x1="214" y1="42" x2="246" y2="42" stroke="#FF1A1A" strokeWidth="1.5" strokeDasharray="3 3" />
-
-              <g onClick={() => onOpenDetail('node-magnet')} className="cursor-pointer">
-                <rect x="2" y="18" width="86" height="48" rx="13" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.3" />
-                <circle cx="14" cy="32" r="3" fill="#D97706" />
-                <text x="22" y="35" fill="#111111" fontSize="9.5" fontWeight="700">Digitron 13</text>
-                <text x="12" y="51" fill="#64748B" fontSize="8">ประตูหน้าบ้าน + สื่อ</text>
-              </g>
-
-              <g onClick={() => onOpenDetail('node-makeadot')} className="cursor-pointer">
-                <rect x="122" y="10" width="92" height="58" rx="14" fill="#FF1A1A" stroke="#FF1A1A" strokeWidth="1.5" />
-                <circle cx="136" cy="26" r="3.5" fill="#FFFFFF" />
-                <text x="145" y="29" fill="#FFFFFF" fontSize="10" fontWeight="700">Make a Dot</text>
-                <text x="134" y="45" fill="#FEE2E2" fontSize="8">บอร์ด • เชื่อมดอท</text>
-                <text x="134" y="57" fill="#FFFFFF" fontSize="8" fontWeight="600">12+1 อุตสาหกรรม</text>
-              </g>
-
-              <g onClick={() => onOpenDetail('node-bigboss')} className="cursor-pointer">
-                <rect x="246" y="18" width="92" height="48" rx="13" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.3" />
-                <circle cx="258" cy="32" r="3" fill="#0284C7" />
-                <text x="266" y="35" fill="#111111" fontSize="9.5" fontWeight="700">BigBoss</text>
-                <text x="256" y="51" fill="#64748B" fontSize="8">โรงงาน AI & Plugin</text>
-              </g>
-            </svg>
-
-            <div className="flex items-center justify-between text-[10px] pt-1 border-t border-slate-100">
-              <button type="button" onClick={() => onOpenDetail('node-omnibuild')} className="font-semibold text-slate-900 hover:text-brand-red transition">
-                ต้นแบบสาย 01: OmniBuild 5D Pro ›
-              </button>
-              <button type="button" onClick={() => onOpenDetail('node-openapp')} className="font-bold text-brand-red">
-                Open MCP ›
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* SLIDE 3: PROTECTED VAULT 2/3 & 4 VALUE RAILS */}
-        <div className="w-full shrink-0 snap-center px-4">
-          <div className="rounded-[22px] bg-white border border-red-200/80 p-3.5 h-[172px] flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-950 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-brand-red" />
-                03 // คลังพักมูลค่า 2/3 & 4 ช่องทาง
-              </span>
-              <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-brand-red border border-red-200">
-                SAFE VAULT
-              </span>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {[
-                { label: 'เงินโอน', dot: '#0284C7' },
-                { label: 'เงินสด', dot: '#D97706' },
-                { label: 'USDT', dot: '#059669' },
-                { label: 'Dot Coin', dot: '#FF1A1A' },
-              ].map((r) => (
-                <div key={r.label} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2 text-center">
-                  <span className="w-2 h-2 rounded-full inline-block mb-1" style={{ backgroundColor: r.dot }} />
-                  <div className="text-[10px] font-bold text-slate-900">{r.label}</div>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenDetail('node-vault')}
-              className="w-full py-1.5 px-3 rounded-xl bg-brand-red hover:bg-red-600 text-white text-[10.5px] font-semibold flex items-center justify-between transition"
-            >
-              <span>ดูกลไกกุญแจ 3 ฝ่าย และสวัสดิการ UBS ขั้นต่ำ 10%</span>
-              <span>›</span>
-            </button>
-          </div>
-        </div>
-
-        {/* SLIDE 4: LIVE PROOF TELEMETRY */}
-        <div className="w-full shrink-0 snap-center px-4">
-          <div className="rounded-[22px] bg-white border border-red-200/80 p-3.5 h-[172px] flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-950 flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-brand-red" />
-                04 // หลักฐานของจริงที่รันแล้ว
-              </span>
-              <span className="text-[9.5px] font-bold text-emerald-700">VERIFIED</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onOpenDetail('node-makeadot')}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-left hover:border-brand-red transition"
-              >
-                <div className="text-[9.5px] text-slate-500">Make a Dot DB จริง</div>
-                <div className="text-xs font-extrabold text-slate-950 mt-0.5">43 เควสต์ / 12.51 ลบ.</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenDetail('node-omnibuild')}
-                className="rounded-xl border border-red-200 bg-red-50/50 p-2.5 text-left hover:border-brand-red transition"
-              >
-                <div className="text-[9.5px] text-slate-500">Director 01 Flagship</div>
-                <div className="text-xs font-extrabold text-brand-red mt-0.5">OmniBuild 5D Pro</div>
-              </button>
-            </div>
-            <div className="text-[10px] text-slate-600 flex items-center justify-between pt-1 border-t border-slate-100">
-              <span>+ BigBoss Factory (9 โมดูล) + Digitron AI + Suno</span>
-              <button type="button" onClick={() => onOpenDetail('node-magnet')} className="font-bold text-brand-red">
-                รายละเอียด ›
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* SLIDE 5: ROADMAP & MYSTERY DOTS */}
-        <div className="w-full shrink-0 snap-center px-4">
-          <div
-            style={dotGridRedStyle}
-            className="rounded-[22px] bg-white border border-red-200/80 p-3.5 h-[172px] flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-slate-950 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-brand-red" />
-                05 // วันนี้ vs ดอทปริศนาแห่งอนาคต
-              </span>
-              <span className="text-[9px] font-bold text-brand-red">NEW SWISS</span>
-            </div>
-            <div className="space-y-1.5">
-              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-1.5 flex items-center justify-between text-[10.5px]">
-                <span className="font-bold text-slate-950">วันนี้ (Phase 1–3)</span>
-                <span className="text-slate-600">12+1 หมวด • Vault 2/3 • Open Plugin</span>
-              </div>
-              <div className="rounded-xl bg-red-50/70 border border-red-200 px-3 py-1.5 flex items-center justify-between text-[10.5px]">
-                <span className="font-bold text-brand-red">Mystery Dots 01–04</span>
-                <span className="text-slate-700">Synergy Engine • Oracle of Success</span>
-              </div>
-            </div>
-            <button type="button" onClick={() => onOpenDetail('node-openapp')} className="text-[10.5px] font-bold text-brand-red text-left">
-              ดูแผนสถาปัตยกรรมรองรับอนาคตและ MCP ›
-            </button>
           </div>
         </div>
       </div>
 
-      {/* Airy Red-Accented Indicator Bar (Zero Black Slabs) */}
-      <div className="px-4 flex items-center justify-between gap-2">
+      {/* Swiss ruler: hairline scale, numbered ticks, red dot glides with the swipe */}
+      <div className="px-4 flex items-center gap-3">
         <button
           type="button"
           onClick={() => goTo(slide - 1)}
           aria-label="สไลด์ก่อนหน้า"
-          className="w-6 h-6 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-brand-red hover:text-brand-red flex items-center justify-center transition"
+          className="w-6 h-6 rounded-full border border-slate-900/12 bg-white text-slate-600 hover:border-brand-red hover:text-brand-red flex items-center justify-center shrink-0 transition"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
 
-        <div className="flex items-center gap-1.5">
-          {SLIDE_LABELS.map((label, idx) =>
-            idx === slide ? (
-              <button
-                key={label}
-                type="button"
-                onClick={() => goTo(idx)}
-                className="h-[22px] px-2.5 rounded-full bg-red-50 border border-red-200 text-brand-red text-[10px] font-bold flex items-center gap-1.5"
+        <div className="relative flex-1 h-[26px] mx-2">
+          <div className="absolute left-0 right-0 top-[7px] h-px bg-slate-900/15" />
+          {SLIDE_TITLES.map((title, i) => (
+            <button
+              key={title}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={title}
+              className="absolute top-0 -translate-x-1/2 px-2 flex flex-col items-center"
+              style={{ left: `${(i / (SLIDE_COUNT - 1)) * 100}%` }}
+            >
+              <span className={`w-px h-[15px] ${i === slide ? 'bg-brand-red' : 'bg-slate-900/25'}`} />
+              <span
+                className={`text-[9px] tabular-nums leading-none mt-0.5 ${
+                  i === slide ? 'font-extrabold text-brand-red' : 'font-semibold text-slate-400'
+                }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-red" />
-                <span>{label}</span>
-                <span className="text-red-400 tabular-nums">
-                  {idx + 1}/{SLIDE_LABELS.length}
-                </span>
-              </button>
-            ) : (
-              <button
-                key={label}
-                type="button"
-                onClick={() => goTo(idx)}
-                aria-label={label}
-                className="w-2 h-2 rounded-full bg-red-200/70 hover:bg-brand-red transition"
-              />
-            )
-          )}
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </button>
+          ))}
+          <span
+            className="absolute top-[3px] w-[9px] h-[9px] -ml-[4.5px] rounded-full bg-brand-red shadow-[0_0_0_3px_rgba(255,26,26,0.15)] pointer-events-none"
+            style={{ left: `${(progress / (SLIDE_COUNT - 1)) * 100}%` }}
+          />
         </div>
 
         <button
           type="button"
           onClick={() => goTo(slide + 1)}
           aria-label="สไลด์ถัดไป"
-          className="w-6 h-6 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-brand-red hover:text-brand-red flex items-center justify-center transition"
+          className="w-6 h-6 rounded-full border border-slate-900/12 bg-white text-slate-600 hover:border-brand-red hover:text-brand-red flex items-center justify-center shrink-0 transition"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>

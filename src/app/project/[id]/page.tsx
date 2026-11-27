@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import TrustShield from '@/components/shared/TrustShield';
 import TrustTimeline from '@/components/shared/TrustTimeline';
+import OmniBuildBoqSummaryCard from '@/components/project/OmniBuildBoqSummaryCard';
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -63,10 +64,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   members.forEach((m: any) => { totalRevShareDistributed += (m.revSharePercentage / 100) });
   const availableRevShare = Math.max(0, 100 - totalRevShareDistributed);
 
-  // Mock open roles (since we don't have a dedicated table for it yet, we just mock it for UX)
+  // Industry 01 Construction open roles aligned with Spearhead BOQ verification
   const openRoles = [
-    { title: 'Frontend Developer', type: 'Sweat Share', offer: '5%', icon: 'fa-code' },
-    { title: 'UX/UI Designer', type: 'Cash', offer: '฿15,000', icon: 'fa-pen-nib' }
+    { title: 'วิศวกรควบคุมงานหน้างาน (Site Engineer)', type: 'BOQ 3%', offer: 'งบคุมงาน 3%', icon: 'fa-hard-hat' },
+    { title: 'ผู้ตรวจรับมาตรฐาน BOQ (Tier 3 QA)', type: 'Jury 2%', offer: 'ปลดงวด 2/3', icon: 'fa-clipboard-check' },
+    { title: 'คู่ค้าวัสดุโครงสร้างเครดิต 15-30 วัน', type: 'Layer 1', offer: 'โอนตรง Escrow', icon: 'fa-cubes' }
   ];
 
   return (
@@ -144,6 +146,8 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
               <i className="fa-solid fa-flask"></i> จำลองโปรเจค (Simulator)
             </Link>
           </section>
+
+          <OmniBuildBoqSummaryCard budgetThb={totalBudget} />
 
           {/* Trust & Endorsement */}
           {isEndorsed && (

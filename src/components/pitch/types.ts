@@ -12,6 +12,8 @@ export interface ValueRailMeta {
   badge: string;
   title: string;
   rule: string;
+  cap?: string;
+  proofReq?: string;
 }
 
 export interface DetailSheetItem {
@@ -53,7 +55,9 @@ export interface ThreeStreamMetrics {
   // Stream 1: Daily Bounty / Micro-task economy
   bountyGmvMonthly: number;
   bountyPlatformFeeMonthly: number;
+  bountyNetFeeMonthly: number;
   directorBountyShareMonthly: number;
+  bountyCompanyNetMonthly: number;
 
   // Stream 2: Venture Project Deal Sheet (Layer 1 vs Layer 2)
   projectContract: number;
@@ -69,6 +73,8 @@ export interface ThreeStreamMetrics {
   supplierSharePct: number;
   systemUbsSharePct: number;
   directorProjectFee: number;
+  directorProjectGovFee: number;
+  juryPoolFee: number;
   investorProjectProfit: number;
   ubsProjectFund: number;
 

@@ -25,36 +25,46 @@ export const VALUE_RAILS: Record<ValueRailId, ValueRailMeta> = {
     id: 'hybrid',
     label: 'ผสมผสาน',
     badge: 'Multi-Rail 4 ช่องทาง',
-    title: 'คลังพักมูลค่าหลายช่องทาง (Multi-Rail Vault)',
-    rule: 'ผสานเงินโอน เงินสด คริปโต USDT และแต้ม Coin ในดีลเดียว ภายใต้กฎอนุมัติร่วม 2 ใน 3 กุญแจทุกขั้นตอน',
+    title: 'คลังพักมูลค่า 4 ช่องทาง (Multi-Rail 2/3 Smart Vault)',
+    rule: 'แยก Layer 1 เงินโอน/เครดิตวัสดุจ่ายตรงซัพพลายเออร์ และเลือกจ่าย Layer 2 ผ่านเงินโอน เงินสดมี Fee Deposit หรือ USDT/Dot Coin ตามเพดาน',
+    cap: 'Layer 1 โอนตรง/เครดิตไม่จำกัด + Layer 2 ปรับตามช่องทาง',
+    proofReq: '3-Way Matching (PO + ใบรับของ + ภาพหน้างาน) + กุญแจ 2/3',
   },
   transfer: {
     id: 'transfer',
     label: 'เงินโอน',
-    badge: 'Escrow Transfer',
-    title: 'บัญชีพักเงินกลางตามงวดงาน',
+    badge: 'Bank Escrow Transfer',
+    title: 'บัญชีพักเงินกลางตามงวดงาน (Licensed Bank Escrow)',
     rule: 'ตัดจ่ายตรงคู่ค้าและซัพพลายเออร์ตามใบส่งมอบ ป้องกันการนำเงินโครงการไปหมุนผิดวัตถุประสงค์',
+    cap: 'ไม่จำกัดวงเงิน (เหมาะกับ BOQ >= 100,000 บ.)',
+    proofReq: 'สลิป + ใบส่งของ + หัก ณ ที่จ่าย 50 ทวิอัตโนมัติ',
   },
   cash: {
     id: 'cash',
-    label: 'เงินสด',
-    badge: 'Field Verified Cash',
-    title: 'ส่งมอบเงินสดพร้อมพยานพื้นที่',
-    rule: 'ส่งมอบต่อหน้าทีมยืนยันพื้นที่พร้อมหลักฐานภาพถ่ายและใบรับเงินดิจิทัล 2 ฝ่ายตรวจสอบย้อนหลังได้',
+    label: 'เงินสด + Deposit',
+    badge: 'Field-Verified Cash + Fee Deposit',
+    title: 'ส่งมอบเงินสดพร้อมพยานพื้นที่และ Fee Deposit 15%-20%',
+    rule: 'ผู้รับงาน/Director ล็อกเงินค้ำค่าธรรมเนียมล่วงหน้าในระบบ แล้วส่งมอบเงินสดต่อหน้าพยานพร้อมภาพถ่ายและ OTP 2 ฝ่าย',
+    cap: 'เพดาน <= 20,000 บ./Bounty หรือ <= 50,000 บ./งวดโครงการ',
+    proofReq: 'Fee Deposit 15%-20% + e-Cash Voucher + OTP 2 ฝ่าย',
   },
   crypto: {
     id: 'crypto',
     label: 'USDT',
-    badge: 'Smart Vault USDT',
-    title: 'ล็อกมูลค่าดิจิทัล Stablecoin',
-    rule: 'โปร่งใส 24 ชั่วโมง ปลดล็อกอัตโนมัติเมื่อครบเงื่อนไขอนุมัติร่วม 2/3 เหมาะสำหรับดีลข้ามประเทศ',
+    badge: 'Non-Custodial 2-of-3 Smart Vault',
+    title: 'Safe 2-of-3 USDT Multi-Sig + FX Buffer 2%',
+    rule: 'แพลตฟอร์มไม่ถือครอง Private Key เงินต้น (Non-Custodial) ปลดจ่ายอัตโนมัติเมื่อครบ 2/3 ลายเซ็น และกัน FX Buffer 2%',
+    cap: 'เพดาน <= 3,000 USDT/งาน หรือ <= 15,000 USDT/โครงการ',
+    proofReq: '2-of-3 On-chain Signature + แปลงค่าธรรมเนียมผ่าน SEC Exchange',
   },
   coin: {
     id: 'coin',
     label: 'Dot Coin',
-    badge: 'Cross-Industry Credit',
-    title: 'สมุดบัญชีแต้มกลางข้าม 12+1 อุตสาหกรรม',
-    rule: 'แลกเปลี่ยนแรงงาน ทรัพยากร และเครื่องมือระหว่างสายงาน หรือแลกกลับเป็นเงินสดตามรอบบัญชี',
+    badge: 'Closed-Loop Cross-Industry Credit',
+    title: 'สมุดบัญชีแต้มปิดข้าม 12+1 อุตสาหกรรม (ไม่ใช่เงินชำระหนี้ตาม กม.)',
+    rule: 'แลกเปลี่ยนเครื่องมือ คำปรึกษา และส่วนลดค่าบริการข้ามสายงาน ห้ามใช้จ่ายแทนค่าแรงขั้นต่ำหรือภาษี',
+    cap: 'จำกัดใช้จ่ายเฉพาะ Layer 2 ไม่เกิน <= 20% ของมูลค่าดีล',
+    proofReq: 'Closed-Loop Deferred Credit Ledger',
   },
 };
 
@@ -70,11 +80,11 @@ export const PROOF_ITEMS: ProofItem[] = [
   {
     id: 'proof-makeadot',
     code: 'CORE 00',
-    name: 'Make a Dot Core Platform',
-    industryTag: '12+1 อุตสาหกรรม • Next.js + Prisma',
-    stage: 'LIVE DEV',
-    metric: '43 เควสต์ / 12.51 ลบ.',
-    summary: 'ระบบน้องดอท, บอร์ดดีมานด์จริง, เครื่องมือ 6 แกน + 12 อุตสาหกรรม และระบบตู้เซฟรวมล็อต',
+    name: 'Make a Dot Core Platform (Sandbox Seed)',
+    industryTag: '12+1 อุตสาหกรรม • Next.js + Prisma • เป้า 90 วัน: 10-15 ดีลจริง',
+    stage: 'SANDBOX SEED',
+    metric: '43 เควสต์จำลอง / 12.51 ลบ.',
+    summary: 'ระบบน้องดอท, บอร์ด 2 เส้นทาง, ฐานข้อมูล 8 เสาหลัก และจำลอง 43 เควสต์เตรียมพร้อม Closed Beta',
     detailId: 'node-makeadot',
   },
   {
@@ -113,12 +123,12 @@ export const DETAIL_SHEETS: Record<string, DetailSheetItem> = {
   'node-makeadot': {
     id: 'node-makeadot',
     tag: 'CORE INFRASTRUCTURE',
-    title: 'Make a Dot — โครงสร้างพื้นฐานเศรษฐกิจชีวิตจริง',
+    title: 'Make a Dot — โครงสร้างพื้นฐาน 1 แม่เหล็ก + 1 หัวหอก',
     summary:
-      'เปลี่ยนปัญหาเล็กๆ ของคนธรรมดาให้กลายเป็นงานแก้ปัญหาที่ทำเงินได้ทันที (Bounty) หรืออัปเกรดเป็นโครงการร่วมทุน (Project) อย่างปลอดภัย',
+      'แยกตัวเลขจำลองพัฒนา (Sandbox Seed 43 งาน / 12.51 ลบ.) ออกจากเป้า 90-Day Closed Beta (10-15 ดีลปิดจริง 1.5-3.0 ลบ.) และใช้ทุน 2 ขั้น: ทุนรัฐ DEPA/NIA (100% Founder) -> Pre-Seed Smart Money (Dilution <= 10%)',
     metrics: [
-      { label: 'เควสต์จริงในระบบ', value: '43 งาน', accent: true },
-      { label: 'มูลค่าเควสต์สะสม', value: '12.51 ลบ.' },
+      { label: 'Sandbox Seed (ข้อมูลจำลอง)', value: '43 งาน / 12.51 ลบ.' },
+      { label: 'เป้า Closed Beta 90 วัน', value: '10-15 ดีล / 1.5-3.0 ลบ.', accent: true },
     ],
     bullets: [
       'หน้าหลัก: น้องดอทถาม-ตอบแบบมีชีวิต สร้างการ์ดโจทย์ปัญหาพร้อมแชร์ออกโซเชียลได้ทันที',
@@ -167,17 +177,17 @@ export const DETAIL_SHEETS: Record<string, DetailSheetItem> = {
   'node-director': {
     id: 'node-director',
     tag: 'TIER 4 KEYMAN MODEL',
-    title: 'ระบบผลตอบแทน Director 3 ท่อรายได้',
+    title: 'ระบบผลตอบแทน Director บนฐาน Net Platform Fee',
     summary:
-      'ออกแบบมาเพื่อดึง Keyman ตัวจริงที่มีชื่อเสียงและเครดิตทางสังคมใน 12+1 สายงาน เข้ามาร่วมสร้างมาตรฐานและเติบโตไปด้วยกัน',
+      'คำนวณส่วนแบ่งจาก Net Platform Fee เสมอ (บริษัทคง Net >= 50%) และแยก Governance 5% เป็น 3% Director + 2% คณะลูกขุนอิสระ 3 คน',
     metrics: [
-      { label: 'ท่อ 1 งานรายวัน', value: '20% ของ Fee' },
-      { label: 'ท่อ 3 เครื่องมือ/IP', value: '70% ของรายได้', accent: true },
+      { label: 'ท่อ 1 งานรายวัน / ท่อ 2 กำกับ', value: '20% Net Fee / 3%+2%' },
+      { label: 'ท่อ 3 เครื่องมือ/IP', value: '70% Net / 100% IP', accent: true },
     ],
     bullets: [
-      'ท่อ 1 (Industry Activity Pool): รับส่วนแบ่งค่าธรรมเนียมจากทุกงาน Bounty รายวันในสายงานตัวเอง',
-      'ท่อ 2 (Project Governance): ค่ากำกับโครงสร้างงวดงาน ค่าลูกขุนชี้ขาด และสิทธิ์ร่วมลงทุน/ลงแรง',
-      'ท่อ 3 (Tool & Plugin Share): นำเครื่องมือ/AI เฉพาะทางมาลงในแท็บเชื่อมดอท รับส่วนแบ่งหลัก 70%',
+      'ท่อ 1 (Industry Activity Pool): รับ 20% ของ Net Platform Fee จากทุกงาน Bounty ในสายงานตัวเอง',
+      'ท่อ 2 (Separated Governance 5%): 3% ค่ากำกับงวดงานให้ Director + 2% เข้ากองกลางคณะลูกขุนอิสระ 3 คน',
+      'ท่อ 3 (Tool & Plugin Share): นำเครื่องมือ/AI มาลงในแท็บเชื่อมดอท รับส่วนแบ่งหลัก 70% หลังหักค่า Gateway/Token โดยคง IP 100%',
     ],
     docSlug: 'director-charter',
     docLabel: 'อ่านรายละเอียด Director Charter',
@@ -185,17 +195,17 @@ export const DETAIL_SHEETS: Record<string, DetailSheetItem> = {
   'node-vault': {
     id: 'node-vault',
     tag: 'TRUST & UBS PROTOCOL',
-    title: 'คลังพักมูลค่า 2/3 & กองทุนสวัสดิการถ้วนหน้า UBS',
+    title: 'คลังพักมูลค่า 4 ช่องทาง & กองทุนสวัสดิการถ้วนหน้า UBS',
     summary:
-      'แยกต้นทุนจริงชั้นที่ 1 (BOQ + งบคุมงาน) ออกจากกำไรสุทธิชั้นที่ 2 พร้อมล็อกเงินด้วยกุญแจ 3 ฝ่าย และกันสวัสดิการถ้วนหน้าขั้นต่ำ 10%',
+      'แยกต้นทุนจริง Layer 1 (BOQ + งบคุมงาน 1.5%-2.0%) ออกจากกำไร Layer 2 ล็อกกุญแจ 2 ใน 3 พร้อมกัน UBS 10% และคง Company Net >= 50%',
     metrics: [
       { label: 'กุญแจอนุมัติร่วม', value: '2 ใน 3 ฝ่าย', accent: true },
-      { label: 'เพดานระบบ + UBS', value: 'ล็อกขั้นต่ำ 15%' },
+      { label: 'ธรรมาภิบาล + UBS', value: '3% + 2% / UBS 10%' },
     ],
     bullets: [
-      '3 กุญแจ: ผู้ว่าจ้าง/ทุน + ผู้ดำเนินการหลัก + ระบบ/Director ต้องอนุมัติร่วมกัน 2 ใน 3 จึงปล่อยเงินได้',
-      'รองรับ 4 ช่องทางมูลค่า (เงินโอน, เงินสดมีพยาน, USDT, แต้ม Coin) หรือผสมผสานในดีลเดียว',
-      'จำกัดเพดานกำไรทีมพัฒนา ส่วนเกินไหลเข้ากองทุน UBS ดูแลสมาชิกในระบบนิเวศระยะยาว',
+      '4 ช่องทางมูลค่าครบชุด: Bank Escrow, เงินสด + Fee Deposit (<=20k/50k), Non-Custodial USDT + 2% FX Buffer (<=3k/15k), Dot Coin (<=20% Layer 2)',
+      'บันทึกบัญชีตามมาตรฐาน TFRS 15 Agent Recognition, Escrow Liability, e-Cash Voucher, 3-Way Matching และ VAT/50 ทวิ',
+      'PDPA Explicit Consent + Data Masking และจำกัดสิทธิ์ AI เป็น Scoped MCP Read & Draft Only เท่านั้น',
     ],
     docSlug: 'compliance',
     docLabel: 'เปิดกรอบกฎหมายและ Compliance Brief',
@@ -248,10 +258,12 @@ export function fmtCompactThb(num: number): string {
 }
 
 export function computeThreeStreamMetrics(s: SimState): ThreeStreamMetrics {
-  // Stream 1: Everyday Bounties
+  // Stream 1: Everyday Bounties (10% gross service fee -> ~18% gateway/network cost -> Net Platform Fee)
   const bountyGmvMonthly = s.monthlyBounties * s.avgBountyThb;
-  const bountyPlatformFeeMonthly = bountyGmvMonthly * 0.05; // 5% platform fee
-  const directorBountyShareMonthly = bountyPlatformFeeMonthly * 0.2; // 20% of fee -> Director
+  const bountyPlatformFeeMonthly = bountyGmvMonthly * 0.1;
+  const bountyNetFeeMonthly = bountyPlatformFeeMonthly * 0.82;
+  const directorBountyShareMonthly = bountyNetFeeMonthly * 0.2;
+  const bountyCompanyNetMonthly = bountyNetFeeMonthly * 0.6; // Preserves >= 50% Company Net margin floor
 
   // Stream 2: Venture Project Deal Sheet (Layer 1 Direct Cost vs Layer 2 Pure Net Profit)
   const projectContract = s.projectContractThb;
@@ -262,7 +274,7 @@ export function computeThreeStreamMetrics(s: SimState): ThreeStreamMetrics {
   const projectNetProfitPct = Math.max(0, 100 - s.boqPct - s.supervisionPct);
 
   const operatorSharePct = 35;
-  const systemUbsSharePct = 25; // 10% UBS + 10% Platform/Core + 5% Field/Director Governance
+  const systemUbsSharePct = 25; // 10% UBS + 10% Platform/Core + 3% Director + 2% Independent 3-Person Jury Pool
   let investorSharePct = 18;
   let guarantorSharePct = 10;
   let supplierSharePct = 12;
@@ -283,26 +295,31 @@ export function computeThreeStreamMetrics(s: SimState): ThreeStreamMetrics {
 
   const investorCashNeeded = projectBoqCost * (s.supplierCredit ? 0.2 : 0.4);
   const investorProjectProfit = projectNetProfit * (investorSharePct / 100);
-  const directorProjectFee = projectNetProfit * 0.05; // 5% Governance/Field Verification slice
+  const directorProjectGovFee = projectNetProfit * 0.03; // 3% Industry Director oversight
+  const juryPoolFee = projectNetProfit * 0.02; // 2% Independent 3-Person Jury Pool
+  const directorProjectFee = directorProjectGovFee;
   const ubsProjectFund = projectNetProfit * 0.1; // 10% UBS Welfare floor
   const investorRoiPct = investorCashNeeded > 0 ? (investorProjectProfit / investorCashNeeded) * 100 : 0;
 
-  // Stream 3: Tools & Plugins in Connect Dots
+  // Stream 3: Tools & Plugins in Connect Dots (Net after ~10% gateway + AI token direct cost -> 70/30)
   const toolGrossMonthly = s.toolSubscribers * s.toolPriceThb;
-  const directorToolShareMonthly = toolGrossMonthly * 0.7;
-  const platformToolShareMonthly = toolGrossMonthly * 0.3;
+  const toolNetMonthly = toolGrossMonthly * 0.9;
+  const directorToolShareMonthly = toolNetMonthly * 0.7;
+  const platformToolShareMonthly = toolNetMonthly * 0.3;
 
   // Monthlyized combined totals (assuming 1 project cycle = 4 months for monthly run-rate comparison)
   const directorTotalMonthly =
     directorBountyShareMonthly + directorProjectFee / 4 + directorToolShareMonthly;
   const ubsTotalMonthly =
-    bountyPlatformFeeMonthly * 0.25 + ubsProjectFund / 4 + platformToolShareMonthly * 0.33;
+    bountyNetFeeMonthly * 0.2 + ubsProjectFund / 4 + platformToolShareMonthly * 0.33;
   const ecosystemVolumeMonthly = bountyGmvMonthly + projectContract / 4 + toolGrossMonthly;
 
   return {
     bountyGmvMonthly,
     bountyPlatformFeeMonthly,
+    bountyNetFeeMonthly,
     directorBountyShareMonthly,
+    bountyCompanyNetMonthly,
     projectContract,
     projectBoqCost,
     projectSupervisionCost,
@@ -316,6 +333,8 @@ export function computeThreeStreamMetrics(s: SimState): ThreeStreamMetrics {
     supplierSharePct,
     systemUbsSharePct,
     directorProjectFee,
+    directorProjectGovFee,
+    juryPoolFee,
     investorProjectProfit,
     ubsProjectFund,
     toolGrossMonthly,

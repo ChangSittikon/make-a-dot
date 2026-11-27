@@ -36,7 +36,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'โครงสร้างพื้นฐานเศรษฐกิจ 3 ท่อ และบันไดคู่ Make a Dot <-> BigBossEcosystem',
       en: 'Three-Stream Human Economy & Mutual Ladder: Make a Dot <-> BigBossEcosystem',
     },
-    updated: '2026-11-26',
+    updated: '2026-11-27',
     sections: {
       th: [
         {
@@ -48,21 +48,21 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           ],
         },
         {
-          heading: '2. โซลูชัน: บันไดคู่ Make a Dot + BigBossEcosystem',
-          body: 'Make a Dot ทำหน้าที่เป็นโครงสร้างพื้นฐานเชื่อมปัญหา งาน เครื่องมือ และคลังพักมูลค่า 2/3 ส่วน BigBossEcosystem เป็นโรงงานนวัตกรรมส่วนตัวให้ผู้ใช้และ Director สร้าง AI เลขาและปลั๊กอินกลับมาเสียบในระบบ',
+          heading: '2. โซลูชัน: กลยุทธ์ 1 แม่เหล็ก + 1 หัวหอก (Magnet + Spearhead)',
+          body: 'Make a Dot ทำหน้าที่เป็นโครงสร้างพื้นฐานเชื่อมปัญหา งาน เครื่องมือ และคลังพักมูลค่า 4 ช่องทาง (กุญแจ 2 ใน 3) โดยใช้กลยุทธ์โฟกัส 1 แม่เหล็กนำคน + 1 หัวหอกทำเงินจริง',
           points: [
-            'หน้าหลัก (น้องดอท): ถาม-ตอบแบบมีชีวิต สร้างการ์ดโจทย์ปัญหาพร้อมแชร์ออกโซเชียล',
-            'บอร์ด 2 เส้นทาง: เริ่มจากงานแก้ปัญหาด่วน (Bounty) และอัปเกรดเป็นโครงการร่วมทุน (Project)',
-            'เชื่อมดอท 12+1 อุตสาหกรรม: เครื่องมือช่วยงานจริง + ประตูหน้าบ้าน Digitron AI และแบรนด์เสียงจาก Suno',
+            '1 Magnet (Digitron AI สาย 13 + DOTMV): แม่เหล็กดึงคนทั่วไปจากโลกจริงเข้าสู่การ์ดปัญหาของน้องดอทด้วยต้นทุนดึงลูกค้า (CAC) ต่ำ',
+            '1 Spearhead (สาย 01 ก่อสร้าง + OmniBuild 5D Pro): หัวหอกหลักบนฐาน BOQ จริง แยกต้นทุนชั้น 1 ออกจากกำไรชั้น 2 เพื่อป้องกันการทิ้งงาน',
+            'บันไดคู่ BigBossEcosystem: ให้ Director และสมาชิกสร้างปลั๊กอิน AI กลับมาเสียบในแท็บเชื่อมดอทโดยคงสิทธิ์ IP 100%',
           ],
         },
         {
-          heading: '3. หลักฐานของจริงที่พัฒนาแล้ว (Verified Traction)',
-          body: 'ระบบไม่ใช่เพียงเอกสารแนวคิด แต่มีซอฟต์แวร์จริงรันทดสอบแล้วในเครื่องพัฒนา',
+          heading: '3. หลักฐานการทำงานจริง, KPI 90 วัน และโครงสร้างทุน 2 ขั้น',
+          body: 'แยกตัวเลขทดสอบในสภาพแวดล้อมจำลอง (Sandbox Seed) ออกจากเป้าหมายจริง 90 วันและแผนระดมทุน 2 ขั้นอย่างโปร่งใส',
           points: [
-            'Make a Dot Core: มีฐานข้อมูลครบ 8 เสาหลัก และบันทึกเควสต์ทดสอบจริง 43 รายการ มูลค่ารวม 12.51 ล้านบาท',
-            'OmniBuild 5D Pro: ปลั๊กอินจริงบน SketchUp 2026 สำหรับสายงานนำร่อง 01 ก่อสร้างและอสังหาฯ',
-            'BigBossEcosystem & Digitron AI: โรงงานแอป 9 โมดูล และเครื่องยนต์วิเคราะห์ชีวิตแบบสากลพร้อมเชื่อมต่อ',
+            'Sandbox Seed Data (ระบบจำลองพัฒนา): บอร์ดจริง + 8 เสาหลัก + 43 เควสต์จำลองมูลค่าหน้าตาราง 12.51 ล้านบาท + OmniBuild 5D Pro บน SketchUp 2026',
+            '90-Day Closed Beta KPIs: >= 300 Leads คุณภาพ, >= 30 ใบ BOQ จริง, 10-15 ดีลปิดจริง (1.5-3.0 ลบ. GMV) และ Retention >= 25-30%',
+            'Capital Stack 2 ขั้น: ขั้น 1 ทุนรัฐ DEPA/NIA 0.5-1.5 ลบ. (Founder ถือหุ้น 100%) -> ขั้น 2 Pre-Seed Smart Money (Dilution <= 10%; ใช้ทุน Product/Security 45%, Construction Spearhead 30%, Magnet 15%, Compliance 10%)',
           ],
         },
       ],
@@ -76,21 +76,21 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           ],
         },
         {
-          heading: '2. Solution: The Mutual Ladder (Make a Dot + BigBossEcosystem)',
-          body: 'Make a Dot delivers conversational problem intake, Dual-Track Bounty-to-Project execution, 12+1 industry tool hubs, and 2/3 multi-key vault protection—paired with BigBossEcosystem as a personal AI and plugin factory.',
+          heading: '2. Solution: 1 Magnet + 1 Spearhead Focus Strategy',
+          body: 'Make a Dot pairs conversational problem intake and a 4-rail 2-of-3 multi-key vault with focused distribution: one broad organic acquisition magnet and one high-ticket spearhead.',
           points: [
-            'Home (Nong Dot): Living conversational intake generating shareable problem cards.',
-            'Dual-Track Board: Seamless conversion from fixed-fee bounties to rev-share ventures.',
-            'Organic Acquisition: Digitron AI (Track 13) + DOTMV/Suno brand audio funnel users into real problem-solving.',
+            '1 Magnet (Digitron AI Track 13 + DOTMV): Low-CAC consumer funnel converting real-life questions into Nong Dot problem cards.',
+            '1 Spearhead (Industry 01 Construction / OmniBuild 5D Pro): Separates Layer 1 direct BOQ materials/labor from Layer 2 net profit.',
+            'BigBossEcosystem Mutual Ladder: Enables Directors to contribute vertical AI/BIM plugins while retaining 100% IP.',
           ],
         },
         {
-          heading: '3. Verified Working Proofs',
-          body: 'Core assets are actively built and verified across working codebases.',
+          heading: '3. Sandbox Proofs, 90-Day KPIs & 2-Stage Capital Stack',
+          body: 'Explicitly distinguishes development Sandbox Seed fixtures from Closed Beta commercial KPIs and non-dilutive-first capitalization.',
           points: [
-            'Make a Dot Core: 8-pillar Prisma schema live with 43 recorded quests totaling THB 12.51M.',
-            'OmniBuild 5D Pro: Working SketchUp 2026 BIM/BOQ suite serving as Industry 01 Flagship Director proof.',
-            'BigBossEcosystem & Digitron AI: 9-module app factory and universal combinatorial life-audit engine.',
+            'Sandbox Seed Data: Live 8-pillar schema with 43 simulated quests (THB 12.51M mock face value) + SketchUp 2026 OmniBuild 5D Pro.',
+            '90-Day Closed Beta KPIs: >= 300 qualified leads, >= 30 real BOQs, 10-15 settled real deals (THB 1.5-3.0M GMV), >= 25-30% retention.',
+            '2-Stage Capital Stack: Stage 1 DEPA/NIA non-dilutive grant THB 0.5-1.5M (100% founder equity) -> Stage 2 Pre-Seed Smart Money (<= 10% dilution; 45% Product/Security, 30% Spearhead, 15% Magnet, 10% Compliance).',
           ],
         },
       ],
@@ -170,24 +170,24 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'บทบาท ผลตอบแทน 3 ท่อรายได้ และการคุ้มครองสิทธิ์ IP ของผู้เชี่ยวชาญ',
       en: 'Role, Three-Stream Director Compensation & Creator IP Protection',
     },
-    updated: '2026-11-26',
+    updated: '2026-11-27',
     sections: {
       th: [
         {
           heading: '1. ทำไม Keyman ระดับแนวหน้าจึงได้ประโยชน์สูงสุด',
           body: 'Director ไม่ใช่พนักงานรับจ้าง แต่เป็นพาร์ทเนอร์เจ้าของมาตรฐานประจำอุตสาหกรรมใน Make a Dot ที่ได้ทั้งเครดิต แพลตฟอร์มแจกเครื่องมือให้ฐานผู้ติดตาม และรายได้ต่อเนื่อง',
           points: [
-            'เปิดรับ 12 อุตสาหกรรมหลัก + สายพิเศษ 13 (วางแผนจังหวะชีวิต/โหราศาสตร์)',
-            'รับรองคุณภาพผู้เชี่ยวชาญ (Endorsement) และร่วมตัดสินข้อพิพาทอย่างเป็นธรรม',
+            'เปิดรับ 12 อุตสาหกรรมหลัก + สายพิเศษ 13 (วางแผนจังหวะชีวิต/โหราศาสตร์) โดยเริ่มนำร่องจากสาย 01 ก่อสร้างเป็นหัวหอกแรก',
+            'รับรองคุณภาพผู้เชี่ยวชาญ (Endorsement) และแยกบทบาทผู้ตัดสินข้อพิพาทอย่างโปร่งใส',
           ],
         },
         {
-          heading: '2. โครงสร้างผลตอบแทน 3 ท่อรายได้ของ Director',
-          body: 'ครอบคลุมทั้งกิจกรรมรายวัน โครงการใหญ่ และรายได้จากองค์ความรู้/เครื่องมือ',
+          heading: '2. โครงสร้างผลตอบแทน 3 ท่อรายได้บนฐาน Net Platform Fee',
+          body: 'ทุกส่วนแบ่งคำนวณบนฐาน Net Platform Fee (หลังหักค่า Payment Gateway และต้นทุนธุรกรรมจริง โดยบริษัทคงรายได้สุทธิขั้นต่ำ >= 50%)',
           points: [
-            'ท่อที่ 1 (Industry Pool): รับ 20% ของค่าธรรมเนียมแพลตฟอร์มจากทุกงาน Bounty รายวันในสายงานของตน',
-            'ท่อที่ 2 (Project Governance): รับค่ากำกับงวดงาน (5% ของกำไรโครงการส่วนระบบ) + ค่าลูกขุนตัดสินข้อพิพาท',
-            'ท่อที่ 3 (Tool & IP Share): นำเครื่องมือ สูตร หรือปลั๊กอินมาลงในแท็บเชื่อมดอท รับส่วนแบ่งหลัก 70% และคงสิทธิ์ IP 100%',
+            'ท่อที่ 1 (Industry Pool): รับ 20% ของ Net Platform Fee จากทุกงาน Bounty รายวันในสายงานของตน',
+            'ท่อที่ 2 (Project Governance 5% แยกชัดเจน): แบ่งเป็น 3% ค่ากำกับงวดงานให้ Industry Director + 2% เข้ากองกลางคณะลูกขุนอิสระ 3 คน (Independent Arbitration Jury Pool) เพื่อกันผลประโยชน์ทับซ้อน',
+            'ท่อที่ 3 (Tool & IP Share): นำเครื่องมือ สูตร หรือปลั๊กอินมาลงในแท็บเชื่อมดอท รับส่วนแบ่งหลัก 70% ของรายได้สุทธิ (หลังหักค่า Gateway/Token) และคงสิทธิ์ IP 100%',
           ],
         },
         {
@@ -201,18 +201,18 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       en: [
         {
           heading: '1. Why Leading Industry Keymen Join as Directors',
-          body: 'Directors act as domain partners owning industry standards, curating practical tools for their audience, and earning recurring ecosystem income across 12+1 verticals.',
+          body: 'Directors act as domain partners owning industry standards, curating practical tools for their audience, and earning recurring ecosystem income across 12+1 verticals (starting with Industry 01 Construction).',
           points: [
-            'Co-branded industry leadership with endorsement authority and arbitration governance.',
+            'Co-branded industry leadership with endorsement authority and separated dispute governance.',
           ],
         },
         {
-          heading: '2. Three-Stream Director Compensation',
-          body: 'Aligns daily activity, venture governance, and tool/IP creation.',
+          heading: '2. Three-Stream Director Compensation (Net Platform Fee Basis)',
+          body: 'All splits are computed strictly on Net Platform Fee (net of payment gateway and token direct costs, preserving >= 50% Company Net margin).',
           points: [
-            'Stream 1 (Activity Pool): 20% of platform fees collected from everyday bounties in the vertical.',
-            'Stream 2 (Project Governance): Governance & arbitration fees plus co-investment rights.',
-            'Stream 3 (Tool & Plugin IP): 70% revenue share on Director-contributed tools while retaining full IP ownership.',
+            'Stream 1 (Activity Pool): 20% of Net Platform Fee collected from everyday bounties in the vertical.',
+            'Stream 2 (Separated 5% Governance): 3% Industry Director oversight fee + 2% Independent 3-Person Arbitration Jury Pool to avoid self-dealing.',
+            'Stream 3 (Tool & Plugin IP): 70% net revenue share on Director-contributed tools after gateway/AI token costs while retaining 100% IP.',
           ],
         },
         {
@@ -234,55 +234,57 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'การแยกต้นทุนชั้น 1 / กำไรชั้น 2, Multi-Rail Vault และกองทุนสวัสดิการ UBS',
       en: 'Layer 1 Cost Isolation, Layer 2 Profit Sharing, Multi-Rail Vault & UBS Floor',
     },
-    updated: '2026-11-26',
+    updated: '2026-11-27',
     sections: {
       th: [
         {
-          heading: '1. กฎเหล็กการเงิน 2 ชั้น (Layer 1 vs Layer 2)',
-          body: 'ป้องกันปัญหาเบิกเงินปนกันระหว่างต้นทุนจริงกับกำไร ซึ่งเป็นต้นเหตุหลักของการทิ้งงานในโลกความจริง',
+          heading: '1. กฎเหล็กการเงิน 2 ชั้น (Layer 1 vs Layer 2) & Net Fee Floor',
+          body: 'ป้องกันปัญหาเบิกเงินปนกันระหว่างต้นทุนจริงกับกำไร พร้อมกำหนดขอบเขต Net Platform Fee ให้บริษัทมีส่วนต่างทำกำไรที่ยั่งยืน',
           points: [
-            'ชั้นที่ 1 (Direct Cost Isolation): กันเงินต้นทุน BOQ วัสดุ ค่าแรง และงบควบคุมงานหน้างานแยกจ่ายตรงคู่ค้าก่อนเสมอ',
-            'ชั้นที่ 2 (Pure Net Profit): นำเฉพาะกำไรสุทธิแท้จริงมาจัดสรรตามสัดส่วนความเสี่ยงและแรงงาน (รวมครบ 100%)',
+            'ชั้นที่ 1 (Direct Cost Isolation): กันเงินต้นทุน BOQ วัสดุ ค่าแรง และงบควบคุมงานหน้างานจ่ายตรงคู่ค้าเสมอ (เก็บเฉพาะค่าตรวจสอบระบบ 1.5%-2.0%)',
+            'ชั้นที่ 2 (Net Platform Fee): คิดค่าธรรมเนียมแพลตฟอร์มบนกำไรสุทธิหลังคืนเงินต้น 100% โดยล็อก Company Net >= 50% ของ Net Fee และล็อกกองทุน UBS ขั้นต่ำ 10%',
           ],
         },
         {
-          heading: '2. กลไกปรับสัดส่วนอัตโนมัติ (Dynamic Reallocation)',
-          body: 'สัดส่วนระหว่างผู้สนับสนุนทุน ผู้ค้ำประกัน และซัพพลายเออร์เครดิตปรับสมดุลอัตโนมัติตามเงื่อนไขความเสี่ยงจริงของดีล (เช่น 18/10/12 เมื่อมีครบทั้งเครดิตโรงงานและผู้ค้ำประกัน)',
+          heading: '2. กลไกปรับสัดส่วนและธรรมาภิบาล 3%+2%',
+          body: 'สัดส่วนผู้ลงทุน ผู้ค้ำประกัน และซัพพลายเออร์เครดิตปรับสมดุลอัตโนมัติ (เช่น 18/10/12) พร้อมแยกค่ากำกับ Director 3% ออกจากกองกลางลูกขุนอิสระ 2%',
           points: [
-            'ผู้สนับสนุนทุนได้รับคืนเงินต้นหมุนเวียนเป็นลำดับแรกก่อนแบ่งกำไรสุทธิ',
-            'ระบบ Make a Dot + UBS ล็อกขั้นต่ำ 15% (10% ไหลเข้ากองทุนสวัสดิการถ้วนหน้า UBS อัตโนมัติ)',
+            'ผู้สนับสนุนทุนได้รับคืนเงินต้นหมุนเวียนเป็นลำดับแรกก่อนแบ่งกำไรสุทธิชั้นที่ 2',
+            'งบ Governance 5% แบ่งชัดเจน: 3% ให้ Industry Director และ 2% ให้คณะลูกขุนอิสระ 3 คนที่ไม่ได้มีส่วนได้เสียในดีล',
           ],
         },
         {
-          heading: '3. Multi-Rail Settlement (4 ช่องทางมูลค่า)',
-          body: 'รองรับทั้งเงินโอนธนาคาร เงินสดมีพยานพื้นที่ Stablecoin (USDT) และแต้ม Dot Coin ข้ามสายงานภายใต้กฎอนุมัติ 2/3 เดียวกัน',
+          heading: '3. กฎ Multi-Rail 4 ช่องทางมูลค่าและเพดานความเสี่ยง (CFO Guardrails)',
+          body: 'เปิดใช้ครบ 4 ช่องทาง + โหมดผสมผสานใน /wallet ภายใต้เพดานควบคุมความเสี่ยงและหลักฐานบัญชีที่ตรวจสอบได้',
           points: [
-            'เชื่อมโยงกับตัวจำลองสดในหน้า /pitch เพื่อปรับสมมติฐานตัวเลขได้ทันทีระหว่างการเจรจา',
+            '1) Bank Escrow: ไม่จำกัดวงเงินสำหรับดีล BOQ >= 100,000 บ. 2) Field Cash + Fee Deposit: เพดาน <= 20,000 บ./Bounty หรือ <= 50,000 บ./งวด โดยผู้รับงานวางมัดจำค่าธรรมเนียมล่วงหน้า 15%-20%',
+            '3) Non-Custodial 2-of-3 USDT Smart Vault: เพดาน <= 3,000 USDT/งาน หรือ <= 15,000 USDT/โครงการ + กัน FX Buffer 2% โดยแพลตฟอร์มไม่ถือ Private Key เงินต้น 4) Dot Coin: แต้มปิดใช้ได้เฉพาะ Layer 2 <= 20%',
           ],
         },
       ],
       en: [
         {
-          heading: '1. Strict Two-Layer Financial Separation',
-          body: 'Eliminates commingling between operational cost and net profit.',
+          heading: '1. Two-Layer Isolation & Net Platform Fee Floor',
+          body: 'Eliminates commingling between hard construction costs and profit while enforcing unit-economics sustainability.',
           points: [
-            'Layer 1: Direct BOQ materials, labor, and dedicated site supervision are paid strictly against verified invoices.',
-            'Layer 2: Only true net profit is distributed across stakeholders summing to exactly 100%.',
+            'Layer 1: Direct BOQ materials, labor, and supervision pay straight to verified suppliers/crews (capped 1.5%-2.0% verification fee).',
+            'Layer 2: Platform profit sharing runs on Net Platform Fee, enforcing >= 50% Company Net margin floor and 10% UBS Welfare floor after 100% principal return.',
           ],
         },
         {
-          heading: '2. Dynamic Risk Reallocation & UBS Floor',
-          body: 'Shares dynamically rebalance across Investor, Guarantor, and Credit Supplier based on active risk coverage.',
+          heading: '2. Dynamic Risk Reallocation & 3%+2% Governance',
+          body: 'Risk shares rebalance dynamically across Investor, Guarantor, and Credit Supplier (e.g., 18/10/12), while separating oversight from dispute arbitration.',
           points: [
-            'Investor principal is returned first upon milestone clearance.',
-            'System + UBS slice is floor-locked at 15% (minimum 10% dedicated to Universal Welfare UBS).',
+            'Investor principal returns first upon milestone verification.',
+            '5% Governance splits into 3% Industry Director oversight + 2% Independent 3-Person Arbitration Jury Pool.',
           ],
         },
         {
-          heading: '3. Four Value Rails',
-          body: 'Supports Bank Escrow, Field-Verified Cash, USDT Smart Vault, and Cross-Industry Dot Coin under identical 2/3 multi-key rules.',
+          heading: '3. Four Value Rails & Strict Risk Caps',
+          body: 'All 4 Value Rails plus Hybrid mode remain active with strict transactional caps.',
           points: [
-            'Interactive numbers can be stress-tested live inside the /pitch simulator.',
+            'Bank Escrow (uncapped for BOQ deals); Field-Verified Cash + 15%-20% Fee Deposit (<= THB 20k/bounty, <= THB 50k/project milestone).',
+            'Non-Custodial 2-of-3 USDT Smart Vault + 2% FX Buffer (<= 3k USDT/task, <= 15k USDT/project); Closed-Loop Dot Coin (Layer 2 <= 20% only).',
           ],
         },
       ],
@@ -297,51 +299,56 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'ขอบเขตความปลอดภัยด้านกฎหมายการเงิน ข้อมูลส่วนบุคคล และ Sandbox ปลั๊กอิน',
       en: 'Regulatory Boundaries, PDPA Data Privacy & Open Plugin Security',
     },
-    updated: '2026-11-26',
+    updated: '2026-11-27',
     sections: {
       th: [
         {
-          heading: '1. การแยกบทบาทเทคโนโลยีออกจากสถาบันรับฝากเงิน',
-          body: 'Make a Dot ทำหน้าที่เป็นโครงสร้างพื้นฐานสัญญา เงื่อนไขตรวจรับงาน และสมุดบันทึกตรวจสอบย้อนหลัง โดยการถือครองเงินจริงในระยะผลิตต้องผ่านพันธมิตรผู้ให้บริการชำระเงินหรือบัญชีพักเงินที่ได้รับอนุญาตตามกฎหมาย',
+          heading: '1. โครงสร้าง Non-Custodial และการรับรองตามกฎหมายไทย',
+          body: 'Make a Dot ทำหน้าที่เป็นโครงสร้างพื้นฐานสัญญา เงื่อนไขตรวจรับงาน 3-Way Matching และสมุดบันทึกตรวจสอบย้อนหลังโดยไม่รับฝากเงินลงทุนเป็นรายได้ของบริษัทเอง',
           points: [
-            'ระบบ 2/3 Multi-Key บันทึกหลักฐานการอนุมัติครบทุกฝ่าย ลดข้อพิพาททางแพ่ง',
+            'เงินโอนผ่าน Licensed Bank Escrow / Payment Partner ในระยะผลิต; เงินสดใช้ Fee Deposit ป้องกันการเบี้ยวค่าธรรมเนียมพร้อม e-Cash Voucher และ OTP 2 ฝ่าย',
+            'ช่องทาง USDT เป็น Non-Custodial 2-of-3 Smart Vault (แพลตฟอร์มไม่ถือ Private Key เงินต้น) ส่วนค่าธรรมเนียมแพลตฟอร์มรับรู้และแปลงผ่าน Exchange ที่ได้รับใบอนุญาต ก.ล.ต.',
           ],
         },
         {
-          heading: '2. ขอบเขตเครื่องมือสายการเงิน (เช่น Elastic Bot)',
-          body: 'เครื่องมือวิเคราะห์หรือกลยุทธ์เทรดต้องแยกสถานะเป็น "ซอฟต์แวร์เครื่องมือและการศึกษา" ชัดเจน ห้ามรวมเข้ากับการรับฝากเงินเทรดหรือการันตีผลตอบแทน',
+          heading: '2. มาตรฐานบัญชีและภาษี (TFRS 15, VAT, 50 ทวิ & Dot Coin)',
+          body: 'รับรู้รายได้ตามหลักตัวแทน (Agent Recognition - เฉพาะค่าธรรมเนียม) แยกบัญชี Escrow Liability ของลูกค้าออกต่างหากอย่างสมบูรณ์',
           points: [
-            'ลดความเสี่ยงด้านกฎหมายหลักทรัพย์และคุ้มครองชื่อเสียงของ Director และผู้สนับสนุนทุน',
+            'ระบบออกใบกำกับภาษี (VAT) เฉพาะค่าบริการแพลตฟอร์มและหักภาษี ณ ที่จ่าย (WHT 50 ทวิ) อัตโนมัติเมื่องวดงานผ่าน 3-Way Matching (PO + ใบรับของ + ภาพหน้างาน)',
+            'Dot Coin เป็น Closed-Loop Credit สำหรับส่วนลดและบริการภายในระบบนิเวศเท่านั้น ไม่ใช่สินทรัพย์ที่ชำระหนี้ได้ตามกฎหมาย',
+            'เครื่องมือวิเคราะห์การเงิน (เช่น Elastic Bot) ถูกกักกันเป็นซอฟต์แวร์เพื่อการศึกษาเท่านั้น ห้ามใช้รับฝากเงินเทรดหรือการันตีผลตอบแทน',
           ],
         },
         {
-          heading: '3. มาตรฐาน PDPA และความปลอดภัย API / Plugin',
-          body: 'บังคับใช้สิทธิ์ RBAC เข้มงวด (ห้ามผู้ใช้เปลี่ยนยศตัวเองเป็น Admin/Director), ป้องกันการรั่วไหลของ API Key และกักกันปลั๊กอินภายนอกใน Sandbox',
+          heading: '3. มาตรฐาน PDPA, RBAC และ Scoped MCP Read & Draft Only',
+          body: 'บังคับใช้สิทธิ์ RBAC ระดับเซิร์ฟเวอร์ (เช่น ล็อก /workspace ด้วย checkWorkspaceAccess), ขอ Explicit Consent ตาม PDPA พร้อม Data Masking ข้อมูลส่วนบุคคล และกักกันปลั๊กอินใน Sandbox',
           points: [
-            'AI ส่วนตัวและ MCP ไม่มีสิทธิ์โอนเงินอัตโนมัติโดยปราศจากการยืนยันจากมนุษย์',
+            'AI และตัวเชื่อมต่อ MCP ทำงานภายใต้สิทธิ์ Scoped MCP Read & Draft Only ไม่มีสิทธิ์โอนเงินจริงหรือแก้ตัวเลขสมุดบัญชีโดยไม่มีกุญแจอนุมัติจากมนุษย์',
           ],
         },
       ],
       en: [
         {
-          heading: '1. Custody & Payment Partner Separation',
-          body: 'Make a Dot provides contract workflow, milestone verification, and immutable audit ledgers while production fiat custody operates through licensed payment/escrow partners.',
+          heading: '1. Non-Custodial Architecture & Thai Regulatory Separation',
+          body: 'Make a Dot acts as workflow, 3-Way Matching verification, and audit-ledger infrastructure without commingling client principal as corporate funds.',
           points: [
-            '2/3 multi-key approvals maintain clear legal evidence for every disbursement.',
+            'Fiat settlement routes via licensed Bank Escrow/Payment partners; Field Cash uses pre-locked Fee Deposit + e-Cash Voucher + dual OTP.',
+            'USDT uses Non-Custodial 2-of-3 Multi-Sig Safe (platform never holds principal keys); platform fee conversion routes through SEC-licensed Thai exchanges.',
           ],
         },
         {
-          heading: '2. Financial Tool Isolation (e.g., Elastic Bot)',
-          body: 'Trading strategy tools are strictly isolated as educational/analytics software—never pooled fund management or guaranteed-return solicitation.',
+          heading: '2. Accounting & Tax Compliance (TFRS 15, VAT, WHT & Dot Coin)',
+          body: 'Applies TFRS 15 Agent revenue recognition (fee-only income) strictly separated from client Escrow Liability.',
           points: [
-            'Protects regulatory standing for investors and Industry Directors.',
+            'Automates VAT on platform fees and WHT (50 ทวิ) upon 3-Way Matching (PO + Delivery Receipt + Site Photo).',
+            'Dot Coin operates strictly as Closed-Loop Deferred Credit (Layer 2 <= 20%), never legal tender; Elastic Bot remains strictly isolated as analytics/educational software.',
           ],
         },
         {
-          heading: '3. PDPA & Open Plugin Security Guardrails',
-          body: 'Enforces strict server-side RBAC, zero secret exposure in APIs, path containment, and sandboxed plugin execution.',
+          heading: '3. PDPA Consent, Server RBAC & Scoped MCP Read & Draft Only',
+          body: 'Enforces server-side RBAC, explicit PDPA consent with field-level Data Masking, zero secret exposure, and sandboxed plugins.',
           points: [
-            'External AI/MCP connectors cannot trigger financial settlement without explicit human sign-off.',
+            'External AI and MCP connectors run strictly under Scoped MCP Read & Draft Only and can never finalize payouts without human multi-key sign-off.',
           ],
         },
       ],
