@@ -5,7 +5,7 @@ import { ProblemToolItem } from '../types';
 import { PROBLEM_TOOLS_LIST } from '../constants';
 
 export const SolverTab: React.FC = () => {
-  const [solverFilter, setSolverFilter] = useState<'ALL' | 'DISPUTE' | 'BUDGET' | 'WORKFORCE' | 'QUALITY'>('ALL');
+  const [solverFilter, setSolverFilter] = useState<'ALL' | 'DISPUTE' | 'WORKFORCE' | 'QUALITY'>('ALL');
   const [activeToolModal, setActiveToolModal] = useState<ProblemToolItem | null>(null);
 
   const filteredTools = solverFilter === 'ALL'
@@ -22,14 +22,14 @@ export const SolverTab: React.FC = () => {
             Project Solver Toolkit
           </span>
           <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-bold border border-amber-200/50">
-            5 Fast Tools
+            3 Fast Tools
           </span>
         </div>
         <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white leading-tight">
           คลังเครื่องมือแก้ปัญหาและปลดล็อกอุปสรรค
         </h2>
         <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
-          รวมเครื่องมือปฏิบัติการสำหรับแก้ปัญหาหน้างานจริง ไม่ว่าจะเป็นเงินงวดสะดุด ผู้ว่าจ้างไม่เซ็นตรวจรับ ช่างทิ้งงาน หรือข้อพิพาทสัญญา โดยมีกลไก 5 Tiers คอยคุ้มครอง
+          รวมเครื่องมือปฏิบัติการ 3 ตัวสำหรับแก้ปัญหาหน้างานจริง ไม่ว่าจะเป็นเงินงวดสะดุด ผู้ว่าจ้างไม่เซ็นตรวจรับ หรือช่างทิ้งงาน โดยมีกลไก 5 Tiers คอยคุ้มครอง (ส่วนเครื่องมือเทียบราคา BOQ และสแกนสัญญาซ้ำกับแท็บหลัก ให้ใช้ผ่าน 01 ก่อสร้าง และชาวบ้าน2 แทน)
         </p>
       </div>
 
@@ -38,13 +38,12 @@ export const SolverTab: React.FC = () => {
         {[
           { id: 'ALL', label: 'ทั้งหมด' },
           { id: 'DISPUTE', label: 'ข้อพิพาท/สัญญา' },
-          { id: 'BUDGET', label: 'งบประมาณ/การเงิน' },
           { id: 'WORKFORCE', label: 'แรงงาน/บุคลากร' },
           { id: 'QUALITY', label: 'ความเสี่ยง/การันตี' },
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setSolverFilter(tab.id as any)}
+            onClick={() => setSolverFilter(tab.id as typeof solverFilter)}
             className={`px-3 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition-all border ${
               solverFilter === tab.id
                 ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-black'
