@@ -105,6 +105,12 @@ export default function WalletPage() {
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <Link
+                  href="/boq"
+                  className="px-2 py-0.5 rounded-full border border-[#FF1A1A] bg-white text-[10px] font-bold text-[#FF1A1A] hover:bg-[#FF1A1A] hover:text-white transition whitespace-nowrap"
+                >
+                  เช็ก BOQ
+                </Link>
+                <Link
                   href="/pitch"
                   className="px-2 py-0.5 rounded-full border border-slate-900 bg-white text-[10px] font-bold text-slate-950 hover:bg-slate-950 hover:text-white transition whitespace-nowrap"
                 >

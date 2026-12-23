@@ -40,6 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local sqlite database (never commit)
+# local sqlite database & backups (never commit)
+/dev.db
+/backups/
 /prisma/*.db
 /prisma/*.db-journal

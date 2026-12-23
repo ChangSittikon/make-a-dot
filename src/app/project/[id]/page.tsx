@@ -147,7 +147,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             </Link>
           </section>
 
-          <OmniBuildBoqSummaryCard budgetThb={totalBudget} />
+          <OmniBuildBoqSummaryCard projectId={project.id} budgetThb={totalBudget} />
 
           {/* Trust & Endorsement */}
           {isEndorsed && (

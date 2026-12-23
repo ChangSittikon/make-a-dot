@@ -247,6 +247,7 @@ model Project {
   simulations   ProjectSimulation[]
   revShareSplit RevShareSplit? // ระบบแบ่งสัดส่วน revShare ของโปรเจกต์นี้
   escrowNew     Escrow? // Phase 1 Escrow ล็อกเงิน/ทรัพยากร
+  boqDocuments  BoqDocument[] // Phase 3 BF-1 BOQ Documents
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -804,6 +805,7 @@ model ProblemNode {
   escrowCondition   EscrowCondition?
   supplyChainNodeId String?
   supplyChainNode   SupplyChainNodeRecord? @relation(fields: [supplyChainNodeId], references: [id], onDelete: SetNull)
+  boqDocuments      BoqDocument[]
 }
 
 // ============================================================
@@ -1255,5 +1257,121 @@ model ProductSynonym {
   @@unique([productChainId, normalized])
   @@index([normalized])
   @@index([keyword])
+}
+
+// ============================================================
+// PHASE 3: BF-1 BOQ BRIDGE & CONTRACTOR QUOTE CHECKER
+// ============================================================
+
+model BoqDocument {
+  id                  String  @id @default(cuid())
+  projectId           String?
+  project             Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  problemNodeId       String?
+  problemNode         ProblemNode? @relation(fields: [problemNodeId], references: [id], onDelete: SetNull)
+
+  schemaVersion       String  @default("bf1-priced/v1.0")
+  formId              String  @default("BF-1")
+  formVersion         String  @default("1.0")
+  sourceApp           String
+  projectCode         String
+  projectName         String
+  tpsoProvinceCode    String
+  tpsoProvinceName    String
+  pricePeriod         String
+  usableAreaSqm       Float   @default(0)
+
+  laborBasis          String  @default("w480") // w480 | market
+  factorFMode         String  @default("w481") // w481 | private
+  factorFWithVat      Float   @default(1)
+  includeVat          Boolean @default(true)
+
+  materialTotalSatang Int     @default(0)
+  laborTotalSatang    Int     @default(0)
+  directCostSatang    Int     @default(0)
+  netTotalNoVatSatang Int     @default(0)
+  netTotalWithVatSatang Int   @default(0)
+
+  sourceSha256        String  @unique
+  approvalStatus      String  @default("preliminary_unverified") // preliminary_unverified | certified
+  rawPayloadJson      String
+
+  lines               BoqLineItem[]
+  quotes              ContractorQuote[]
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([projectCode])
+  @@index([projectId])
+  @@index([problemNodeId])
+}
+
+model BoqLineItem {
+  id                  String      @id @default(cuid())
+  documentId          String
+  document            BoqDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  lineId              String
+  divisionCode        String
+  nameTh              String
+  specTh              String
+  unit                String
+  netQty              Float       @default(0)
+  wastePct            Float       @default(0)
+  qtyWithWaste        Float       @default(0)
+
+  materialUnitSatang  Int         @default(0)
+  laborUnitSatang     Int         @default(0)
+  materialTotalSatang Int         @default(0)
+  laborTotalSatang    Int         @default(0)
+  lineTotalSatang     Int         @default(0)
+
+  confidence          String      @default("estimate") // verified | reference | estimate | missing
+  materialSource      String
+  laborBasis          String      @default("w480")
+  isProjectX          Boolean     @default(false)
+  note                String?
+
+  @@unique([documentId, lineId])
+  @@index([divisionCode])
+}
+
+model ContractorQuote {
+  id                String      @id @default(cuid())
+  boqDocumentId     String
+  boqDocument       BoqDocument @relation(fields: [boqDocumentId], references: [id], onDelete: Cascade)
+
+  contractorName    String
+  quoteRefNo        String?
+  totalQuotedSatang Int         @default(0)
+  status            String      @default("DRAFT") // DRAFT | COMPARED | SHORTLISTED | AWARDED
+  verdictSummary    String?
+  variancePct       Float       @default(0)
+  missingCoreCount  Int         @default(0)
+
+  lines             ContractorQuoteLine[]
+
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([boqDocumentId])
+}
+
+model ContractorQuoteLine {
+  id                  String          @id @default(cuid())
+  quoteId             String
+  quote               ContractorQuote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  divisionCode        String
+  lineId              String?
+  quotedLabel         String
+  quotedAmountSatang  Int             @default(0)
+  benchmarkAmountSatang Int           @default(0)
+  varianceSatang      Int             @default(0)
+  flag                String          @default("OK") // OK | HIGH | LOW | MISSING | EXTRA
+
+  @@index([quoteId])
+  @@index([divisionCode])
 }
 

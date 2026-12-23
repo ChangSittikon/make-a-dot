@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Landmark,
   Banknote,
@@ -10,7 +11,6 @@ import {
   KeyRound,
   CheckCircle2,
   Lock,
-  FileCheck2,
   ArrowRight,
 } from 'lucide-react';
 
@@ -88,11 +88,6 @@ const RAIL_SPECS: RailDemoSpec[] = [
 
 const DEMO_DEAL_THB = 120000;
 const LAYER1_BOQ_THB = Math.round(DEMO_DEAL_THB * 0.83); // 99,600 THB
-const LAYER2_PROFIT_THB = DEMO_DEAL_THB - LAYER1_BOQ_THB; // 20,400 THB
-const UBS_FLOOR_THB = Math.round(LAYER2_PROFIT_THB * 0.1); // 2,040 THB
-const DIRECTOR_GOV_THB = Math.round(LAYER2_PROFIT_THB * 0.03); // 612 THB
-const JURY_POOL_THB = Math.round(LAYER2_PROFIT_THB * 0.02); // 408 THB
-const COMPANY_NET_FLOOR_THB = Math.round((UBS_FLOOR_THB + DIRECTOR_GOV_THB + JURY_POOL_THB) * 1.15);
 
 function RailIcon({ id }: { id: RailKey }) {
   const cls = 'w-3.5 h-3.5 shrink-0';
@@ -106,9 +101,40 @@ function RailIcon({ id }: { id: RailKey }) {
 export default function MultiRailVaultDemoPanel() {
   const [selectedRail, setSelectedRail] = useState<RailKey>('hybrid');
   const [released, setReleased] = useState(false);
+  const [liveDeal, setLiveDeal] = useState<{ code: string; totalThb: number; layer1Thb: number } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/boq/import', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        const first = d?.success && Array.isArray(d.documents) ? d.documents[0] : null;
+        if (alive && first && first.netTotalWithVatSatang > 0) {
+          setLiveDeal({
+            code: first.projectCode,
+            totalThb: Math.round(first.netTotalWithVatSatang / 100),
+            layer1Thb: Math.round(first.directCostSatang / 100),
+          });
+        }
+      })
+      .catch(() => {
+        // fallback cleanly to sandbox demo numbers
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const dealTotalThb = liveDeal?.totalThb ?? DEMO_DEAL_THB;
+  const layer1BoqThb = liveDeal?.layer1Thb ?? LAYER1_BOQ_THB;
+  const layer2ProfitThb = Math.max(0, dealTotalThb - layer1BoqThb);
+  const ubsShareThb = Math.round(layer2ProfitThb * 0.1);
+  const directorShareThb = Math.round(layer2ProfitThb * 0.03);
+  const juryShareThb = Math.round(layer2ProfitThb * 0.02);
+  const netFloorThb = Math.round((ubsShareThb + directorShareThb + juryShareThb) * 1.15);
 
   const spec = RAIL_SPECS.find((r) => r.id === selectedRail) ?? RAIL_SPECS[0];
-  const requiredReserveThb = Math.round((DEMO_DEAL_THB * spec.depositRatioPct) / 100);
+  const requiredReserveThb = Math.round((dealTotalThb * spec.depositRatioPct) / 100);
 
   return (
     <section
@@ -120,11 +146,11 @@ export default function MultiRailVaultDemoPanel() {
         <div>
           <div className="flex items-center gap-2 text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#059669]" />
-            <span>LIVE SANDBOX SIMULATOR</span>
+            <span>{liveDeal ? `BF-1 DB · ${liveDeal.code}` : 'LIVE SANDBOX SIMULATOR'}</span>
             <span className="text-[#FF1A1A] font-black">{spec.code}</span>
           </div>
           <h2 className="mt-1 text-base font-black tracking-tight text-slate-900">
-            เงิน ฿{DEMO_DEAL_THB.toLocaleString('en-US')} นี้เข้าใครและปลดล็อกยังไง
+            เงิน ฿{dealTotalThb.toLocaleString('en-US')} นี้เข้าใครและปลดล็อกยังไง
           </h2>
         </div>
 
@@ -191,30 +217,30 @@ export default function MultiRailVaultDemoPanel() {
         <div className="py-2.5 flex items-center justify-between gap-2">
           <span className="text-slate-600">
             <span className="font-bold text-[#FF1A1A] mr-2 tabular-nums">01</span>
-            Layer 1 ต้นทุนจริงหน้างาน (BOQ วัสดุก่อสร้าง + แรงงาน 83%)
+            Layer 1 ต้นทุนตรง BF-1 ({Math.round((layer1BoqThb / dealTotalThb) * 100)}%)
           </span>
           <span className="font-bold text-slate-900 tabular-nums">
-            ฿{LAYER1_BOQ_THB.toLocaleString('en-US')}
+            ฿{layer1BoqThb.toLocaleString('en-US')}
           </span>
         </div>
 
         <div className="py-2.5 flex items-center justify-between gap-2">
           <span className="text-slate-600">
             <span className="font-bold text-[#FF1A1A] mr-2 tabular-nums">02</span>
-            Layer 2 กำไรสุทธิหลังคืนเงินต้น 100% (17%)
+            Layer 2 ส่วนต่างกำไร/Factor F + VAT ({Math.round((layer2ProfitThb / dealTotalThb) * 100)}%)
           </span>
           <span className="font-bold text-slate-900 tabular-nums">
-            ฿{LAYER2_PROFIT_THB.toLocaleString('en-US')}
+            ฿{layer2ProfitThb.toLocaleString('en-US')}
           </span>
         </div>
 
         <div className="py-2.5 flex items-center justify-between gap-2">
           <span className="text-slate-600">
             <span className="font-bold text-[#FF1A1A] mr-2 tabular-nums">03</span>
-            Governance 5% (Director 3% + ลูกขุน 3 คน 2%) + กองทุน UBS 10%
+            Governance 5% (Director 3% + ลูกขุน 2%) + UBS 10%
           </span>
           <span className="font-bold text-[#059669] tabular-nums">
-            ฿{DIRECTOR_GOV_THB} + ฿{JURY_POOL_THB} + ฿{UBS_FLOOR_THB.toLocaleString('en-US')}
+            ฿{directorShareThb.toLocaleString('en-US')} + ฿{juryShareThb.toLocaleString('en-US')} + ฿{ubsShareThb.toLocaleString('en-US')}
           </span>
         </div>
       </div>
@@ -222,10 +248,9 @@ export default function MultiRailVaultDemoPanel() {
       {/* 3-Way Matching & Interactive 2-of-3 Toggle (Sole Brand Red CTA mass) */}
       <div className="pt-3.5 mt-1 border-t border-slate-900/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
-          <span className="inline-flex items-center gap-1">
-            <FileCheck2 className="w-3.5 h-3.5 text-[#059669]" />
-            <span>3-Way Matching: PO + ใบรับของ + ภาพหน้างาน</span>
-          </span>
+          <Link href="/boq" className="font-bold text-[#0284C7] hover:underline">
+            เปิดหน้าเช็ก BOQ 12 หมวด
+          </Link>
           <span className="inline-flex items-center gap-1">
             {released ? (
               <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
@@ -250,7 +275,7 @@ export default function MultiRailVaultDemoPanel() {
         <div className="mt-3 pt-2.5 border-t border-slate-900/[0.07] flex items-center justify-between text-[11px] text-[#059669] font-semibold">
           <span>บันทึกปลดล็อกโหมดสาธิตสำเร็จ (Ledger Proof + WHT 50 ทวิอัตโนมัติ)</span>
           <span className="tabular-nums text-slate-700">
-            Net Floor ฿{COMPANY_NET_FLOOR_THB.toLocaleString('en-US')}
+            Net Floor ฿{netFloorThb.toLocaleString('en-US')}
           </span>
         </div>
       )}

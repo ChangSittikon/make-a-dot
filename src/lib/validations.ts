@@ -47,7 +47,15 @@ export const addResourceSchema = z.object({
 // ============================================================
 export const createEscrowSchema = z.object({
   totalAmountSatang: satangSchema,
-  paymentMethod: z.enum(['STRIPE_CONNECT', 'CRYPTO_WALLET', 'BANK_TRANSFER']).default('BANK_TRANSFER'),
+  paymentMethod: z.enum([
+    'STRIPE_CONNECT',
+    'CRYPTO_WALLET',
+    'BANK_TRANSFER',
+    'FIELD_CASH',
+    'USDT_SMART_VAULT',
+    'DOT_COIN',
+    'HYBRID_4_RAIL',
+  ]).default('BANK_TRANSFER'),
   stripePaymentId: z.string().optional(),
   cryptoTxHash: z.string().optional(),
   bankSlipUrl: z.string().optional(),

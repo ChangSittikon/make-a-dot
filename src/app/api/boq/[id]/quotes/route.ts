@@ -1,0 +1,101 @@
+export const dynamic = 'force-dynamic';
+
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { prisma } from '@/lib/prisma';
+import { aggregateByDivision, compareQuoteAgainstBoq } from '@/lib/boq/compare';
+
+const submitQuoteSchema = z.object({
+  contractorName: z.string().min(1).max(160),
+  quoteRefNo: z.string().max(80).optional(),
+  entries: z
+    .array(
+      z.object({
+        divisionCode: z.string().min(1).max(4),
+        quotedLabel: z.string().max(200).optional(),
+        quotedAmountSatang: z.number().int().min(0),
+      })
+    )
+    .min(1),
+});
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const parsed = submitQuoteSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: 'ข้อมูลใบเสนอราคาไม่ถูกต้อง', details: parsed.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const doc = await prisma.boqDocument.findUnique({
+      where: { id },
+      include: {
+        lines: {
+          select: {
+            divisionCode: true,
+            materialTotalSatang: true,
+            laborTotalSatang: true,
+            lineTotalSatang: true,
+            confidence: true,
+          },
+        },
+      },
+    });
+
+    if (!doc) {
+      return NextResponse.json({ success: false, error: 'ไม่พบเอกสาร BOQ นี้' }, { status: 404 });
+    }
+
+    const divisions = aggregateByDivision(doc.lines);
+    const comparison = compareQuoteAgainstBoq(divisions, parsed.data.entries);
+
+    const saved = await prisma.$transaction(async (tx) => {
+      const quote = await tx.contractorQuote.create({
+        data: {
+          boqDocumentId: doc.id,
+          contractorName: parsed.data.contractorName.trim(),
+          quoteRefNo: parsed.data.quoteRefNo?.trim() || null,
+          totalQuotedSatang: comparison.totalQuotedSatang,
+          status: 'COMPARED',
+          verdictSummary: JSON.stringify({
+            verdictCode: comparison.verdictCode,
+            verdictLabel: comparison.verdictLabel,
+            verdictDetail: comparison.verdictDetail,
+            highCount: comparison.highCount,
+            lowCount: comparison.lowCount,
+            extraCount: comparison.extraCount,
+          }),
+          variancePct: comparison.variancePct,
+          missingCoreCount: comparison.missingCoreCount,
+          lines: {
+            create: comparison.rows.map((r) => ({
+              divisionCode: r.divisionCode,
+              quotedLabel: r.quotedLabel,
+              quotedAmountSatang: r.quotedAmountSatang,
+              benchmarkAmountSatang: r.benchmarkAmountSatang,
+              varianceSatang: r.varianceSatang,
+              flag: r.flag,
+            })),
+          },
+        },
+        include: {
+          lines: { orderBy: { divisionCode: 'asc' } },
+        },
+      });
+      return quote;
+    });
+
+    return NextResponse.json({ success: true, quote: saved, comparison }, { status: 201 });
+  } catch (error) {
+    console.error('[POST /api/boq/[id]/quotes]', error);
+    return NextResponse.json({ success: false, error: 'Failed to compare contractor quote' }, { status: 500 });
+  }
+}

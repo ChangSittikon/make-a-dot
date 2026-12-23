@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { EcosystemTool, HumanStateContext } from '@/lib/ecosystem-tools/types';
 import {
   HiddenNodesCalculator,
@@ -50,19 +50,16 @@ export const ToolInteractiveModal: React.FC<ToolInteractiveModalProps> = ({
   onJumpToCapital,
   onClose,
 }) => {
-  const [isDirectorApproved, setIsDirectorApproved] = useState(false);
-  const [versionTag, setVersionTag] = useState(tool?.version || 'v1.0');
-
-  useEffect(() => {
-    setIsDirectorApproved(false);
-    setVersionTag(tool?.version || 'v1.0');
-  }, [tool?.id, tool?.version]);
+  const [approvedToolId, setApprovedToolId] = useState<string | null>(null);
+  const isDirectorApproved = Boolean(tool?.id && approvedToolId === tool.id);
+  const versionTag = isDirectorApproved ? 'v1.1 (DIRECTOR SIGNED)' : (tool?.version || 'v1.0');
 
   if (!tool) return null;
 
   const handleApproveDirector = () => {
-    setIsDirectorApproved(true);
-    setVersionTag('v1.1 (DIRECTOR SIGNED)');
+    if (tool?.id) {
+      setApprovedToolId(tool.id);
+    }
   };
 
   const renderCalculator = () => {
