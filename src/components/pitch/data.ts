@@ -90,11 +90,11 @@ export const PROOF_ITEMS: ProofItem[] = [
   {
     id: 'proof-omnibuild',
     code: 'DIR 01',
-    name: 'OmniBuild 5D Pro (SketchUp 2026)',
-    industryTag: '01 ก่อสร้างและอสังหาฯ • Flagship Director',
+    name: 'OmniBuild 5D Pro + บ้านพร้อม BF-1 v1.0',
+    industryTag: '01 ก่อสร้างฯ • SketchUp 2026 • กรณีศึกษารามอินทรา 422.9 ตร.ม.',
     stage: 'FLAGSHIP',
-    metric: '2D Blueprint -> 3D/4D/5D + BOQ',
-    summary: 'ต้นแบบเครื่องมือระดับ Director ที่เชื่อมแบบแปลน PDF, 3D BIM, งบ BOQ และงวดงานจริง',
+    metric: '62/75 รายการ · ฿6.61 ลบ.',
+    summary: 'ผ่าน regression 183/183 (0 drift) ส่งปริมาณไร้ราคาให้บ้านพร้อมคำนวณต้นทุนตรง 5,087,334.02 บ. (รวม Factor F/VAT 6,614,042.96 บ.) ต่อเข้าหน้า /boq จริง',
     detailId: 'node-omnibuild',
   },
   {
@@ -159,17 +159,17 @@ export const DETAIL_SHEETS: Record<string, DetailSheetItem> = {
   'node-omnibuild': {
     id: 'node-omnibuild',
     tag: 'INDUSTRY 01 FLAGSHIP',
-    title: 'OmniBuild 5D Pro — ต้นแบบ Director สาย 01 ก่อสร้างฯ',
+    title: 'OmniBuild 5D Pro + บ้านพร้อม BF-1 -> Make a Dot /boq',
     summary:
-      'พิสูจน์แนวคิด Director ประจำอุตสาหกรรมด้วยของจริงที่ใช้งานบน SketchUp 2026 ได้แล้ว คุมตั้งแต่แบบ 2D/3D ถึง BOQ และงวดเงิน',
+      'ต่อครบ 3 แอปบนฟอร์มกลาง BF-1 v1.0 (75 รายการ: 65 มาตรฐาน + 10 X-*). กรณีศึกษารามอินทรา 422.9 ตร.ม. (กทม. พ.ย. 2569) ส่งออก 62 รายการตรงกันทุกสตางค์ (อ้างอิงเบื้องต้น รอผู้รับรองราคาจังหวัด สนค. 40%)',
     metrics: [
-      { label: 'สายงานนำร่อง', value: '01 ก่อสร้างฯ', accent: true },
-      { label: 'ส่วนแบ่ง IP เครื่องมือ', value: '70 / 30' },
+      { label: 'ต้นทุนตรง / รวม Factor F + VAT', value: '5.09 / 6.61 ลบ.', accent: true },
+      { label: 'ผลทดสอบ OmniBuild v39.9', value: '183/183 (0 drift)' },
     ],
     bullets: [
-      'ลดปัญหาผู้รับเหมาทิ้งงานและงบบานปลายด้วย BOQ และงวดงานที่ผูกกับคลังพักมูลค่า',
-      'เป็นพิมพ์เขียวสาธิตให้ Keyman อีก 11 อุตสาหกรรมเห็นรูปแบบการนำเครื่องมือมาเสียบเข้า Make a Dot',
-      'Director คงสิทธิ์ทรัพย์สินทางปัญญา (IP) ของเครื่องมือและรับส่วนแบ่งรายได้ต่อเนื่อง',
+      'OmniBuild 5D Pro นับปริมาณไร้ราคา (bf1-takeoff/v1.0) ส่งให้บ้านพร้อมคิดราคาจากสมุดราคาเดียว (Single Source of Truth)',
+      'นำเข้า priced.bf1.json เข้า Make a Dot หน้า /boq เทียบใบเสนอราคาช่าง 12 หมวด (แพง/ถูก/ขาดหมวด) จบใน 3 นาที',
+      'แปลงหมวด BF-1 เป็น 7 งวดงานบนคลังพักมูลค่า 4 ช่องทางกุญแจ 2 ใน 3 (Director คงสิทธิ์ IP 100% ส่วนแบ่ง 70/30)',
     ],
     docSlug: 'director-charter',
     docLabel: 'เปิดข้อตกลง Director Partnership Charter',

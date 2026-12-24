@@ -1,27 +1,20 @@
 'use client';
 
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Printer, Globe, Check } from 'lucide-react';
 import { OFFICIAL_DOCS, OfficialDocSlug, DocLang } from '@/components/docs/officialDocsData';
 
 function OfficialDocsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialSlug = (searchParams?.get('doc') as OfficialDocSlug) || 'pitch-deck';
-  const validInitial = OFFICIAL_DOCS.some((d) => d.slug === initialSlug)
+  const activeSlug = OFFICIAL_DOCS.some((d) => d.slug === initialSlug)
     ? initialSlug
     : 'pitch-deck';
 
-  const [activeSlug, setActiveSlug] = useState<OfficialDocSlug>(validInitial);
   const [lang, setLang] = useState<DocLang>('th');
-
-  useEffect(() => {
-    const param = searchParams?.get('doc') as OfficialDocSlug;
-    if (param && OFFICIAL_DOCS.some((d) => d.slug === param)) {
-      setActiveSlug(param);
-    }
-  }, [searchParams]);
 
   const doc = OFFICIAL_DOCS.find((d) => d.slug === activeSlug) || OFFICIAL_DOCS[0];
   const sections = doc.sections[lang];
@@ -55,6 +48,12 @@ function OfficialDocsContent() {
           </div>
 
           <div className="flex items-center gap-2 print:hidden">
+            <Link
+              href="/boq"
+              className="px-3 py-1.5 rounded-lg border border-brand-red text-brand-red bg-white hover:bg-brand-red hover:text-white text-[11px] font-bold transition whitespace-nowrap"
+            >
+              {lang === 'th' ? 'ทดลอง /boq' : 'Try /boq'}
+            </Link>
             <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               <Globe className="w-3.5 h-3.5 text-slate-400 mx-1.5" />
               {(['th', 'en'] as DocLang[]).map((l) => (
@@ -90,7 +89,7 @@ function OfficialDocsContent() {
                 <button
                   key={item.slug}
                   type="button"
-                  onClick={() => setActiveSlug(item.slug)}
+                  onClick={() => router.replace(`/docs?doc=${item.slug}`, { scroll: false })}
                   className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition border ${
                     isAct
                       ? 'bg-slate-950 text-white border-slate-950'
@@ -122,7 +121,7 @@ function OfficialDocsContent() {
           <div className="p-6 sm:p-8 border-b border-slate-200 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-bold">
               <span className="text-brand-red tracking-wider uppercase">
-                {doc.code} // {doc.audience[lang]}
+                {doc.code} {'//'} {doc.audience[lang]}
               </span>
               <span className="text-slate-500">UPDATED: {doc.updated}</span>
             </div>

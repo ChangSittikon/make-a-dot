@@ -36,7 +36,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'โครงสร้างพื้นฐานเศรษฐกิจ 3 ท่อ และบันไดคู่ Make a Dot <-> BigBossEcosystem',
       en: 'Three-Stream Human Economy & Mutual Ladder: Make a Dot <-> BigBossEcosystem',
     },
-    updated: '2026-11-27',
+    updated: '2026-12-24',
     sections: {
       th: [
         {
@@ -60,7 +60,8 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           heading: '3. หลักฐานการทำงานจริง, KPI 90 วัน และโครงสร้างทุน 2 ขั้น',
           body: 'แยกตัวเลขทดสอบในสภาพแวดล้อมจำลอง (Sandbox Seed) ออกจากเป้าหมายจริง 90 วันและแผนระดมทุน 2 ขั้นอย่างโปร่งใส',
           points: [
-            'Sandbox Seed Data (ระบบจำลองพัฒนา): บอร์ดจริง + 8 เสาหลัก + 43 เควสต์จำลองมูลค่าหน้าตาราง 12.51 ล้านบาท + OmniBuild 5D Pro บน SketchUp 2026',
+            'Sandbox Seed Data (ระบบจำลองพัฒนา): บอร์ดจริง + 8 เสาหลัก + 43 เควสต์จำลองมูลค่าหน้าตาราง 12.51 ล้านบาท + คลังโค้ดหลัก 4 ระบบสำรองขึ้น GitHub ครบแล้ว',
+            'กรณีศึกษาจริงสาย 01 (BF-1 v1.0 · รามอินทรา 422.9 ตร.ม. กทม. พ.ย. 2569): เชื่อม OmniBuild 5D Pro (v39.9, regression 183/183, 0 drift) -> บ้านพร้อม (สมุดราคา 75 รายการ) -> หน้า /boq บน Make a Dot 62 รายการ ตรงกันทุกสตางค์ (ต้นทุนตรง 5,087,334.02 บ., รวม Factor F ว481 + VAT 7% = 6,614,042.96 บ., เฉลี่ย 15,639.73 บ./ตร.ม.; สถานะอ้างอิงเบื้องต้นรอผู้รับรอง ราคาจังหวัดจริง สนค. 40%)',
             '90-Day Closed Beta KPIs: >= 300 Leads คุณภาพ, >= 30 ใบ BOQ จริง, 10-15 ดีลปิดจริง (1.5-3.0 ลบ. GMV) และ Retention >= 25-30%',
             'Capital Stack 2 ขั้น: ขั้น 1 ทุนรัฐ DEPA/NIA 0.5-1.5 ลบ. (Founder ถือหุ้น 100%) -> ขั้น 2 Pre-Seed Smart Money (Dilution <= 10%; ใช้ทุน Product/Security 45%, Construction Spearhead 30%, Magnet 15%, Compliance 10%)',
           ],
@@ -88,7 +89,8 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           heading: '3. Sandbox Proofs, 90-Day KPIs & 2-Stage Capital Stack',
           body: 'Explicitly distinguishes development Sandbox Seed fixtures from Closed Beta commercial KPIs and non-dilutive-first capitalization.',
           points: [
-            'Sandbox Seed Data: Live 8-pillar schema with 43 simulated quests (THB 12.51M mock face value) + SketchUp 2026 OmniBuild 5D Pro.',
+            'Sandbox Seed Data: Live 8-pillar schema with 43 simulated quests (THB 12.51M mock face value) + 4 core repositories backed up on GitHub.',
+            'Industry 01 Working Bridge (BF-1 v1.0 · Ramintra 422.9 sqm, Bangkok Nov 2026): OmniBuild 5D Pro (v39.9, 183/183 regression, 0 drift) -> BanPrompt (75-item pricebook) -> Make a Dot /boq (62 items matching to the satang: THB 5,087,334.02 direct cost, THB 6,614,042.96 incl. Factor F W481 + 7% VAT, THB 15,639.73/sqm; preliminary_unverified, 40% TPSO province match).',
             '90-Day Closed Beta KPIs: >= 300 qualified leads, >= 30 real BOQs, 10-15 settled real deals (THB 1.5-3.0M GMV), >= 25-30% retention.',
             '2-Stage Capital Stack: Stage 1 DEPA/NIA non-dilutive grant THB 0.5-1.5M (100% founder equity) -> Stage 2 Pre-Seed Smart Money (<= 10% dilution; 45% Product/Security, 30% Spearhead, 15% Magnet, 10% Compliance).',
           ],
@@ -170,7 +172,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'บทบาท ผลตอบแทน 3 ท่อรายได้ และการคุ้มครองสิทธิ์ IP ของผู้เชี่ยวชาญ',
       en: 'Role, Three-Stream Director Compensation & Creator IP Protection',
     },
-    updated: '2026-11-27',
+    updated: '2026-12-24',
     sections: {
       th: [
         {
@@ -191,10 +193,11 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           ],
         },
         {
-          heading: '3. กรณีศึกษาต้นแบบ: สาย 01 ก่อสร้างและอสังหาฯ (OmniBuild 5D Pro)',
-          body: 'แสดงให้เห็นการทำงานจริงของ Director ที่พัฒนาเครื่องมือ 2D/3D/5D BIM + BOQ เชื่อมเข้าสู่ระบบงวดงานและผู้ค้ำประกันของ Make a Dot',
+          heading: '3. กรณีศึกษาต้นแบบ: สาย 01 ก่อสร้างและอสังหาฯ (OmniBuild 5D Pro + BF-1 /boq)',
+          body: 'แสดงให้เห็นการทำงานจริงของ Director ที่พัฒนาเครื่องมือ 2D/3D/5D BIM + BOQ เชื่อมต่อฟอร์มกลาง BF-1 v1.0 (75 รายการ) เข้าสู่หน้า /boq และระบบ 7 งวดงานบน Make a Dot',
           points: [
-            'ผู้ใช้ได้ความแม่นยำด้านงบ BOQ ส่วนผู้สนับสนุนทุนมั่นใจขึ้นเมื่อเห็นหลักฐานตรวจรับจริงทุกงวด',
+            'กรณีศึกษารามอินทรา 422.9 ตร.ม. (62 รายการ, กทม. พ.ย. 2569): OmniBuild ส่งปริมาณไร้ราคา -> บ้านพร้อมคิดต้นทุนตรง 5,087,334.02 บ. (รวม Factor F/VAT 6,614,042.96 บ.) -> เจ้าของบ้านเทียบใบเสนอราคาช่าง 12 หมวดจบใน 3 นาทีบน /boq',
+            'สถานะปัจจุบันเป็นอ้างอิงเบื้องต้นรอ CM/ผู้รับรองราคาประมาณการ (27 รายการ) และราคาจังหวัด สนค. จริงอยู่ที่ 40% (<50%)',
           ],
         },
       ],
@@ -216,10 +219,11 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           ],
         },
         {
-          heading: '3. Flagship Reference: Industry 01 (OmniBuild 5D Pro)',
-          body: 'Demonstrates how a Director plugs a real domain tool (2D/3D/5D BIM + BOQ) directly into Make a Dot milestones and vault governance.',
+          heading: '3. Flagship Reference: Industry 01 (OmniBuild 5D Pro + BF-1 /boq)',
+          body: 'Demonstrates how a Director plugs a real 2D/3D/5D BIM + BOQ tool into the shared BF-1 v1.0 form (75 items), Make a Dot /boq quote checker, and 7-milestone escrow plan.',
           points: [
-            'Serves as the live template for onboarding Directors across the remaining 11+1 verticals.',
+            'Ramintra 422.9 sqm benchmark (62 items, Bangkok Nov 2026): quantity-only takeoff -> BanPrompt direct cost THB 5,087,334.02 (THB 6,614,042.96 incl. Factor F/VAT) -> 3-minute homeowner quote check across 12 divisions.',
+            'Marked preliminary_unverified (27 estimate rows pending CM sign-off; 40% TPSO province match).',
           ],
         },
       ],
@@ -234,7 +238,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
       th: 'การแยกต้นทุนชั้น 1 / กำไรชั้น 2, Multi-Rail Vault และกองทุนสวัสดิการ UBS',
       en: 'Layer 1 Cost Isolation, Layer 2 Profit Sharing, Multi-Rail Vault & UBS Floor',
     },
-    updated: '2026-11-27',
+    updated: '2026-12-24',
     sections: {
       th: [
         {
@@ -259,6 +263,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           points: [
             '1) Bank Escrow: ไม่จำกัดวงเงินสำหรับดีล BOQ >= 100,000 บ. 2) Field Cash + Fee Deposit: เพดาน <= 20,000 บ./Bounty หรือ <= 50,000 บ./งวด โดยผู้รับงานวางมัดจำค่าธรรมเนียมล่วงหน้า 15%-20%',
             '3) Non-Custodial 2-of-3 USDT Smart Vault: เพดาน <= 3,000 USDT/งาน หรือ <= 15,000 USDT/โครงการ + กัน FX Buffer 2% โดยแพลตฟอร์มไม่ถือ Private Key เงินต้น 4) Dot Coin: แต้มปิดใช้ได้เฉพาะ Layer 2 <= 20%',
+            'ตัวอย่างผังงวดเงินจริง (รามอินทรา BF-1 62 รายการ บน /boq): แปลงหมวด 01-12 เป็น 7 งวด Layer 1 รวม 5,087,334.02 บ. อนุรักษ์ครบทุกสตางค์ · ส่วนต่าง Factor F/VAT 1,526,708.94 บ. (รวม 6,614,042.96 บ.) · กัน FX Buffer 2% (โหมด USDT) = 132,280.86 บ. (โหมดสาธิตระหว่างรอ KYC/Legal)',
           ],
         },
       ],
@@ -285,6 +290,7 @@ export const OFFICIAL_DOCS: OfficialDoc[] = [
           points: [
             'Bank Escrow (uncapped for BOQ deals); Field-Verified Cash + 15%-20% Fee Deposit (<= THB 20k/bounty, <= THB 50k/project milestone).',
             'Non-Custodial 2-of-3 USDT Smart Vault + 2% FX Buffer (<= 3k USDT/task, <= 15k USDT/project); Closed-Loop Dot Coin (Layer 2 <= 20% only).',
+            'Worked Example (Ramintra BF-1 62 items on /boq): 7 Layer 1 milestones conserving THB 5,087,334.02 to the satang; Factor F/VAT spread THB 1,526,708.94 (total THB 6,614,042.96); USDT 2% FX buffer THB 132,280.86 (sandbox mode pending KYC/Legal).',
           ],
         },
       ],

@@ -3,6 +3,7 @@
 import React from 'react';
 import { SimState, ThreeStreamMetrics, ValueRailId } from './types';
 import { PROOF_ITEMS, VALUE_RAILS, fmtCompactThb } from './data';
+import { PitchLiveBoqProofCard } from './PitchLiveBoqProofCard';
 
 interface PitchVaultTabProps {
   sim: SimState;
@@ -96,6 +97,8 @@ export function PitchVaultTab({
 export function PitchProofTab({ onOpenDetail }: { onOpenDetail: (id: string) => void }) {
   return (
     <div className="space-y-2.5">
+      <PitchLiveBoqProofCard />
+
       <div className="rounded-[22px] bg-white border border-slate-900/10 p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-900/[0.07]">
           <span className="text-[10px] font-extrabold tracking-[0.12em] uppercase text-slate-500">
@@ -131,7 +134,7 @@ export function PitchProofTab({ onOpenDetail }: { onOpenDetail: (id: string) => 
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-extrabold tracking-wider text-brand-red">
-              {item.code} // {item.stage}
+              {item.code} {'//'} {item.stage}
             </span>
             <span className="text-[11px] font-bold text-slate-950 tabular-nums">{item.metric}</span>
           </div>

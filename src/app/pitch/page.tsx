@@ -289,6 +289,24 @@ export default function PitchHubPage() {
                 </div>
               </div>
 
+              {/* Compact Hairline Live Demo Strip: /boq Quote Checker */}
+              <Link
+                href="/boq"
+                className="w-full rounded-[20px] bg-white border border-slate-900/10 hover:border-[#FF1A1A] px-3.5 py-2.5 flex items-center justify-between gap-2 transition"
+              >
+                <div className="min-w-0">
+                  <div className="text-[9.5px] font-bold tracking-[0.12em] uppercase text-[#059669]">
+                    LIVE DEMO · BF-1 RAMINTRA
+                  </div>
+                  <div className="text-[11.5px] font-bold text-slate-900 truncate">
+                    ทดลองเช็กใบเสนอราคาช่าง 12 หมวด (/boq)
+                  </div>
+                </div>
+                <span className="w-6 h-6 rounded-full border border-slate-900/15 flex items-center justify-center text-slate-700 shrink-0">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
+
               {/* Vibrant Swiss Brand-Red Gateway to Formal Reports (Replaces Heavy Black Slab) */}
               <Link
                 href="/docs"
