@@ -128,6 +128,9 @@ export default function QuoteInputTable({
           <h2 className="mt-1 text-base font-black tracking-tight text-slate-900">
             ใบเสนอราคาช่างแพง ถูก หรือขาดหมวดไหน
           </h2>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            กรอกราคาก่อน Factor F และ VAT 7% เพื่อเทียบกับต้นทุนตรง BF-1
+          </p>
         </div>
 
         <div className="flex items-center gap-3 text-xs font-bold shrink-0">

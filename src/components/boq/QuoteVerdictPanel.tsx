@@ -44,7 +44,25 @@ export default function QuoteVerdictPanel({
   activeQuoteId,
   onSelectQuote,
 }: QuoteVerdictPanelProps) {
-  if (!quotes.length) return null;
+  if (!quotes.length) {
+    return (
+      <section
+        aria-label="รอผลตรวจใบเสนอราคาช่าง"
+        className="rounded-[22px] bg-white border border-slate-900/10 p-5 text-slate-900"
+      >
+        <div className="text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500">
+          <span className="text-[#FF1A1A] font-black mr-1.5">03</span>
+          VERDICT · WAITING
+        </div>
+        <h2 className="mt-1 text-base font-black tracking-tight text-slate-900">
+          รอผลตรวจใบเสนอราคาช่าง
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          กรอกยอดหมวดงานด้านบนแล้วกด &ldquo;ตรวจใบเสนอราคาทันที&rdquo; เพื่อดูหมวดที่แพง ถูก หรือขาดตก
+        </p>
+      </section>
+    );
+  }
   const active = quotes.find((q) => q.id === activeQuoteId) ?? quotes[0];
 
   let verdictLabel = 'ผลการตรวจเทียบ';
@@ -128,7 +146,14 @@ export default function QuoteVerdictPanel({
       <div className="divide-y divide-slate-900/[0.07] text-xs">
         {active.lines.map((line) => {
           const meta = FLAG_META[(line.flag as QuoteLineFlag) || 'OK'] ?? FLAG_META.OK;
-          const diffThb = Math.round(line.varianceSatang / 100);
+          const rawDiff = Math.round(line.varianceSatang / 100);
+          const diffThb = Object.is(rawDiff, -0) || rawDiff === 0 ? 0 : rawDiff;
+          const diffLabel =
+            diffThb > 0
+              ? `+฿${diffThb.toLocaleString('th-TH')}`
+              : diffThb < 0
+              ? `-฿${Math.abs(diffThb).toLocaleString('th-TH')}`
+              : '฿0';
           return (
             <div
               key={line.id}
@@ -148,9 +173,7 @@ export default function QuoteVerdictPanel({
               </div>
               <div className="text-right shrink-0 tabular-nums">
                 <div className={`text-[11px] font-extrabold ${meta.cls}`}>{meta.label}</div>
-                <div className="text-[10.5px] font-semibold text-slate-600">
-                  {diffThb > 0 ? '+' : ''}฿{diffThb.toLocaleString('th-TH')}
-                </div>
+                <div className="text-[10.5px] font-semibold text-slate-600">{diffLabel}</div>
               </div>
             </div>
           );

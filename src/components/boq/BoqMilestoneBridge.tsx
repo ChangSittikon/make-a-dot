@@ -90,8 +90,8 @@ export default function BoqMilestoneBridge({
         </div>
       </div>
 
-      {/* 4-Rail Selector (Thick Underline, No Dimming) */}
-      <div className="flex gap-3 overflow-x-auto pt-3 pb-1 border-b border-slate-900/[0.07]">
+      {/* 4-Rail Selector (Thick Underline, Wrapped on Mobile so All Rails Stay Visible) */}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 pt-3 pb-1 border-b border-slate-900/[0.07]">
         {RAIL_POLICIES.map((p) => {
           const isActive = p.id === rail;
           return (
@@ -185,7 +185,11 @@ export default function BoqMilestoneBridge({
           type="button"
           disabled={committing || hasExistingEscrow}
           onClick={handleLockEscrowPlan}
-          className="min-h-[40px] px-4 rounded-full border border-slate-900 bg-white text-xs font-bold text-slate-900 hover:border-[#FF1A1A] hover:text-[#FF1A1A] inline-flex items-center gap-1.5 disabled:opacity-55"
+          className={`min-h-[40px] px-4 rounded-full border bg-white text-xs font-bold inline-flex items-center gap-1.5 ${
+            hasExistingEscrow
+              ? 'border-[#059669]/40 text-[#059669] cursor-default'
+              : 'border-slate-900 text-slate-900 hover:border-[#FF1A1A] hover:text-[#FF1A1A] disabled:opacity-55'
+          }`}
         >
           <Lock className="w-3.5 h-3.5" />
           <span>
