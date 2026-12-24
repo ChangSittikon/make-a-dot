@@ -1,0 +1,315 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const LIVE_DB = path.join(ROOT_DIR, 'prisma', 'dev.db');
+const RAMINTRA_FIXTURE =
+  process.env.BOQ_FIXTURE_PATH ||
+  'C:\\Users\\CHANG-PCSONSAI\\OpenBot\\Shared\\boq-bridge\\ramintra-030564-priced.bf1.json';
+
+function sha256IfExists(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').toUpperCase();
+}
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address();
+      srv.close((err) => (err ? reject(err) : resolve(addr.port)));
+    });
+    srv.on('error', reject);
+  });
+}
+
+async function waitForServer(url, timeoutMs = 25000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+    } catch {
+      // retry until ready
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`Timed out waiting for server at ${url}`);
+}
+
+function runSyncOrThrow(cmd, args, env, label) {
+  const res = spawnSync(cmd, args, {
+    cwd: ROOT_DIR,
+    env,
+    stdio: 'pipe',
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  });
+  if (res.status !== 0) {
+    throw new Error(`${label} failed (exit ${res.status}):\n${res.stdout}\n${res.stderr}`);
+  }
+  return res.stdout;
+}
+
+async function stopServer(child) {
+  if (!child || child.exitCode !== null) return;
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+  } else {
+    child.kill('SIGTERM');
+  }
+  await new Promise((r) => {
+    const timer = setTimeout(r, 3000);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      r();
+    });
+  });
+}
+
+async function postJson(url, payload) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return { status: res.status, data: await res.json() };
+}
+
+async function main() {
+  assert.ok(fs.existsSync(RAMINTRA_FIXTURE), `Missing fixture: ${RAMINTRA_FIXTURE}`);
+  const liveHashBefore = sha256IfExists(LIVE_DB);
+  const rawFixture = fs.readFileSync(RAMINTRA_FIXTURE, 'utf8');
+  const fixtureObj = JSON.parse(rawFixture.replace(/^\uFEFF/, ''));
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mad-boq-it-'));
+  const tempDbPath = path.join(tmpDir, 'test.db');
+  const tempDbUrl = `file:${tempDbPath.replace(/\\/g, '/')}`;
+  const testEnv = {
+    ...process.env,
+    DATABASE_URL: tempDbUrl,
+    AUTH_TRUST_HOST: 'true',
+    AUTH_SECRET: process.env.AUTH_SECRET || 'boq-integration-test-secret-0123456789abcdef',
+    ALLOW_DEMO_AUTH: 'true',
+  };
+
+  let serverProc = null;
+  let passed = 0;
+  const check = (name, fn) =>
+    Promise.resolve()
+      .then(fn)
+      .then(() => {
+        passed += 1;
+        console.log(`[PASS] ${name}`);
+      });
+
+  try {
+    console.log('[SETUP] Pushing Prisma schema to isolated temp DB...');
+    runSyncOrThrow('npx', ['prisma', 'db', 'push', '--skip-generate'], testEnv, 'prisma db push');
+
+    const req = createRequire(path.join(ROOT_DIR, 'package.json'));
+    const { PrismaClient } = req('@prisma/client');
+    const db = new PrismaClient({ datasources: { db: { url: tempDbUrl } } });
+    try {
+      await db.industry.create({
+        data: { name: 'ก่อสร้างและอสังหาริมทรัพย์', order: 1, macroFeePercentage: 500 },
+      });
+      await db.user.create({
+        data: {
+          name: 'Makoto',
+          email: 'integration-test@makeadot.local',
+          role: 'ADMIN',
+        },
+      });
+    } finally {
+      await db.$disconnect();
+    }
+
+    const port = await getFreePort();
+    const baseUrl = `http://127.0.0.1:${port}`;
+    console.log(`[SETUP] Starting isolated next start on ${baseUrl}...`);
+    const nextBin = path.join(ROOT_DIR, 'node_modules', 'next', 'dist', 'bin', 'next');
+    serverProc = spawn(process.execPath, [nextBin, 'start', '-H', '127.0.0.1', '-p', String(port)], {
+      cwd: ROOT_DIR,
+      env: testEnv,
+      stdio: 'pipe',
+    });
+
+    let serverStderr = '';
+    serverProc.stderr.on('data', (d) => {
+      serverStderr += d.toString();
+    });
+
+    await waitForServer(`${baseUrl}/api/boq/import`);
+
+    await check('POST /api/boq/import rejects invalid JSON', async () => {
+      const { status } = await postJson(`${baseUrl}/api/boq/import`, { rawJson: '{bad-json' });
+      assert.equal(status, 400);
+    });
+
+    await check('POST /api/boq/import rejects unpriced takeoff payload', async () => {
+      const unpriced = { ...fixtureObj, priceIncluded: false, schema: 'bf1-takeoff/v1.0' };
+      const { status } = await postJson(`${baseUrl}/api/boq/import`, { payload: unpriced });
+      assert.equal(status, 400);
+    });
+
+    let docId = '';
+    await check('POST /api/boq/import accepts real Ramintra BF-1 JSON', async () => {
+      const { status, data } = await postJson(`${baseUrl}/api/boq/import`, { rawJson: rawFixture });
+      assert.equal(status, 201);
+      assert.equal(data.success, true);
+      assert.equal(data.lineCount, 62);
+      assert.equal(data.document.directCostSatang, 508733402);
+      assert.equal(data.document.netTotalWithVatSatang, 661404296);
+      docId = data.document.id;
+    });
+
+    await check('POST /api/boq/import is idempotent on re-import', async () => {
+      const { status, data } = await postJson(`${baseUrl}/api/boq/import`, { rawJson: rawFixture });
+      assert.equal(status, 201);
+      assert.equal(data.document.id, docId);
+      assert.equal(data.lineCount, 62);
+      const listRes = await fetch(`${baseUrl}/api/boq/import`);
+      const listJson = await listRes.json();
+      assert.equal(listJson.documents.length, 1);
+    });
+
+    let byDivision = [];
+    await check('GET /api/boq/[id] returns 12 divisions, omits rawPayloadJson, 404 on missing', async () => {
+      const res = await fetch(`${baseUrl}/api/boq/${docId}`);
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.success, true);
+      assert.equal(data.byDivision.length, 12);
+      assert.equal(data.defaultEscrowPlan.milestones.length, 7);
+      assert.equal('rawPayloadJson' in data.document, false);
+      byDivision = data.byDivision;
+
+      const missing = await fetch(`${baseUrl}/api/boq/nonexistent-id-check`);
+      assert.equal(missing.status, 404);
+    });
+
+    const makeEntries = (multiplier, dropCode = null) =>
+      byDivision
+        .filter((d) => d.benchmarkSatang > 0 && d.divisionCode !== dropCode)
+        .map((d) => ({
+          divisionCode: d.divisionCode,
+          quotedLabel: d.nameTh,
+          quotedAmountSatang: Math.round(d.benchmarkSatang * multiplier),
+        }));
+
+    await check('POST /api/boq/[id]/quotes rejects negative quoted amount', async () => {
+      const { status } = await postJson(`${baseUrl}/api/boq/${docId}/quotes`, {
+        contractorName: 'Invalid Quote',
+        entries: [{ divisionCode: '02', quotedAmountSatang: -100 }],
+      });
+      assert.equal(status, 400);
+    });
+
+    await check('POST /api/boq/[id]/quotes detects INCOMPLETE, OVERPRICED, SUSPICIOUSLY_LOW, FAIR', async () => {
+      const inc = await postJson(`${baseUrl}/api/boq/${docId}/quotes`, {
+        contractorName: 'Missing Div 12',
+        entries: makeEntries(1, '12'),
+      });
+      assert.equal(inc.status, 201);
+      assert.equal(inc.data.comparison.verdictCode, 'INCOMPLETE');
+      assert.equal(inc.data.comparison.missingCoreCount, 1);
+
+      const over = await postJson(`${baseUrl}/api/boq/${docId}/quotes`, {
+        contractorName: 'High Bidder',
+        entries: makeEntries(1.15),
+      });
+      assert.equal(over.status, 201);
+      assert.equal(over.data.comparison.verdictCode, 'OVERPRICED');
+
+      const low = await postJson(`${baseUrl}/api/boq/${docId}/quotes`, {
+        contractorName: 'Low Bidder',
+        entries: makeEntries(0.75),
+      });
+      assert.equal(low.status, 201);
+      assert.equal(low.data.comparison.verdictCode, 'SUSPICIOUSLY_LOW');
+
+      const fair = await postJson(`${baseUrl}/api/boq/${docId}/quotes`, {
+        contractorName: 'Exact Match',
+        entries: makeEntries(1),
+      });
+      assert.equal(fair.status, 201);
+      assert.equal(fair.data.comparison.verdictCode, 'FAIR');
+      assert.equal(fair.data.comparison.variancePct, 0);
+    });
+
+    await check('POST /api/boq/[id]/escrow-plan PREVIEW conserves satang across all 5 rails', async () => {
+      const rails = ['HYBRID_4_RAIL', 'BANK_TRANSFER', 'FIELD_CASH', 'USDT_SMART_VAULT', 'DOT_COIN'];
+      for (const paymentMethod of rails) {
+        const { status, data } = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
+          paymentMethod,
+          mode: 'PREVIEW',
+        });
+        assert.equal(status, 200);
+        const sum = data.plan.milestones.reduce((acc, m) => acc + m.amountSatang, 0);
+        assert.equal(sum, 508733402, `satang drift on ${paymentMethod}`);
+        if (paymentMethod === 'USDT_SMART_VAULT') {
+          assert.equal(data.plan.fxBufferSatang, 13228086);
+        }
+        if (paymentMethod === 'FIELD_CASH') {
+          assert.ok(data.plan.milestones.some((m) => Boolean(m.capWarning)));
+        }
+        if (paymentMethod === 'DOT_COIN') {
+          assert.ok(data.plan.milestones.every((m) => m.amountSatang === 0 || Boolean(m.capWarning)));
+        }
+      }
+      const bad = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
+        paymentMethod: 'UNKNOWN_RAIL',
+        mode: 'PREVIEW',
+      });
+      assert.equal(bad.status, 400);
+    });
+
+    await check('POST /api/boq/[id]/escrow-plan COMMIT is atomic and idempotent', async () => {
+      const first = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
+        paymentMethod: 'HYBRID_4_RAIL',
+        mode: 'COMMIT',
+      });
+      assert.equal(first.status, 201);
+      assert.equal(first.data.alreadyExists, false);
+      assert.equal(first.data.escrow.milestones.length, 7);
+      const sum = first.data.escrow.milestones.reduce((acc, m) => acc + m.amountSatang, 0);
+      assert.equal(sum, 508733402);
+
+      const second = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
+        paymentMethod: 'HYBRID_4_RAIL',
+        mode: 'COMMIT',
+      });
+      assert.equal(second.status, 200);
+      assert.equal(second.data.alreadyExists, true);
+      assert.equal(second.data.projectId, first.data.projectId);
+    });
+
+    await check('Live prisma/dev.db remained untouched during tests', async () => {
+      const liveHashAfter = sha256IfExists(LIVE_DB);
+      assert.equal(liveHashAfter, liveHashBefore, 'Live prisma/dev.db was mutated!');
+    });
+
+    if (serverStderr.trim()) {
+      console.log('[SERVER STDERR]', serverStderr.trim().slice(0, 600));
+    }
+    console.log(`\n[SUMMARY] ${passed} integration checks passed on isolated DB.`);
+  } finally {
+    await stopServer(serverProc);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+main().catch((err) => {
+  console.error('[test-boq-integration] FAILED:', err.message);
+  process.exit(1);
+});

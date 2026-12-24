@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "backup:db": "node scripts/backup-db.mjs",
+    "test:boq": "node scripts/test-boq-integration.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.63",
