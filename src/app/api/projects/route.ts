@@ -12,16 +12,39 @@ export async function GET(request: Request) {
     const projects = await prisma.project.findMany({
       where: industryId ? { industryId } : undefined,
       include: {
-        industry: true,
+        industry: {
+          select: {
+            id: true,
+            name: true,
+            icon: true,
+            order: true,
+          }
+        },
         owner: {
           select: {
             id: true,
             name: true,
-            image: true
+            image: true,
+            trustScore: true,
+          }
+        },
+        escrow: {
+          select: {
+            id: true,
+            status: true,
+          }
+        },
+        guarantor: {
+          select: {
+            id: true,
+            status: true,
           }
         },
         _count: {
-          select: { members: true }
+          select: {
+            members: true,
+            endorsements: true,
+          }
         }
       },
       orderBy: { createdAt: 'desc' }

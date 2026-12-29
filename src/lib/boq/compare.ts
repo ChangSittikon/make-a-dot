@@ -5,6 +5,7 @@ import {
   type EscrowPlanPreview,
   type EscrowRailKey,
   type MilestonePlanItem,
+  type OwnerScopeItem,
   type QuoteComparisonRow,
   type QuoteComparisonSummary,
   type QuoteLineFlag,
@@ -13,15 +14,95 @@ import {
 
 export { bf1PricedPayloadSchema, bf1RowInputSchema, thbToSatang, type ValidatedBf1Priced } from './schema';
 
+const LEGACY_TO_V11_DIVISION: Record<string, string> = {
+  '01': '01',
+  '02': '01',
+  '03': '02',
+  '04': '03',
+  '05': '03',
+  '06': '04',
+  '07': '05',
+  '08': '06',
+  '09': '07',
+  '10': '08',
+  '11': '09',
+  '12': '11',
+  '13': '10',
+};
+
+export function resolveBf1V11DisplayDivision(
+  lineId: string | undefined,
+  divisionCode: string,
+  schemaVersion?: string | null
+): string {
+  const id = String(lineId || '').trim();
+  const code = String(divisionCode || '').trim().padStart(2, '0');
+  if (schemaVersion === 'bf1-priced/v1.1') {
+    return code;
+  }
+  if (id === 'X-02.06.010' || id === 'X-11.06.010') return '10';
+  if (id === '05.02.010' || id === '05.02.020') return '04';
+  if (
+    id === '07.02.010' ||
+    id === '07.02.015' ||
+    id === 'X-07.02.020' ||
+    id === 'X-04.03.010' ||
+    id === '12.03.010'
+  ) {
+    return '11';
+  }
+  if (/^12\.10\./.test(id)) return '12';
+  if (id) {
+    const legacyFromId = id.replace(/^X-/, '').slice(0, 2);
+    if (LEGACY_TO_V11_DIVISION[legacyFromId]) {
+      return LEGACY_TO_V11_DIVISION[legacyFromId];
+    }
+  }
+  return LEGACY_TO_V11_DIVISION[code] || code;
+}
+
+export function extractOwnerScopeItems(rawPayloadJson?: string | null): OwnerScopeItem[] {
+  if (!rawPayloadJson) return [];
+  try {
+    const raw = JSON.parse(rawPayloadJson);
+    if (Array.isArray(raw?.constructionManagement?.ownerItems)) {
+      return raw.constructionManagement.ownerItems.map((x: Record<string, unknown>) => ({
+        lineId: String(x.lineId || ''),
+        nameTh: String(x.nameTh || ''),
+        netQty: Number(x.netQty) || 0,
+        unit: String(x.unit || ''),
+      }));
+    }
+    if (Array.isArray(raw?.rows)) {
+      return raw.rows
+        .filter((r: Record<string, unknown>) => Boolean(r?.byOwner))
+        .map((r: Record<string, unknown>) => ({
+          lineId: String(r.lineId || ''),
+          nameTh: String(r.nameTh || ''),
+          netQty: Number(r.netQty) || 0,
+          unit: String(r.unit || ''),
+        }));
+    }
+  } catch {
+    // ignore malformed json
+  }
+  return [];
+}
+
 export interface LineForAggregation {
+  lineId?: string;
   divisionCode: string;
   materialTotalSatang: number;
   laborTotalSatang: number;
   lineTotalSatang: number;
   confidence: string;
+  byOwner?: boolean;
 }
 
-export function aggregateByDivision(lines: LineForAggregation[]): DivisionBenchmark[] {
+export function aggregateByDivision(
+  lines: LineForAggregation[],
+  schemaVersion?: string | null
+): DivisionBenchmark[] {
   const buckets = new Map<string, DivisionBenchmark>();
   for (const div of BF1_DIVISIONS) {
     buckets.set(div.code, {
@@ -33,11 +114,12 @@ export function aggregateByDivision(lines: LineForAggregation[]): DivisionBenchm
       benchmarkSatang: 0,
       estimateLineCount: 0,
       missingLineCount: 0,
+      byOwnerCount: 0,
     });
   }
 
   for (const line of lines) {
-    const code = line.divisionCode.padStart(2, '0');
+    const code = resolveBf1V11DisplayDivision(line.lineId, line.divisionCode, schemaVersion);
     let b = buckets.get(code);
     if (!b) {
       b = {
@@ -49,6 +131,7 @@ export function aggregateByDivision(lines: LineForAggregation[]): DivisionBenchm
         benchmarkSatang: 0,
         estimateLineCount: 0,
         missingLineCount: 0,
+        byOwnerCount: 0,
       };
       buckets.set(code, b);
     }
@@ -56,6 +139,7 @@ export function aggregateByDivision(lines: LineForAggregation[]): DivisionBenchm
     b.materialTotalSatang += line.materialTotalSatang;
     b.laborTotalSatang += line.laborTotalSatang;
     b.benchmarkSatang += line.lineTotalSatang;
+    if (line.byOwner) b.byOwnerCount = (b.byOwnerCount ?? 0) + 1;
     if (line.confidence === 'estimate') b.estimateLineCount += 1;
     if (line.confidence === 'missing') b.missingLineCount += 1;
   }
@@ -183,25 +267,29 @@ export function compareQuoteAgainstBoq(
 }
 
 const MILESTONE_GROUPS: Array<{ order: number; title: string; divisions: string[]; railHint: string }> = [
-  { order: 1, title: 'งวด 1: เตรียมพื้นที่ ขุดดิน และเสาเข็ม', divisions: ['01'], railHint: 'โอนธนาคารตรงคู่ค้า / เงินสดหน้างานตามเพดาน' },
-  { order: 2, title: 'งวด 2: โครงสร้างหลัก ค.ส.ล.', divisions: ['02'], railHint: 'โอนธนาคาร (Layer 1 + หัก ณ ที่จ่าย 50 ทวิ)' },
-  { order: 3, title: 'งวด 3: โครงหลังคาและมุงหลังคา', divisions: ['05'], railHint: 'โอนธนาคารตรงโรงเหล็ก/ช่างมุง' },
-  { order: 4, title: 'งวด 4: ก่ออิฐ ฉาบปูน และประตูหน้าต่าง', divisions: ['03', '08'], railHint: 'โอนธนาคาร / USDT (กัน FX 2%)' },
-  { order: 5, title: 'งวด 5: พื้น กระเบื้อง และฝ้าเพดาน', divisions: ['04', '06', '07'], railHint: 'โอนธนาคาร / เงินสดมีพยานพื้นที่ (<= 50,000 บ.)' },
-  { order: 6, title: 'งวด 6: งานระบบไฟฟ้าและสุขาภิบาล MEP', divisions: ['10', '11'], railHint: 'โอนธนาคาร / ตรวจรับคู่ 2 ใน 3 กุญแจ' },
-  { order: 7, title: 'งวด 7: ทาสี งานเฉพาะโครงการ และส่งมอบ', divisions: ['09', '12'], railHint: 'โอนธนาคาร / Dot Coin ได้เฉพาะส่วนกำไร <= 20%' },
+  { order: 1, title: 'งวด 1: งานโครงสร้างและงานดิน', divisions: ['01'], railHint: 'โอนธนาคารตรงคู่ค้า (Layer 1 + หัก ณ ที่จ่าย 50 ทวิ)' },
+  { order: 2, title: 'งวด 2: งานโครงหลังคาและวัสดุมุง', divisions: ['02'], railHint: 'โอนธนาคารตรงโรงเหล็ก/ช่างมุง' },
+  { order: 3, title: 'งวด 3: งานก่อฉาบผนัง', divisions: ['03'], railHint: 'โอนธนาคาร / เงินสดหน้างานตามเพดาน' },
+  { order: 4, title: 'งวด 4: งานกระเบื้อง วัสดุตกแต่งผิว และฝ้าเพดาน', divisions: ['04', '05'], railHint: 'โอนธนาคาร / เงินสดมีพยานพื้นที่ (<= 50,000 บ.)' },
+  { order: 5, title: 'งวด 5: งานประตู หน้าต่าง และอลูมิเนียม', divisions: ['06'], railHint: 'โอนธนาคาร / USDT (กัน FX 2%)' },
+  { order: 6, title: 'งวด 6: งานระบบไฟฟ้า และประปา-สุขาภิบาล MEP', divisions: ['08', '09'], railHint: 'โอนธนาคาร / ตรวจรับคู่กุญแจ 2 ใน 3' },
+  { order: 7, title: 'งวด 7: งานทาสี สระว่ายน้ำ ตกแต่งเบ็ดเตล็ด และส่งมอบ', divisions: ['07', '10', '11'], railHint: 'โอนธนาคาร / Dot Coin ได้เฉพาะส่วนกำไร <= 20%' },
 ];
 
 export function build7MilestonePlan(
   divisions: DivisionBenchmark[],
   directCostSatang: number,
   netTotalWithVatSatang: number,
-  paymentMethod: EscrowRailKey = 'HYBRID_4_RAIL'
+  paymentMethod: EscrowRailKey = 'HYBRID_4_RAIL',
+  ownerScopeItems: OwnerScopeItem[] = []
 ): EscrowPlanPreview {
   const divMap = new Map(divisions.map((d) => [d.divisionCode, d.benchmarkSatang]));
   const totalWithVatSatang = Math.max(directCostSatang, netTotalWithVatSatang);
   const layer2SpreadSatang = Math.max(0, totalWithVatSatang - directCostSatang);
+  const managementAllocatedSatang = divMap.get('12') ?? 0;
 
+  // Compute construction weights from BF-1 v1.1 Display Divisions 01..11;
+  // Division 12 (Construction Management) is automatically allocated pro-rata across Milestones 1..7.
   const rawGroups = MILESTONE_GROUPS.map((g) => ({
     ...g,
     rawDirectSatang: g.divisions.reduce((sum, code) => sum + (divMap.get(code) ?? 0), 0),
@@ -216,6 +304,10 @@ export function build7MilestonePlan(
       amountSatang = isLast
         ? Math.max(0, directCostSatang - allocated)
         : Math.round((directCostSatang * g.rawDirectSatang) / rawSum);
+    } else if (directCostSatang > 0) {
+      amountSatang = isLast
+        ? Math.max(0, directCostSatang - allocated)
+        : Math.round(directCostSatang / rawGroups.length);
     }
     allocated += amountSatang;
     const sharePct = directCostSatang > 0 ? Math.round((amountSatang / directCostSatang) * 10000) / 100 : 0;
@@ -230,7 +322,7 @@ export function build7MilestonePlan(
     return {
       order: g.order,
       title: g.title,
-      divisions: g.divisions,
+      divisions: managementAllocatedSatang > 0 ? [...g.divisions, '12'] : g.divisions,
       amountSatang,
       sharePct,
       railHint: g.railHint,
@@ -243,6 +335,8 @@ export function build7MilestonePlan(
     layer1DirectSatang: directCostSatang,
     layer2SpreadSatang,
     totalWithVatSatang,
+    managementAllocatedSatang,
+    ownerScopeItems,
     ubsShareSatang: Math.round(layer2SpreadSatang * 0.1),
     directorGovSatang: Math.round(layer2SpreadSatang * 0.03),
     juryPoolSatang: Math.round(layer2SpreadSatang * 0.02),

@@ -28,7 +28,7 @@ function OfficialDocsContent() {
             <Link
               href="/pitch"
               className="w-8 h-8 rounded-full border border-slate-300 hover:border-slate-950 flex items-center justify-center text-slate-700 transition print:hidden"
-              title="กลับหน้าพรีเซนต์ /pitch"
+              title="กลับหน้าพรีเซนต์"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
@@ -50,9 +50,9 @@ function OfficialDocsContent() {
           <div className="flex items-center gap-2 print:hidden">
             <Link
               href="/boq"
-              className="px-3 py-1.5 rounded-lg border border-brand-red text-brand-red bg-white hover:bg-brand-red hover:text-white text-[11px] font-bold transition whitespace-nowrap"
+              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-brand-red text-brand-red bg-white hover:bg-brand-red hover:text-white text-[11px] font-bold transition whitespace-nowrap inline-flex items-center"
             >
-              {lang === 'th' ? 'ทดลอง /boq' : 'Try /boq'}
+              {lang === 'th' ? 'ลองเช็กใบเสนอราคา' : 'Try Quote Checker'}
             </Link>
             <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
               <Globe className="w-3.5 h-3.5 text-slate-400 mx-1.5" />

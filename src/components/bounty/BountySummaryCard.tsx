@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { NongDot } from '@/components/flow/NongDot';
 import { ImpactScale, IMPACT_SCALE_CONFIG } from '@/config/taxonomy';
+import { PhoneFramePortal } from '@/components/shared/PhoneFramePortal';
+import { CheckCircle2 } from 'lucide-react';
 
 export type { ImpactScale };
 
@@ -823,12 +825,22 @@ ${targetUrl}`;
 
   return (
     <div className={`w-full text-left font-prompt space-y-3.5 ${className}`}>
-      {/* Toast Notification ชัดเจนกลางจอตาม Step C */}
+      {/* Toast Notification strictly inside 430px frame */}
       {toastMessage && (
-        <div className="fixed top-8 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] sm:max-w-md w-full bg-gray-900/95 text-white py-3.5 px-4 rounded-2xl shadow-2xl border border-gray-700/80 flex items-center gap-3 animate-fade-in pointer-events-none backdrop-blur-sm">
-          <span className="text-xl shrink-0">✅</span>
-          <span className="text-xs sm:text-sm font-bold leading-snug">{toastMessage}</span>
-        </div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`${
+                inFrame ? 'absolute top-4 left-3 right-3' : 'fixed top-6 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[406px]'
+              } z-[120] bg-[#0F172A]/95 text-white py-3 px-4 rounded-2xl shadow-xl border border-white/10 flex items-center gap-2.5 animate-fade-in pointer-events-none backdrop-blur-sm font-prompt`}
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
+              <span className="text-xs font-bold leading-snug">{toastMessage}</span>
+            </div>
+          )}
+        </PhoneFramePortal>
       )}
       {/* ========================================================================= */}
       {/* 1. กรอบการ์ดสรุปปัญหาบนหน้าจอ (THEME: ขาว-แดง-ดำ + กิมมิคน้องดอท)         */}

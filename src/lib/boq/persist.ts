@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { prisma } from '../prisma';
-import { bf1PricedPayloadSchema, thbToSatang } from './compare';
+import { bf1PricedPayloadSchema, resolveBf1V11DisplayDivision, thbToSatang } from './compare';
 
 export interface UpsertBoqOptions {
   projectId?: string | null;
@@ -84,6 +84,12 @@ export async function upsertBoqDocumentFromJson(rawJsonText: string, opts: Upser
     });
 
     for (const row of doc.rows) {
+      const normalizedDiv = resolveBf1V11DisplayDivision(
+        row.lineId,
+        row.displayDivision ?? row.divisionCode,
+        doc.schema
+      );
+      const rowNote = row.note ?? (row.byOwner ? 'โดยเจ้าของ' : row.includedByContractor ? 'รวมแล้วโดยผู้รับจ้าง' : row.isPctResidual ? 'คงอัตรา % ค่าดำเนินการ' : null);
       await tx.boqLineItem.upsert({
         where: {
           documentId_lineId: {
@@ -94,7 +100,7 @@ export async function upsertBoqDocumentFromJson(rawJsonText: string, opts: Upser
         create: {
           documentId: header.id,
           lineId: row.lineId,
-          divisionCode: row.divisionCode.padStart(2, '0'),
+          divisionCode: normalizedDiv,
           nameTh: row.nameTh,
           specTh: row.specTh,
           unit: row.unit,
@@ -110,10 +116,10 @@ export async function upsertBoqDocumentFromJson(rawJsonText: string, opts: Upser
           materialSource: row.materialSource,
           laborBasis: row.laborBasis,
           isProjectX: row.lineId.startsWith('X-'),
-          note: row.note ?? null,
+          note: rowNote,
         },
         update: {
-          divisionCode: row.divisionCode.padStart(2, '0'),
+          divisionCode: normalizedDiv,
           nameTh: row.nameTh,
           specTh: row.specTh,
           unit: row.unit,
@@ -129,7 +135,7 @@ export async function upsertBoqDocumentFromJson(rawJsonText: string, opts: Upser
           materialSource: row.materialSource,
           laborBasis: row.laborBasis,
           isProjectX: row.lineId.startsWith('X-'),
-          note: row.note ?? null,
+          note: rowNote,
         },
       });
     }

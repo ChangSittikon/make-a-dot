@@ -232,7 +232,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
               <span className="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-200">
                 ยังไม่มีไอเดียสินค้า หรือไม่มีเงินทุนเริ่มต้น?
               </span>
-              <span className="text-[9px] px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold">
                 0 บาทก็เริ่มได้
               </span>
             </div>
@@ -288,7 +288,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
                 <i className="fa-solid fa-lightbulb text-amber-500 text-xs"></i>
                 <span>ตรวจพบคำพ้อง: ชี้เป้าไปยัง &ldquo;{semanticMatch.canonicalProductName}&rdquo;</span>
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200 text-[9.5px] font-extrabold shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900 text-sky-800 dark:text-sky-200 text-[10px] font-extrabold shrink-0">
                 ผังกลุ่มเดียวกัน ({semanticMatch.matchType})
               </span>
             </div>
@@ -297,7 +297,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
             </p>
             {semanticMatch.suggestedNodeTitle && (
               <div className="mt-1.5 text-[10px] font-bold text-sky-700 dark:text-sky-400 flex items-center gap-1">
-                <i className="fa-solid fa-arrow-right text-[9px]"></i>
+                <i className="fa-solid fa-arrow-right text-[10px]"></i>
                 <span>
                   จุดแทรกตัวแนะนำ: ขั้นที่ {semanticMatch.suggestedNodeOrder} ({semanticMatch.suggestedNodeTitle})
                 </span>
@@ -309,8 +309,8 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
         {/* Synonym Suggestions Chips (Autocomplete) */}
         {synonymSuggestions.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[9.5px] text-sky-700 dark:text-sky-400 font-bold flex items-center gap-1">
-              <i className="fa-solid fa-tags text-[8.5px]"></i>
+            <span className="text-[10px] text-sky-700 dark:text-sky-400 font-bold flex items-center gap-1">
+              <i className="fa-solid fa-tags text-[10px]"></i>
               คำพ้องที่เกี่ยวข้อง:
             </span>
             {synonymSuggestions.map((syn) => (
@@ -373,14 +373,14 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
         >
           <span>
             🧭 เข็มทิศตามทุนและจุดแข็ง
-            {filterActive && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#E53935] text-white text-[9px]">กำลังกรอง</span>}
+            {filterActive && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#E53935] text-white text-[10px]">กำลังกรอง</span>}
           </span>
           <span className="text-gray-400">{filterOpen ? '▲' : '▼'}</span>
         </button>
         {filterOpen && (
           <div className="px-3 pb-3 space-y-2 animate-fadeIn">
             <div>
-              <div className="text-[9.5px] text-gray-400 mb-1">งบตั้งต้น</div>
+              <div className="text-[10px] text-gray-400 mb-1">งบตั้งต้น</div>
               <div className="flex flex-wrap gap-1.5">
                 {BUDGET_FILTERS.map((b) => (
                   <button
@@ -398,7 +398,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
               </div>
             </div>
             <div>
-              <div className="text-[9.5px] text-gray-400 mb-1">สไตล์ที่ถนัด (เลือกได้หลายอัน)</div>
+              <div className="text-[10px] text-gray-400 mb-1">สไตล์ที่ถนัด (เลือกได้หลายอัน)</div>
               <div className="flex flex-wrap gap-1.5">
                 {STYLE_FILTERS.map((s) => (
                   <button
@@ -446,7 +446,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
                   <div className="text-[11.5px] font-extrabold text-gray-900 dark:text-white truncate">
                     {r.seedId ? '⭐ ' : ''}{r.name}
                   </div>
-                  <div className="text-[9.5px] text-gray-500 truncate">
+                  <div className="text-[10px] text-gray-500 truncate">
                     {r.sector.id} {r.sector.name} · {r.sub} · {r.hint}
                   </div>
                 </div>
@@ -480,7 +480,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
                       } ${filterActive && cnt === 0 ? 'opacity-40' : ''}`}
                     >
                       {filterActive && cnt > 0 && (
-                        <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#E53935] text-white text-[9px] font-black shadow">
+                        <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-[#E53935] text-white text-[10px] font-black shadow">
                           {cnt} จุด
                         </span>
                       )}
@@ -515,7 +515,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
                   </div>
 
                   <div>
-                    <div className="text-[9.5px] text-gray-500 mb-1">คลิกที่ 1 · เลือกหมวดหมู่ย่อย</div>
+                    <div className="text-[10px] text-gray-500 mb-1">คลิกที่ 1 · เลือกหมวดหมู่ย่อย</div>
                     <div className="grid grid-cols-2 gap-1.5">
                       {rowOpen.subs.map((sub) => (
                         <button
@@ -538,7 +538,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
 
                   {openSub && (
                     <div className="animate-fadeIn">
-                      <div className="text-[9.5px] text-gray-500 mb-1">คลิกที่ 2 · เลือกสินค้าตัวแทนยอดฮิต</div>
+                      <div className="text-[10px] text-gray-500 mb-1">คลิกที่ 2 · เลือกสินค้าตัวแทนยอดฮิต</div>
                       <div className="flex flex-wrap gap-1.5">
                         {rowOpen.subs
                           .find((s) => s.name === openSub)
@@ -578,7 +578,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
                           </button>
                         </div>
                       )}
-                      <p className="mt-2 text-[9.5px] text-gray-400">คลิกที่ 3 · แตะสินค้า → ไปขั้น 02 ผ่าสายพานทันที</p>
+                      <p className="mt-2 text-[10px] text-gray-400">คลิกที่ 3 · แตะสินค้า → ไปขั้น 02 ผ่าสายพานทันที</p>
                     </div>
                   )}
                 </div>
@@ -589,7 +589,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
       </div>
 
       {/* Seed shortcuts */}
-      <div className="text-[9.5px] text-gray-400">
+      <div className="text-[10px] text-gray-400">
         ⭐ = มีผังฉบับเต็มพร้อมใช้ทันที ({SEED_LIST.map((s) => s.chain.product.product_name).join(' · ')}) — สินค้าอื่น AI จะสร้างผังให้และจำไว้ในเครื่อง
       </div>
 
@@ -626,7 +626,7 @@ export const StepIdentity: React.FC<Props> = ({ onPick, onOpenScanner, onOpenCom
               </button>
               {keySaved && <span className="text-[10px] text-emerald-600">✓ บันทึกแล้ว</span>}
             </div>
-            <p className="text-[9.5px] text-gray-400 leading-relaxed">
+            <p className="text-[10px] text-gray-400 leading-relaxed">
               ไม่ใส่ Key ก็ใช้งานได้ทันที (ระบบใช้แม่แบบห่วงโซ่อัจฉริยะแทน) · หากตั้งค่า GEMINI_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY ในเซิร์ฟเวอร์ ระบบจะเรียก Gemini ให้อัตโนมัติ
             </p>
           </div>

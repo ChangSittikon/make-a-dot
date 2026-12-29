@@ -17,52 +17,15 @@ import {
   VillagerTwoControlPanel,
   VillagerTwoSection,
 } from '../VillagerTwoControlPanel';
-import { NongDotRailIcon } from '../NongDotRailIcon';
-import {
-  Sparkles,
-  Building,
-  ChevronRight,
-  PieChart,
-  Cpu,
-  Coins,
-  Radar,
-  Scale,
-  Calculator,
-  Clock,
-  FileCheck,
-  MessageSquareText,
-  ShieldAlert,
-  ShieldCheck,
-  Activity,
-  GraduationCap,
-  Boxes,
-  Receipt,
-  UserCheck,
-  Truck,
-  ClipboardCheck,
-  FileSpreadsheet,
-  Server,
-  BookOpen,
-  Utensils,
-  Leaf,
-  BadgeDollarSign,
-  Hotel,
-  Wrench,
-  Video,
-  BookCheck,
-} from 'lucide-react';
+import { EcosystemSidebarRail } from '../EcosystemSidebarRail';
+import { EcosystemDotHero } from '../EcosystemDotHero';
+import { ECOSYSTEM_TOOL_ICON_MAP } from '../ecosystemIconMap';
+import { ChevronRight, Sparkles } from 'lucide-react';
 
-const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
-  Radar, Coins, Cpu, Route: Sparkles, PieChart, ShieldAlert,
-  Scale, Calculator, Clock, FileCheck, MessageSquareText, ShieldCheck, Activity, GraduationCap,
-  Building, Boxes, Receipt, UserCheck, Truck, ClipboardCheck, FileSpreadsheet,
-  Server, BookOpen, Utensils, Leaf, BadgeDollarSign, Hotel, Wrench, Video, BookCheck,
-};
-
-const FLOW_LABEL: Record<string, string> = {
-  BOARD: 'ส่งขึ้นบอร์ดงาน',
-  CAPITAL: 'ส่งเข้าแท็บทำทุน',
-  WALLET: 'ผูกงวดเงิน /wallet',
+const FLOW_META: Record<string, { label: string; dot: string }> = {
+  BOARD: { label: 'ไปบอร์ดหาคนช่วย', dot: '#FF1A1A' },
+  CAPITAL: { label: 'ไปหน้าแบ่งทุน', dot: '#0284C7' },
+  WALLET: { label: 'ไปจัดการงวดเงิน', dot: '#059669' },
 };
 
 interface NdToolsTabProps {
@@ -83,13 +46,15 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
   isPcMode = false,
 }) => {
   const searchParams = useSearchParams();
-  const rawSubTab = initialSubTab || (searchParams ? searchParams.get('subtab') || 'highlight' : 'highlight');
+  const rawSubTab =
+    initialSubTab || (searchParams ? searchParams.get('subtab') || 'highlight' : 'highlight');
   const urlSubTab = rawSubTab === 'demand' ? 'highlight' : rawSubTab;
   const [activeSidebarTab, setActiveSidebarTab] = useState<string>(urlSubTab);
   const [selectedTool, setSelectedTool] = useState<EcosystemTool | null>(null);
-  const [villagerTwoSection, setVillagerTwoSection] = useState<VillagerTwoSection>('MONEY');
+  const [villagerTwoSection, setVillagerTwoSection] = useState<VillagerTwoSection>(() =>
+    searchParams && searchParams.get('section') === 'project' ? 'PROJECT' : 'MONEY'
+  );
 
-  /* ซิงก์กับ prop แบบปรับ state ตอน render (ไม่ใช้ effect) */
   const [syncedSubTab, setSyncedSubTab] = useState(urlSubTab);
   if (urlSubTab !== syncedSubTab) {
     setSyncedSubTab(urlSubTab);
@@ -106,27 +71,6 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
     activeSubD1: 'D1.1.1',
     isStressAlert: false,
   });
-
-  /* แถบซ้าย 2 โซน: บน = ชาวบ้าน1-2 (น้องดอทเต็มตัวกลางราง), ล่าง = 12 สายลึก (น้องดอทโผล่ครึ่งตัวตามสาย) */
-  const simpleSidebarItems = [
-    { id: 'highlight', label: 'ชาวบ้าน1' },
-    { id: 'universal', label: 'ชาวบ้าน2' },
-  ];
-
-  const deepSidebarItems = [
-    { id: 'construction', label: '01 ก่อสร้าง', railLabel: 'ก่อสร้าง' },
-    { id: 'ind_02', label: '02 การแพทย์', railLabel: 'การแพทย์' },
-    { id: 'ind_03', label: '03 เทคโนโลยี', railLabel: 'เทคโนโลยี' },
-    { id: 'ind_04', label: '04 การศึกษา', railLabel: 'การศึกษา' },
-    { id: 'ind_05', label: '05 อาหาร', railLabel: 'อาหาร' },
-    { id: 'ind_06', label: '06 เกษตรกรรม', railLabel: 'เกษตรกรรม' },
-    { id: 'ind_07', label: '07 ขนส่ง', railLabel: 'ขนส่ง' },
-    { id: 'ind_08', label: '08 การเงิน', railLabel: 'การเงิน' },
-    { id: 'ind_09', label: '09 ท่องเที่ยว', railLabel: 'ท่องเที่ยว' },
-    { id: 'ind_10', label: '10 โรงงาน', railLabel: 'โรงงาน' },
-    { id: 'ind_11', label: '11 สื่อ/บันเทิง', railLabel: 'สื่อ/บันเทิง' },
-    { id: 'ind_12', label: '12 กฎหมาย', railLabel: 'กฎหมาย' },
-  ];
 
   const isSimpleZone = activeSidebarTab === 'highlight';
   const isVillagerTwo = activeSidebarTab === 'universal';
@@ -145,18 +89,18 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
   const categoryTitle = isSimpleZone
     ? 'ชาวบ้าน1 • ใช้ได้เลย'
     : isVillagerTwo
-    ? 'ชาวบ้าน2 • คุมเงินและเปิดโปรเจกต์'
+    ? 'ชาวบ้าน2 • คุมเงินและสัญญา'
     : isConstruction
-    ? '01 ก่อสร้าง • เรียงตามทางปิดดีล'
+    ? '01 ก่อสร้าง • เรียงตามงานจริง'
     : `${activeTools[0]?.categoryLabel || 'เครื่องมือเฉพาะทาง'} • ตัวอย่าง`;
 
   const categorySubtitle = isSimpleZone
-    ? 'พิมพ์ปัญหา แตะครั้งเดียว จบในหน้าจอเดียว'
+    ? 'แตะเลือกปัญหาที่เจอ จบในหน้าจอเดียว'
     : isVillagerTwo
-    ? 'ตั้งหลักเรื่องเงินและสัญญา แล้วค่อยขยับไปโปรเจกต์'
+    ? 'ตั้งหลักเรื่องเงินและสัญญา ก่อนขยับไปทำโปรเจกต์'
     : isConstruction
-    ? 'เครื่องมือต้นแบบ • ยังรอผู้เชี่ยวชาญรับรอง'
-    : 'ตัวอย่างเครื่องมือแกนประจำสาย • เปิดรับ Director ร่วมสร้างปลั๊กอิน 70%';
+    ? 'เครื่องมือต้นแบบ รอผู้เชี่ยวชาญรับรอง'
+    : 'ตัวอย่างประจำสาย เปิดรับตัวจริงร่วมสร้างเครื่องมือ';
 
   const mappedCapIndustryId = isConstruction
     ? 'ind_01'
@@ -166,24 +110,26 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
 
   const handleOpenOmniBuildPlugin = () => {
     const pluginTool =
-      CONSTRUCTION_DEEP_TOOLS.find((t) => t.id === 'D3.01.PLUGIN') || CONSTRUCTION_DEEP_TOOLS[0];
+      CONSTRUCTION_DEEP_TOOLS.find((t) => t.id === 'D3.01.PLUGIN') ||
+      CONSTRUCTION_DEEP_TOOLS[0];
     handleSelectSidebarTab('construction');
     setSelectedTool(pluginTool);
   };
 
   const renderToolGrid = (tools: EcosystemTool[], largeCards = false) => (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div className={tools.length === 1 ? 'grid grid-cols-1 gap-2.5' : 'grid grid-cols-2 gap-2.5'}>
       {tools.map((tool, index) => {
-        const Icon = ICON_MAP[tool.iconName] || Sparkles;
+        const Icon = ECOSYSTEM_TOOL_ICON_MAP[tool.iconName] || Sparkles;
         const indexLabel = String(index + 1).padStart(2, '0');
+        const flow = tool.flowTarget ? FLOW_META[tool.flowTarget] : null;
         return (
           <button
             key={tool.id}
             type="button"
             data-tool-id={tool.id}
             onClick={() => setSelectedTool(tool)}
-            className={`rounded-[20px] bg-white p-3 transition-all cursor-pointer flex flex-col justify-between text-left group active:scale-[0.98] border ${
-              largeCards ? 'min-h-[124px]' : 'min-h-[96px]'
+            className={`relative overflow-hidden rounded-[20px] bg-white p-3 transition-all cursor-pointer flex flex-col justify-between text-left group active:scale-[0.98] border shadow-[0_8px_18px_-14px_rgba(15,23,42,0.22)] ${
+              largeCards ? 'min-h-[118px]' : 'min-h-[96px]'
             } ${
               tool.isPlugin
                 ? 'border-[#059669]/40 hover:border-[#059669]'
@@ -192,18 +138,18 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
           >
             <div className="flex items-center justify-between w-full gap-1 mb-2.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-slate-900/[0.08] flex items-center justify-center text-[#0F172A] shrink-0 group-hover:border-[#FF1A1A]/30">
+                <span className="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-slate-900/[0.08] flex items-center justify-center text-[#0F172A] shrink-0 transition-colors group-hover:border-[#FF1A1A]/35">
                   <Icon className="w-3.5 h-3.5" />
                 </span>
                 {tool.isPlugin ? (
                   <span className="flex flex-1 items-center gap-1 min-w-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0" />
-                    <span className="text-[8.5px] font-mono font-bold tracking-wide text-[#059669] uppercase truncate">
-                      PLUGIN
+                    <span className="text-[10px] font-bold text-[#059669] truncate">
+                      ปลั๊กอิน
                     </span>
                   </span>
                 ) : (
-                  <span className="text-[10px] font-mono font-bold text-slate-400 tabular-nums">
+                  <span className="text-[10px] font-mono font-bold text-slate-400 tabular-nums group-hover:text-[#FF1A1A] transition-colors">
                     {indexLabel}
                   </span>
                 )}
@@ -215,153 +161,114 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
 
             <span
               className={`${
-                largeCards ? 'text-sm' : 'text-xs sm:text-[12.5px]'
+                largeCards ? 'text-[13.5px]' : 'text-xs sm:text-[12.5px]'
               } font-bold text-[#0F172A] leading-snug w-full block`}
             >
               {tool.title || tool.name}
             </span>
 
             {tool.tier === 'SAMPLE' ? (
-              <span className="text-[9px] font-mono text-[#D97706] mt-1.5 block">
-                ตัวอย่าง • รอ Director รับรอง
+              <span className="flex items-center gap-1.5 text-[10px] font-medium text-[#D97706] mt-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
+                <span>ตัวอย่าง • รอรับรอง</span>
               </span>
-            ) : tool.flowTarget ? (
-              <span className="text-[9.5px] text-slate-500 mt-1.5 block">
-                {FLOW_LABEL[tool.flowTarget]}
+            ) : flow ? (
+              <span className="flex items-center gap-1.5 text-[10px] text-slate-500 mt-1.5">
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: flow.dot }}
+                />
+                <span className="truncate">{flow.label}</span>
               </span>
             ) : null}
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] origin-left scale-x-0 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-x-100"
+              style={{ backgroundColor: tool.isPlugin ? '#059669' : '#FF1A1A' }}
+            />
           </button>
         );
       })}
     </div>
   );
 
+  const quickStartRows: Array<{
+    idx: string;
+    label: string;
+    sub: string;
+    dot: string;
+    onClick: () => void;
+  }> = [
+    {
+      idx: '01',
+      label: 'อยากหาทุนหรือไอเดียไววันนี้',
+      sub: 'เปิดหาทุนใกล้ตัว',
+      dot: '#FF1A1A',
+      onClick: () => {
+        const target = SIMPLE_ZONE_TOOLS.find((t) => t.id === 'RULE-2') || SIMPLE_ZONE_TOOLS[0];
+        if (target) setSelectedTool(target);
+      },
+    },
+    {
+      idx: '02',
+      label: 'กำลังจะโอนเงินให้คนแปลกหน้า',
+      sub: 'เปิดเช็กก่อนโอน',
+      dot: '#059669',
+      onClick: () => {
+        const target = SIMPLE_ZONE_TOOLS.find((t) => t.id === 'D2.06') || SIMPLE_ZONE_TOOLS[3];
+        if (target) setSelectedTool(target);
+      },
+    },
+    {
+      idx: '03',
+      label: 'มีเรื่องเงินหรือสัญญากดอยู่',
+      sub: 'ไปชาวบ้าน2',
+      dot: '#0284C7',
+      onClick: () => handleSelectSidebarTab('universal'),
+    },
+  ];
+
   return (
     <div className="flex-1 flex flex-col w-full h-full font-prompt bg-[#FAFAFB] overflow-hidden">
-      {/* Main Split: Readable Mobile Sidebar + Right Tool Workspace */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar — Nong Dot Swiss Rail (villagers centred / 12 deep lanes peeking from the edge) */}
-        <aside className="w-[88px] shrink-0 bg-white overflow-y-auto overflow-x-hidden pb-24 border-r border-slate-900/10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] flex flex-col">
-          {simpleSidebarItems.map((item) => {
-            const isActive = activeSidebarTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                data-sidebar-tab={item.id}
-                aria-current={isActive ? 'page' : undefined}
-                title={item.label}
-                onClick={() => handleSelectSidebarTab(item.id)}
-                className={`relative w-full h-[86px] shrink-0 flex flex-col items-center justify-start pt-[3px] border-b border-slate-900/[0.06] transition-colors text-center ${
-                  isActive ? 'bg-[#FAFAFB] text-[#0F172A]' : 'text-slate-500 hover:bg-[#FAFAFB]'
-                }`}
-              >
-                <span
-                  className={`block w-[88px] h-[54px] transition-transform duration-200 ease-out ${
-                    isActive ? 'scale-[1.06]' : ''
-                  }`}
-                >
-                  <NongDotRailIcon tabId={item.id} />
-                </span>
-                <span
-                  className={`block text-[10.5px] leading-none mt-[4px] tracking-[0.01em] ${
-                    isActive ? 'font-extrabold text-[#0F172A]' : 'font-semibold text-slate-500'
-                  }`}
-                >
-                  {item.label}
-                </span>
-                {isActive && (
-                  <span className="absolute bottom-[7px] left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#FF1A1A]" />
-                )}
-              </button>
-            );
-          })}
+        <EcosystemSidebarRail
+          activeSidebarTab={activeSidebarTab}
+          onSelectTab={handleSelectSidebarTab}
+        />
 
-          {/* Hairline ruler between the two villagers and the 12 deep lanes */}
-          <div aria-hidden="true" className="relative flex h-[22px] w-full items-center justify-center shrink-0">
-            <span className="absolute inset-x-2 h-px bg-slate-900/[0.08]" />
-            <span className="relative flex items-center gap-[5px] bg-white px-1.5">
-              <span className="h-[3px] w-px bg-slate-900/20" />
-              <span className="h-[7px] w-px bg-slate-900/30" />
-              <span className="h-[3px] w-px bg-slate-900/20" />
-            </span>
-          </div>
+        <main className="flex-1 min-w-0 overflow-y-auto pb-24 bg-[#FAFAFB] p-3 sm:p-4 space-y-3.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <EcosystemDotHero
+            activeSidebarTab={activeSidebarTab}
+            tools={activeTools}
+            categoryTitle={categoryTitle}
+            onSelectSidebarTab={handleSelectSidebarTab}
+            onOpenTool={setSelectedTool}
+            onJumpToCapital={
+              onJumpToCapital ? () => onJumpToCapital(mappedCapIndustryId) : undefined
+            }
+          />
 
-          {deepSidebarItems.map((item) => {
-            const isActive = activeSidebarTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                data-sidebar-tab={item.id}
-                aria-current={isActive ? 'page' : undefined}
-                title={item.label}
-                onClick={() => handleSelectSidebarTab(item.id)}
-                className={`relative w-full h-[78px] shrink-0 overflow-hidden border-b border-slate-900/[0.05] transition-colors ${
-                  isActive ? 'bg-[#FAFAFB]' : 'hover:bg-[#FAFAFB]'
-                }`}
-              >
-                <span
-                  className={`block w-[88px] h-[76px] origin-[15px_32px] transition-transform duration-200 ease-out ${
-                    isActive ? 'scale-[1.05]' : ''
-                  }`}
-                >
-                  <NongDotRailIcon tabId={item.id} />
+          <div className="flex items-baseline justify-between gap-2 px-1">
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              {!isVillagerTwo && !/^\d{2}\s/.test(categoryTitle) && (
+                <span className="text-[10.5px] font-mono font-bold text-[#FF1A1A] tabular-nums">
+                  01
                 </span>
-                <span
-                  className={`absolute inset-x-0 bottom-[7px] block text-center text-[9.5px] leading-none tracking-[0.01em] ${
-                    isActive ? 'font-extrabold text-[#0F172A]' : 'font-semibold text-slate-500'
-                  }`}
-                >
-                  {item.railLabel}
-                </span>
-                {isActive && (
-                  <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-[#0F172A]" />
-                )}
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* Right Content Area */}
-        <main className="flex-1 min-w-0 overflow-y-auto pb-24 bg-[#FAFAFB] p-3 sm:p-5 space-y-4">
-          {/* Compact Title — No VERIFIED badge, prototype status only */}
-          <div className="rounded-[22px] bg-white border border-slate-900/10 p-3.5 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                {!isVillagerTwo && (
-                  <span className="text-[11px] font-mono font-bold text-[#FF1A1A]">
-                    01
-                  </span>
-                )}
-                <span className="text-[10px] uppercase tracking-[0.12em] text-slate-500 font-bold">
-                  {isSimpleZone
-                    ? 'เลือกงานที่อยากให้เสร็จ'
-                    : isVillagerTwo
-                    ? 'ศูนย์ควบคุมชาวบ้าน2'
-                    : 'เลือกเครื่องมือลงมือทำทันที'}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF1A1A] shrink-0 animate-pulse" />
-                <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] leading-snug">
-                  {categoryTitle}
-                </h2>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1">{categorySubtitle}</p>
+              )}
+              <h2 className="truncate text-[13px] font-extrabold text-[#0F172A] leading-snug">
+                {categoryTitle}
+              </h2>
             </div>
             <span
-              className={`shrink-0 text-[9.5px] font-mono font-bold tracking-wider px-2 py-0.5 rounded-full border bg-white ${
-                isDeepZone
-                  ? 'text-[#D97706] border-[#D97706]/30'
-                  : 'text-slate-500 border-slate-900/15'
+              className={`shrink-0 text-[10px] font-bold whitespace-nowrap ${
+                isDeepZone ? 'text-[#D97706]' : 'text-slate-500'
               }`}
             >
-              {isDeepZone ? 'ต้นแบบ' : isSimpleZone ? `${activeTools.length} TOOLS` : 'CORE v1'}
+              {categorySubtitle.length <= 26 ? categorySubtitle : isDeepZone ? 'ต้นแบบ' : `${activeTools.length} ตัว`}
             </span>
           </div>
 
-          {/* ชาวบ้าน2: folded state + hairline switcher + lists */}
           {isVillagerTwo && (
             <VillagerTwoControlPanel
               humanContext={humanContext}
@@ -379,21 +286,48 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
 
           {!isVillagerTwo && renderToolGrid(activeTools, isSimpleZone)}
 
-          {/* ชาวบ้าน1 → ทางไปสายที่ลึกกว่า */}
           {isSimpleZone && (
-            <button
-              type="button"
-              onClick={() => handleSelectSidebarTab('universal')}
-              className="w-full min-h-[44px] rounded-[16px] border border-slate-900/10 bg-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:border-slate-900/35 transition-colors"
-            >
-              <span className="text-[11.5px] font-bold text-[#0F172A]">
-                มีเรื่องเงินหรือสัญญากดอยู่ › เริ่มที่ชาวบ้าน2
-              </span>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-            </button>
+            <section className="space-y-2 pt-1">
+              <div className="flex items-baseline gap-1.5 px-1">
+                <span className="text-[10.5px] font-mono font-bold text-[#FF1A1A] tabular-nums">
+                  02
+                </span>
+                <h3 className="text-[12.5px] font-extrabold text-[#0F172A]">
+                  ยังไม่รู้เริ่มตัวไหนดี
+                </h3>
+              </div>
+
+              <div className="rounded-[22px] bg-white border border-slate-900/10 overflow-hidden divide-y divide-slate-900/[0.07]">
+                {quickStartRows.map((row) => (
+                  <button
+                    key={row.idx}
+                    type="button"
+                    onClick={row.onClick}
+                    className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors hover:bg-[#F8FAFC] active:scale-[0.99] group cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: row.dot }}
+                      />
+                      <div className="min-w-0">
+                        <span className="block text-[12px] font-bold text-[#0F172A] leading-tight truncate">
+                          {row.label}
+                        </span>
+                        <span className="block text-[10.5px] text-slate-500 leading-tight mt-0.5">
+                          {row.sub}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="w-6 h-6 rounded-full border border-slate-900/10 flex items-center justify-center text-slate-400 group-hover:border-[#FF1A1A] group-hover:text-[#FF1A1A] shrink-0 transition-colors">
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
           )}
 
-          {/* Deep tabs: Director plugin slot + connected systems */}
           {isDeepZone && (
             <OpenEcosystemConnectorCard
               activeSidebarTab={activeSidebarTab}
@@ -404,10 +338,10 @@ export const NdToolsTab: React.FC<NdToolsTabProps> = ({
         </main>
       </div>
 
-      {/* Interactive Tool Engine Modal + Action Bridge */}
       <ToolInteractiveModal
         tool={selectedTool}
         context={humanContext}
+        isPcMode={isPcMode}
         onJumpToCapital={
           onJumpToCapital ? () => onJumpToCapital(mappedCapIndustryId) : undefined
         }

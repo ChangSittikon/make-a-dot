@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BottomTabBar } from '@/components/shared/BottomTabBar';
 
 type TabFilter = 'ALL' | 'OWNER' | 'MEMBER' | 'ACTIVE' | 'COMPLETED';
 
@@ -94,15 +95,14 @@ export default function MyProjectsManagementPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-[#F5F5F7] font-prompt sm:py-10">
-      {/* Sleek Mobile Frame */}
-      <div className="w-full h-screen sm:max-w-[430px] sm:h-[900px] sm:rounded-[36px] bg-[#fdfdfd] relative flex flex-col overflow-hidden shadow-2xl border border-gray-100">
+      <div id="mad-phone-frame" className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-white relative flex flex-col overflow-hidden shadow-2xl">
         
         {/* Header */}
         <div className="bg-white sticky top-0 z-20 shadow-sm border-b border-gray-50">
           <div className="px-5 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/profile" className="w-10 h-10 flex items-center justify-center bg-gray-50 rounded-full hover:bg-gray-100 transition-colors">
-                <i className="fa-solid fa-arrow-left text-gray-400"></i>
+              <Link href="/profile" aria-label="ย้อนกลับไปหน้าโปรไฟล์" className="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+                <i className="fa-solid fa-arrow-left text-gray-600"></i>
               </Link>
               <div>
                 <h1 className="text-xl font-bold text-gray-900 tracking-tight">การจัดการโปรเจกต์</h1>
@@ -225,6 +225,8 @@ export default function MyProjectsManagementPage() {
             </div>
           )}
         </main>
+
+        <BottomTabBar />
       </div>
     </div>
   );

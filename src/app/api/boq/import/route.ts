@@ -18,6 +18,7 @@ export async function GET() {
         },
         lines: {
           select: {
+            lineId: true,
             divisionCode: true,
             materialTotalSatang: true,
             laborTotalSatang: true,
@@ -56,7 +57,7 @@ export async function GET() {
       approvalStatus: d.approvalStatus,
       lineCount: d._count.lines,
       quoteCount: d._count.quotes,
-      byDivision: aggregateByDivision(d.lines),
+      byDivision: aggregateByDivision(d.lines, d.schemaVersion),
       createdAt: d.createdAt,
       updatedAt: d.updatedAt,
     }));
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
 
     if (!rawJsonText) {
       return NextResponse.json(
-        { success: false, error: 'กรุณาส่ง rawJson หรือ payload รูปแบบ bf1-priced/v1.0' },
+        { success: false, error: 'กรุณาส่ง rawJson หรือ payload รูปแบบ bf1-priced/v1.1 หรือ v1.0' },
         { status: 400 }
       );
     }
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
 
     if (!res.ok) {
       return NextResponse.json(
-        { success: false, error: 'รูปแบบไฟล์ไม่ตรงมาตรฐาน bf1-priced/v1.0', details: res.error },
+        { success: false, error: 'รูปแบบไฟล์ไม่ตรงมาตรฐาน bf1-priced/v1.1 หรือ v1.0', details: res.error },
         { status: 400 }
       );
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { PhoneFramePortal } from "@/components/shared/PhoneFramePortal";
 import MarketPulseWidget from "./MarketPulseWidget";
 import { AIWhisperWidget } from "./AIWhisperWidget";
 import { resolveAISolution } from "@/lib/career-core";
@@ -83,23 +83,15 @@ export default function NegotiationModal({
     }
   }, [initialProposedKPI, initialOfferPriceTHB]);
 
-  // Handle escape key and clicks outside mobile frame
+  // Handle escape key
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    const handleClickOutside = (e: MouseEvent) => {
-      const frame = document.getElementById("mobile-phone-frame");
-      if (frame && !frame.contains(e.target as Node)) {
-        onClose();
-      }
-    };
     window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("mousedown", handleClickOutside);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen, onClose]);
 
@@ -236,16 +228,21 @@ export default function NegotiationModal({
       ? "ADMIN (TEST MODE)"
       : "TIER 1 (USER)";
 
-  const modalContent = (
-    <div
-      className="fixed inset-0 z-[99999] flex flex-col justify-end bg-black/80 backdrop-blur-xs animate-fade-in font-prompt"
-      onClick={onClose}
-    >
-      {/* Modal Sheet - Strict Swiss Style (ขาว-ดำ-แดง, คมชัด 100%) */}
-      <div
-        className="bg-white w-full max-w-[430px] mx-auto rounded-t-[32px] h-[92%] flex flex-col relative z-10 border-t-2 border-gray-900 overflow-hidden shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+  return (
+    <PhoneFramePortal>
+      {(inFrame) => (
+        <div
+          className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[99999] flex flex-col justify-end bg-black/75 backdrop-blur-xs animate-fade-in font-prompt`}
+          onClick={onClose}
+        >
+          {/* Modal Sheet - Strict Swiss Style */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="เจรจาข้อตกลง"
+            className="bg-white w-full max-w-[430px] mx-auto rounded-t-[28px] h-[92%] flex flex-col relative z-10 border-t border-slate-900/15 overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white rounded-t-[32px] z-10 shrink-0">
           <div className="flex items-center gap-3">
@@ -769,9 +766,9 @@ export default function NegotiationModal({
             </div>
           </form>
         )}
-      </div>
-    </div>
+          </div>
+        </div>
+      )}
+    </PhoneFramePortal>
   );
-
-  return mounted ? createPortal(modalContent, document.body) : null;
 }

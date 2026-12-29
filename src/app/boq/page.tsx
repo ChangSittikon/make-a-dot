@@ -3,11 +3,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { BottomTabBar } from '@/components/shared/BottomTabBar';
 import BoqImportCard, { type BoqDocListItem } from '@/components/boq/BoqImportCard';
 import QuoteInputTable from '@/components/boq/QuoteInputTable';
 import QuoteVerdictPanel, { type SavedQuote } from '@/components/boq/QuoteVerdictPanel';
 import BoqMilestoneBridge from '@/components/boq/BoqMilestoneBridge';
-import type { DivisionBenchmark } from '@/lib/boq/types';
+import type { DivisionBenchmark, OwnerScopeItem } from '@/lib/boq/types';
 
 interface ActiveBoqDetail {
   id: string;
@@ -16,6 +17,7 @@ interface ActiveBoqDetail {
   netTotalWithVatSatang: number;
   coveragePct: number | null;
   warnings: string[];
+  ownerScopeItems?: OwnerScopeItem[];
   quotes: SavedQuote[];
   project?: {
     id: string;
@@ -110,76 +112,81 @@ export default function BoqCheckerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFB] text-slate-900 font-prompt">
-      <div className="mx-auto w-full max-w-3xl px-4 py-5 sm:py-8 space-y-4 pb-16">
-        <header className="flex items-center justify-between gap-3 pb-3 border-b border-slate-900/10">
-          <div className="flex items-center gap-3 min-w-0">
+    <div className="flex items-center justify-center min-h-screen bg-[#FAFAFB] font-prompt sm:py-10 text-[#0F172A]">
+      <div className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-[#FAFAFB] relative flex flex-col overflow-hidden shadow-2xl">
+        <header className="px-4 py-3 bg-white border-b border-slate-900/10 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href="/wallet"
               aria-label="กลับหน้ากระเป๋าเงิน"
-              className="w-9 h-9 rounded-full border border-slate-900/10 bg-white flex items-center justify-center text-slate-700 hover:border-[#FF1A1A] hover:text-[#FF1A1A] shrink-0"
+              className="w-9 h-9 rounded-full border border-slate-900/10 bg-white flex items-center justify-center text-slate-700 hover:border-[#FF1A1A] hover:text-[#FF1A1A] transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="min-w-0">
-              <div className="text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500">
-                MAKE A DOT · BF-1 QUOTE CHECKER
+              <div className="text-[10px] font-bold tracking-[0.12em] text-slate-500 truncate">
+                ตรวจราคาสร้างบ้าน
               </div>
-              <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 truncate">
-                เช็กใบเสนอราคาช่างใน 3 นาที
+              <h1 className="text-base font-black tracking-tight text-[#0F172A] truncate">
+                เช็กใบเสนอราคาช่าง
               </h1>
             </div>
           </div>
           <Link
             href="/board"
-            className="min-h-[36px] px-3 rounded-full border border-slate-900/10 bg-white text-xs font-bold text-slate-700 hover:border-slate-900/30 inline-flex items-center shrink-0"
+            className="min-h-[36px] px-3 rounded-full border border-slate-900/15 bg-white text-xs font-bold text-[#0F172A] hover:border-slate-900/40 inline-flex items-center shrink-0"
           >
             บอร์ดงาน
           </Link>
         </header>
 
-        {loading ? (
-          <div className="rounded-[22px] bg-white border border-slate-900/10 p-8 text-center text-sm text-slate-500">
-            กำลังโหลดข้อมูล BOQ...
-          </div>
-        ) : (
-          <>
-            <BoqImportCard
-              documents={documents}
-              activeId={activeId}
-              coveragePct={detail?.coveragePct}
-              warnings={detail?.warnings}
-              onSelect={(id) => setActiveId(id)}
-              onImported={handleImported}
-            />
+        <main className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3.5 pb-6 scrollable-content">
+          {loading ? (
+            <div className="rounded-[22px] bg-white border border-slate-900/10 p-8 text-center text-xs text-slate-500">
+              กำลังโหลดข้อมูลงบกลาง...
+            </div>
+          ) : (
+            <>
+              <BoqImportCard
+                documents={documents}
+                activeId={activeId}
+                coveragePct={detail?.coveragePct}
+                warnings={detail?.warnings}
+                onSelect={(id) => setActiveId(id)}
+                onImported={handleImported}
+              />
 
-            {detail && (
-              <>
-                <QuoteInputTable
-                  boqDocumentId={detail.id}
-                  divisions={divisions}
-                  onCompared={handleCompared}
-                />
+              {detail && (
+                <>
+                  <QuoteInputTable
+                    boqDocumentId={detail.id}
+                    divisions={divisions}
+                    onCompared={handleCompared}
+                  />
 
-                <QuoteVerdictPanel
-                  quotes={detail.quotes || []}
-                  activeQuoteId={activeQuoteId}
-                  onSelectQuote={setActiveQuoteId}
-                />
+                  <QuoteVerdictPanel
+                    quotes={detail.quotes || []}
+                    activeQuoteId={activeQuoteId}
+                    onSelectQuote={setActiveQuoteId}
+                  />
 
-                <BoqMilestoneBridge
-                  boqDocumentId={detail.id}
-                  divisions={divisions}
-                  directCostSatang={detail.directCostSatang}
-                  netTotalWithVatSatang={detail.netTotalWithVatSatang}
-                  existingProjectId={detail.projectId}
-                  hasExistingEscrow={Boolean(detail.project?.escrow)}
-                  onCommitted={handleCommitted}
-                />
-              </>
-            )}
-          </>
-        )}
+                  <BoqMilestoneBridge
+                    boqDocumentId={detail.id}
+                    divisions={divisions}
+                    directCostSatang={detail.directCostSatang}
+                    netTotalWithVatSatang={detail.netTotalWithVatSatang}
+                    ownerScopeItems={detail.ownerScopeItems || []}
+                    existingProjectId={detail.projectId}
+                    hasExistingEscrow={Boolean(detail.project?.escrow)}
+                    onCommitted={handleCommitted}
+                  />
+                </>
+              )}
+            </>
+          )}
+        </main>
+
+        <BottomTabBar />
       </div>
     </div>
   );

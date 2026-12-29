@@ -1,32 +1,111 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useEffect, useMemo, useState, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { BottomTabBar } from '@/components/shared/BottomTabBar';
 import ClientAuthButton from '@/components/ClientAuthButton';
-import { ExpertDemandMonitoringView } from '@/components/ecosystem/ExpertDemandMonitoringView';
-import { BountyListTab, BountyItem } from '@/components/board/BountyListTab';
-import { ProjectListTab, ProjectItem } from '@/components/board/ProjectListTab';
+import type { BountyItem, BountyFilterState } from '@/components/board/BountyListTab';
+import type { ProjectItem, IndustryFilterItem } from '@/components/board/ProjectListTab';
+import { BoardHeroCarousel } from '@/components/board/BoardHeroCarousel';
+import type { BoardHeroStats, TopOccupationItem } from '@/components/board/BoardHeroSlides';
+import { BoardSpotlightStrip } from '@/components/board/BoardSpotlightStrip';
+import { BoardDemandSheet } from '@/components/board/BoardDemandSheet';
+import { FeedKind, UnifiedBoardFeed, useSavedBoardIds } from '@/components/board/UnifiedBoardFeed';
+import { filterPublicIndustries, getRealHotMissions } from '@/lib/project-readiness';
 
-type TabType = 'DEMAND' | 'BOUNTY' | 'PROJECT';
+interface DemandApiResponse {
+  summary?: {
+    totalBounties?: number;
+    taggedCount?: number;
+    taggedPercentage?: number;
+    totalPrizeTHB?: number;
+  };
+  topOccupations?: TopOccupationItem[];
+}
+
+function matchesBountyFilter(bounty: BountyItem, filter: BountyFilterState): boolean {
+  const needle = filter.value.trim().toLowerCase();
+  if (!needle) return true;
+
+  if (filter.type === 'occupation') {
+    if (bounty.occupation?.name?.toLowerCase().includes(needle)) return true;
+  }
+  if (filter.type === 'skill') {
+    if (
+      Array.isArray(bounty.requiredSkills) &&
+      bounty.requiredSkills.some((rs) => rs.skillTag?.name?.toLowerCase().includes(needle))
+    ) {
+      return true;
+    }
+  }
+  if (bounty.deepAttributes) {
+    try {
+      const parsed =
+        typeof bounty.deepAttributes === 'string'
+          ? JSON.parse(bounty.deepAttributes)
+          : bounty.deepAttributes;
+      if (filter.type === 'occupation' && Array.isArray(parsed?.targetOccupations)) {
+        if (parsed.targetOccupations.some((o: { name?: string }) => o?.name?.toLowerCase().includes(needle))) {
+          return true;
+        }
+      }
+      if (filter.type === 'skill' && Array.isArray(parsed?.targetSkills)) {
+        if (parsed.targetSkills.some((s: { name?: string }) => s?.name?.toLowerCase().includes(needle))) {
+          return true;
+        }
+      }
+    } catch {
+      // Ignore malformed deepAttributes JSON
+    }
+  }
+  return false;
+}
+
+function matchesBountyIndustry(bounty: BountyItem, industryId: string, industryName?: string): boolean {
+  if (industryId === 'ALL') return true;
+  const extended = bounty as BountyItem & { requesterIndustryId?: string | null; occupation?: { name: string; industryId?: string } };
+  if (extended.requesterIndustryId === industryId) return true;
+  if (extended.occupation?.industryId === industryId) return true;
+  if (industryName && bounty.deepAttributes) {
+    try {
+      const parsed =
+        typeof bounty.deepAttributes === 'string'
+          ? JSON.parse(bounty.deepAttributes)
+          : bounty.deepAttributes;
+      if (typeof parsed?.requesterIndustryName === 'string' && parsed.requesterIndustryName.includes(industryName)) {
+        return true;
+      }
+    } catch {
+      // Ignore malformed JSON
+    }
+  }
+  return false;
+}
 
 function BoardContent() {
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get('tab') as TabType) || 'DEMAND';
-  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
+  const router = useRouter();
+  const rawTab = searchParams.get('tab');
 
-  useEffect(() => {
-    const tab = searchParams.get('tab') as TabType;
-    if (tab && tab !== activeTab) {
-      setActiveTab(tab);
-    }
-  }, [searchParams]);
+  const initialFeedKind: FeedKind =
+    rawTab === 'BOUNTY' ? 'BOUNTY' : rawTab === 'PROJECT' ? 'PROJECT' : 'ALL';
+
+  const [feedKind, setFeedKind] = useState<FeedKind>(initialFeedKind);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [bountyFilter, setBountyFilter] = useState<BountyFilterState | null>(null);
+  const [selectedIndustryId, setSelectedIndustryId] = useState<string>('ALL');
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [statsSheetOpen, setStatsSheetOpen] = useState(false);
 
   const [bounties, setBounties] = useState<BountyItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [industries, setIndustries] = useState<IndustryFilterItem[]>([]);
+  const [demandData, setDemandData] = useState<DemandApiResponse | null>(null);
+  const [loading, setLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const { savedIds, toggleSaveId } = useSavedBoardIds();
 
   useEffect(() => {
     fetch('/api/auth/session')
@@ -37,28 +116,134 @@ function BoardContent() {
       .catch(() => {});
   }, []);
 
-  const handleShareBounty = async (bounty: BountyItem) => {
-    const origin = typeof window !== 'undefined' && window.location?.origin 
-      ? window.location.origin 
-      : 'http://localhost:3000';
+  useEffect(() => {
+    let active = true;
+    async function loadAll() {
+      setLoading(true);
+      try {
+        const [projRes, indRes, bountyRes, demandRes] = await Promise.all([
+          fetch('/api/projects', { cache: 'no-store' }),
+          fetch('/api/industries', { cache: 'no-store' }),
+          fetch('/api/bounties', { cache: 'no-store' }),
+          fetch('/api/demand', { cache: 'no-store' }),
+        ]);
 
-    const targetUrl = `${origin}/profile/bounty/${bounty.id}${currentUserId ? `?ref=${encodeURIComponent(currentUserId)}` : ''}`;
+        const [projData, indData, bountyData, dData] = await Promise.all([
+          projRes.json().catch(() => null),
+          indRes.json().catch(() => null),
+          bountyRes.json().catch(() => null),
+          demandRes.json().catch(() => null),
+        ]);
+
+        if (!active) return;
+
+        if (projData?.success && Array.isArray(projData.projects)) {
+          setProjects(projData.projects);
+        } else if (Array.isArray(projData)) {
+          setProjects(projData);
+        }
+        if (Array.isArray(indData)) {
+          setIndustries(indData);
+        }
+        if (bountyData?.success && Array.isArray(bountyData.bounties)) {
+          setBounties(bountyData.bounties);
+        }
+        if (dData?.summary) {
+          setDemandData(dData);
+        }
+      } catch (err) {
+        console.error('Failed to load board data:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadAll();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3200);
+  };
+
+  const scrollToFeed = () => {
+    window.setTimeout(() => {
+      document.getElementById('unified-board-feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const handleToggleSave = (id: string) => {
+    const msg = toggleSaveId(id);
+    showToast(msg);
+  };
+
+  const handleSelectOccupation = (name: string) => {
+    setBountyFilter({ type: 'occupation', value: name });
+    setSelectedIndustryId('ALL');
+    setShowSavedOnly(false);
+    setSearchQuery('');
+    setFeedKind('BOUNTY');
+    scrollToFeed();
+  };
+
+  const handleSelectSkill = (name: string) => {
+    setBountyFilter({ type: 'skill', value: name });
+    setSelectedIndustryId('ALL');
+    setShowSavedOnly(false);
+    setSearchQuery('');
+    setFeedKind('BOUNTY');
+    scrollToFeed();
+  };
+
+  const handleSelectFeedFromHero = (kind: 'BOUNTY' | 'TAGGED' | 'PROJECT') => {
+    setSelectedIndustryId('ALL');
+    setShowSavedOnly(false);
+    setBountyFilter(null);
+    if (kind === 'TAGGED') {
+      setStatsSheetOpen(true);
+      return;
+    }
+    setFeedKind(kind);
+    scrollToFeed();
+  };
+
+  const handleClearFilters = () => {
+    setBountyFilter(null);
+    setSelectedIndustryId('ALL');
+    setShowSavedOnly(false);
+    setSearchQuery('');
+  };
+
+  const handleShareBounty = async (bounty: BountyItem) => {
+    const origin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'http://localhost:3000';
+
+    const targetUrl = `${origin}/profile/bounty/${bounty.id}${
+      currentUserId ? `?ref=${encodeURIComponent(currentUserId)}` : ''
+    }`;
 
     let scoutText: string | null = null;
     if (bounty.deepAttributes) {
       try {
-        const parsed = typeof bounty.deepAttributes === 'string' ? JSON.parse(bounty.deepAttributes) : bounty.deepAttributes;
-        if (parsed?.scoutReward) scoutText = parsed.scoutReward;
+        const parsed =
+          typeof bounty.deepAttributes === 'string'
+            ? JSON.parse(bounty.deepAttributes)
+            : bounty.deepAttributes;
+        if (parsed?.scoutReward) scoutText = String(parsed.scoutReward);
       } catch {}
     }
 
-    const prize = bounty.bountyPrizeSatang > 0 
-      ? `฿${(bounty.bountyPrizeSatang / 100).toLocaleString()}` 
-      : 'ตามตกลง';
-    const scoutLine = scoutText ? `\n📢 ค่าชี้เป้า (ผู้ช่วยแชร์/แนะนำ): ${scoutText}` : '';
+    const prize =
+      bounty.bountyPrizeSatang > 0
+        ? `฿${(bounty.bountyPrizeSatang / 100).toLocaleString()}`
+        : 'ตามตกลง';
+    const scoutLine = scoutText ? `\nค่าชี้เป้า: ${scoutText}` : '';
     const desc = bounty.rawDescription || bounty.title || 'ภารกิจด่วน';
-
-    const shareCaption = `🚨 ภารกิจด่วนจาก MAKE A DOT\n🎯 ปัญหา: ${desc}\n💰 ค่าตอบแทน: ${prize}${scoutLine}\n👉 รับงานหรือชี้เป้าคนช่วยได้ที่:\n${targetUrl}`;
+    const shareCaption = `ภารกิจด่วนจาก MAKE A DOT\nปัญหา: ${desc}\nค่าตอบแทน: ${prize}${scoutLine}\nรับงานหรือชี้เป้าคนช่วยได้ที่:\n${targetUrl}`;
 
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
@@ -71,136 +256,173 @@ function BoardContent() {
         document.execCommand('copy');
         document.body.removeChild(textarea);
       }
-      setToastMessage(currentUserId 
-        ? '📋 คัดลอกข้อความแชร์พร้อมรหัสชี้เป้าของคุณแล้ว!' 
-        : '📋 คัดลอกข้อความแชร์แล้ว!'
+      showToast(
+        currentUserId
+          ? 'คัดลอกข้อความแชร์พร้อมรหัสชี้เป้าของคุณแล้ว'
+          : 'คัดลอกข้อความแชร์แล้ว'
       );
-      setTimeout(() => setToastMessage(null), 3500);
     } catch (err) {
       console.error('Failed to copy', err);
     }
   };
 
-  useEffect(() => {
-    async function fetchData() {
-      if (activeTab === 'DEMAND') return;
-      setLoading(true);
-      try {
-        if (activeTab === 'BOUNTY') {
-          const res = await fetch('/api/bounties', { cache: 'no-store' });
-          const data = await res.json();
-          if (data.success) {
-            setBounties(data.bounties);
-          }
-        } else if (activeTab === 'PROJECT') {
-          const res = await fetch('/api/projects', { cache: 'no-store' });
-          const data = await res.json();
-          if (data.success && data.projects) {
-            setProjects(data.projects);
-          } else if (Array.isArray(data)) {
-            setProjects(data);
-          }
-        }
-      } catch (error) {
-        console.error('Failed to fetch data', error);
-      } finally {
-        setLoading(false);
+  const publicIndustries = useMemo(() => filterPublicIndustries(industries), [industries]);
+  const selectedIndustryName = useMemo(
+    () => publicIndustries.find((ind) => ind.id === selectedIndustryId)?.name,
+    [publicIndustries, selectedIndustryId]
+  );
+
+  const hotMissions = useMemo(() => getRealHotMissions(bounties), [bounties]);
+
+  const filteredBounties = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return bounties.filter((b) => {
+      if (bountyFilter && !matchesBountyFilter(b, bountyFilter)) return false;
+      if (selectedIndustryId !== 'ALL' && !matchesBountyIndustry(b, selectedIndustryId, selectedIndustryName)) {
+        return false;
       }
-    }
-    fetchData();
-  }, [activeTab]);
+      if (!q) return true;
+      const inDesc = b.rawDescription?.toLowerCase().includes(q) || b.title?.toLowerCase().includes(q);
+      const inOcc = b.occupation?.name?.toLowerCase().includes(q);
+      const inSkill =
+        Array.isArray(b.requiredSkills) &&
+        b.requiredSkills.some((rs) => rs.skillTag?.name?.toLowerCase().includes(q));
+      return Boolean(inDesc || inOcc || inSkill);
+    });
+  }, [bounties, bountyFilter, selectedIndustryId, selectedIndustryName, searchQuery]);
+
+  const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return projects.filter((p) => {
+      const pIndId = p.industry?.id || p.industryId || '';
+      if (selectedIndustryId !== 'ALL' && pIndId !== selectedIndustryId) return false;
+      if (!q) return true;
+      return Boolean(
+        p.title?.toLowerCase().includes(q) || p.industry?.name?.toLowerCase().includes(q)
+      );
+    });
+  }, [projects, selectedIndustryId, searchQuery]);
+
+  const heroStats = useMemo<BoardHeroStats>(() => {
+    const openBountiesCount = bounties.filter((b) => b.status === 'OPEN').length;
+    const realProjectsCount = projects.filter(
+      (p) => p.isEndorsed || (p.status !== 'DRAFT' && (p.budgetSatang ?? 0) > 0)
+    ).length;
+    const totalPrizeFromBounties = bounties.reduce((sum, b) => sum + (b.bountyPrizeSatang || 0), 0) / 100;
+
+    return {
+      totalBounties: demandData?.summary?.totalBounties ?? bounties.length,
+      openBounties: openBountiesCount,
+      taggedCount: demandData?.summary?.taggedCount ?? 0,
+      taggedPercentage: demandData?.summary?.taggedPercentage ?? 0,
+      totalPrizeTHB: demandData?.summary?.totalPrizeTHB ?? totalPrizeFromBounties,
+      activeProjects: realProjectsCount,
+      totalProjects: projects.length,
+      topOccupations: demandData?.topOccupations ?? [],
+    };
+  }, [bounties, projects, demandData]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50 font-prompt sm:py-10">
-      <div className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-[#fdfdfd] relative flex flex-col overflow-hidden shadow-2xl">
-        {/* Toast Alert Feedback */}
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 font-prompt sm:py-10">
+      <div
+        id="mad-phone-frame"
+        className="relative flex h-screen w-full flex-col overflow-hidden bg-[#FAFAFB] shadow-2xl sm:h-[900px] sm:w-[430px] sm:rounded-[48px] sm:border-[14px] sm:border-black"
+      >
+        {/* Toast Feedback */}
         {toastMessage && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-gray-900/95 text-white text-xs px-4 py-2 rounded-full shadow-lg backdrop-blur-sm flex items-center gap-2 pointer-events-none transition-all">
-            <i className="fa-solid fa-circle-check text-emerald-400 text-xs"></i>
-            <span>{toastMessage}</span>
+          <div className="pointer-events-none absolute top-4 left-1/2 z-50 flex max-w-[390px] -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900/95 px-4 py-2 text-xs text-white shadow-lg backdrop-blur-sm">
+            <i className="fa-solid fa-circle-check shrink-0 text-xs text-emerald-400" />
+            <span className="truncate">{toastMessage}</span>
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto hide-scrollbar px-3 sm:px-4 pt-4 pb-24">
-          <div className="mx-auto">
-            {/* Search, Filter & Auth */}
-            <div className="mb-4 sm:mb-5 flex items-center bg-white border border-gray-100 rounded-full p-1 pl-4 shadow-sm">
-              <i className="fa-solid fa-search text-gray-400"></i>
-              <input 
-                type="text" 
-                placeholder={
-                  activeTab === 'DEMAND'
-                    ? 'ค้นหาดีมานด์ อาชีพ ทักษะ...'
-                    : activeTab === 'BOUNTY'
-                    ? 'ค้นหาเควสต์ อาชีพ ทักษะ...'
-                    : 'ค้นหาโปรเจกต์ หาคนร่วมทีม...'
-                } 
-                className="flex-1 bg-transparent px-3 text-sm focus:outline-none"
+        <main className="hide-scrollbar flex-1 overflow-y-auto px-3.5 pt-4 pb-24">
+          <div className="space-y-5">
+            {/* Compact Search & Auth Bar */}
+            <div className="flex items-center gap-1 rounded-full border border-slate-900/10 bg-white p-1 pl-3.5 shadow-2xs">
+              <i className="fa-solid fa-search shrink-0 text-xs text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ค้นหางาน โปรเจกต์ อาชีพ ทักษะ..."
+                className="min-w-0 flex-1 bg-transparent px-2 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
               />
-              <button className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition">
-                <i className="fa-solid fa-sliders"></i>
-              </button>
-              <div className="ml-1 shrink-0">
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="ล้างคำค้น"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <i className="fa-solid fa-xmark text-xs" />
+                </button>
+              )}
+              <div className="shrink-0">
                 <ClientAuthButton compact />
               </div>
             </div>
 
-            {/* Swiss Pills Tab Bar - Clean Text, Zero AI Slop */}
-            <div className="bg-[#F1F5F9] dark:bg-[#1E293B] p-1 rounded-xl flex items-center mb-5 border border-[#E2E8F0] dark:border-gray-800 shadow-2xs">
-              <button
-                onClick={() => setActiveTab('DEMAND')}
-                className={`flex-1 py-2 text-xs sm:text-sm font-extrabold rounded-lg transition-all text-center tracking-tight ${
-                  activeTab === 'DEMAND'
-                    ? 'bg-white dark:bg-[#0F172A] text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                }`}
-              >
-                มอนิเตอร์
-              </button>
-              <button
-                onClick={() => setActiveTab('BOUNTY')}
-                className={`flex-1 py-2 text-xs sm:text-sm font-extrabold rounded-lg transition-all text-center tracking-tight ${
-                  activeTab === 'BOUNTY'
-                    ? 'bg-white dark:bg-[#0F172A] text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                }`}
-              >
-                ภารกิจปัญหา
-              </button>
-              <button
-                onClick={() => setActiveTab('PROJECT')}
-                className={`flex-1 py-2 text-xs sm:text-sm font-extrabold rounded-lg transition-all text-center tracking-tight ${
-                  activeTab === 'PROJECT'
-                    ? 'bg-white dark:bg-[#0F172A] text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-transparent'
-                }`}
-              >
-                โปรเจกต์
-              </button>
-            </div>
+            {/* 1. Auto-Advancing Live Hero Carousel (Living Red Dot + Swiss Ruler) */}
+            <BoardHeroCarousel
+              stats={heroStats}
+              onSelectOccupation={handleSelectOccupation}
+              onSelectFeed={handleSelectFeedFromHero}
+              onOpenFullStats={() => setStatsSheetOpen(true)}
+              onOpenEcosystem={() => router.push('/ecosystem')}
+            />
 
-            {/* Content Display */}
-            {activeTab === 'DEMAND' && (
-              <ExpertDemandMonitoringView />
+            {/* 2. 12-Industry Icon Strip + Real Hot Mission Highlight */}
+            {!loading && (
+              <BoardSpotlightStrip
+                industries={publicIndustries}
+                selectedIndustryId={selectedIndustryId}
+                onSelectIndustry={setSelectedIndustryId}
+                showSavedOnly={showSavedOnly}
+                savedCount={savedIds.length}
+                onToggleSavedOnly={() => setShowSavedOnly((v) => !v)}
+                hotMissions={hotMissions}
+              />
             )}
 
-            {activeTab !== 'DEMAND' && loading && (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-                <i className="fa-solid fa-circle-notch fa-spin text-4xl mb-4 text-gray-300"></i>
-                <p>กำลังโหลดข้อมูล...</p>
+            {/* 3. Loading state or Unified Feed (Featured Projects + Merged Bounties & Projects) */}
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+                <i className="fa-solid fa-circle-notch fa-spin mb-3 text-3xl text-slate-300" />
+                <p className="text-xs">กำลังโหลดข้อมูลสด...</p>
               </div>
-            )}
-
-            {activeTab === 'BOUNTY' && !loading && (
-              <BountyListTab bounties={bounties} onShare={handleShareBounty} />
-            )}
-
-            {activeTab === 'PROJECT' && !loading && (
-              <ProjectListTab projects={projects} />
+            ) : (
+              <UnifiedBoardFeed
+                feedKind={feedKind}
+                onChangeFeedKind={setFeedKind}
+                projects={filteredProjects}
+                allProjects={projects}
+                bounties={filteredBounties}
+                selectedIndustryId={selectedIndustryId}
+                selectedIndustryName={selectedIndustryName}
+                activeFilter={bountyFilter}
+                onClearFilters={handleClearFilters}
+                showSavedOnly={showSavedOnly}
+                onToggleSavedOnly={() => setShowSavedOnly((v) => !v)}
+                savedIds={savedIds}
+                onToggleSave={handleToggleSave}
+                onShareBounty={handleShareBounty}
+                isSignedIn={Boolean(currentUserId)}
+                onToast={showToast}
+              />
             )}
           </div>
         </main>
+
         <BottomTabBar />
+
+        {/* Progressive Disclosure: Full Public Statistics Sheet */}
+        <BoardDemandSheet
+          open={statsSheetOpen}
+          onClose={() => setStatsSheetOpen(false)}
+          onSelectOccupation={handleSelectOccupation}
+          onSelectSkill={handleSelectSkill}
+        />
       </div>
     </div>
   );
@@ -208,7 +430,13 @@ function BoardContent() {
 
 export default function UnifiedBoardPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 text-xs text-slate-500">
+          กำลังโหลด...
+        </div>
+      }
+    >
       <BoardContent />
     </Suspense>
   );

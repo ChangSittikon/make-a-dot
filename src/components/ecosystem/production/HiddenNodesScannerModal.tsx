@@ -5,15 +5,15 @@ import {
   HIDDEN_NODES_CATALOG,
   calculateHiddenNodesValuation,
   HiddenNodeCategoryId,
-  HiddenNodeItem,
 } from '@/lib/career-core';
-import { NongDot } from '@/components/flow/NongDot';
+import { PhoneFramePortal } from '@/components/shared/PhoneFramePortal';
 import {
   X,
-  Sparkles,
   Coins,
   MapPin,
   Check,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 interface HiddenNodesScannerModalProps {
@@ -31,13 +31,13 @@ interface HiddenNodesScannerModalProps {
   initialSelectedIds?: string[];
 }
 
-const CATEGORY_TABS: { id: HiddenNodeCategoryId | 'all'; label: string; emoji: string }[] = [
-  { id: 'all', label: 'ทั้งหมด (10 รายการ)', emoji: '✨' },
-  { id: 'location', label: 'ทำเล', emoji: '🏥' },
-  { id: 'people', label: 'คนรู้จัก', emoji: '👥' },
-  { id: 'assets', label: 'เครื่องมือ', emoji: '🚚' },
-  { id: 'time', label: 'เวลาว่าง', emoji: '⏰' },
-  { id: 'grit', label: 'ความอึด', emoji: '🥊' },
+const CATEGORY_TABS: { id: HiddenNodeCategoryId | 'all'; label: string }[] = [
+  { id: 'all', label: 'ทั้งหมด (10)' },
+  { id: 'location', label: 'ทำเล' },
+  { id: 'people', label: 'คนรู้จัก' },
+  { id: 'assets', label: 'เครื่องมือ' },
+  { id: 'time', label: 'เวลาว่าง' },
+  { id: 'grit', label: 'ความอึด' },
 ];
 
 export const HiddenNodesScannerModal: React.FC<HiddenNodesScannerModalProps> = ({
@@ -45,10 +45,17 @@ export const HiddenNodesScannerModal: React.FC<HiddenNodesScannerModalProps> = (
   onClose,
   onApplyToCapTable,
   onFindLocalPartners,
-  initialSelectedIds = ['time_early_morning', 'grit_negotiate'],
+  initialSelectedIds = ['time_night_owl', 'grit_bold_negotiation'],
 }) => {
-  const [selectedIds, setSelectedIds] = useState<string[]>(initialSelectedIds);
+  const validIds = useMemo(
+    () => new Set(HIDDEN_NODES_CATALOG.map((item) => item.id)),
+    []
+  );
+  const [selectedIds, setSelectedIds] = useState<string[]>(() =>
+    initialSelectedIds.filter((id) => validIds.has(id))
+  );
   const [activeTab, setActiveTab] = useState<HiddenNodeCategoryId | 'all'>('all');
+  const [showExplain, setShowExplain] = useState(false);
 
   const toggleItem = (id: string) => {
     setSelectedIds((prev) =>
@@ -92,208 +99,194 @@ export const HiddenNodesScannerModal: React.FC<HiddenNodesScannerModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-fadeIn font-prompt">
-      <div className="w-full max-w-xl max-h-[92vh] flex flex-col bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden">
-        {/* Modal Header */}
-        <div className="p-3.5 sm:p-4 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white flex items-center justify-between shrink-0 shadow-md">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0 shadow-inner">
-              <Sparkles className="w-5 h-5 animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-extrabold tracking-tight">
-                  เรดาร์สแกนหาทุนชีวิตแฝง (Hidden Nodes)
-                </h3>
-                <span className="text-[9px] px-2 py-0.5 rounded-full bg-white/25 text-white font-bold">
-                  0 บาทก็เริ่มได้
-                </span>
-              </div>
-              <p className="text-[10.5px] text-white/90 line-clamp-1">
-                ติ๊กทรัพยากรที่คุณมีรอบตัว เพื่อแปลงเป็นมูลค่าหุ้นผู้ก่อตั้ง (Sweat/Equip Equity)
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 flex items-center justify-center text-white transition-colors"
+    <PhoneFramePortal>
+      {(inFrame) => (
+        <div
+          className={`${inFrame ? 'absolute inset-0' : 'fixed inset-0'} z-[100] flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs font-prompt`}
+          onClick={onClose}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="ประเมินทุนรอบตัวที่มีอยู่"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[404px] max-h-[90%] flex flex-col bg-white rounded-[22px] shadow-2xl border border-slate-900/12 overflow-hidden"
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* NongDot Mascot Speech & Live Valuation Box */}
-        <div className="p-3 sm:p-4 bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-white dark:from-amber-950/20 dark:via-zinc-900 dark:to-zinc-900 border-b border-amber-200/50 dark:border-zinc-800 shrink-0">
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 pt-1">
-              <NongDot
-                mood={totalValuation > 0 ? 'wealth' : 'searching'}
-                size={44}
-                color={totalValuation > 0 ? 'gold' : 'red'}
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[11px] text-gray-700 dark:text-gray-300 leading-snug">
-                {totalValuation > 0 ? (
-                  <span>
-                    <b className="text-amber-600 dark:text-amber-400 font-extrabold">
-                      ยอดเยี่ยมมากครับ!
-                    </b>{' '}
-                    ทุนชีวิตที่คุณเลือก สามารถตีมูลค่าเป็นหุ้นลงแรง/อุปกรณ์ได้สูงถึง
+            {/* Header */}
+            <header className="px-4 py-3.5 bg-white border-b border-slate-900/[0.08] flex items-center justify-between gap-2 shrink-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-mono font-bold text-[#FF1A1A] tracking-[0.12em]">
+                    01
                   </span>
+                  <h3 className="text-sm font-black text-[#0F172A] truncate">
+                    ประเมินทุนรอบตัวที่มีอยู่
+                  </h3>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                  ไม่มีเงินสดก็เริ่มได้ แค่เลือกสิ่งที่มีรอบตัว
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="ปิดหน้าต่าง"
+                className="w-9 h-9 rounded-full border border-slate-900/10 flex items-center justify-center text-slate-600 hover:border-[#FF1A1A] hover:text-[#FF1A1A] transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </header>
+
+            {/* Poster Valuation Summary */}
+            <section className="px-4 py-3 bg-[#FAFAFB] border-b border-slate-900/[0.08] shrink-0">
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 block">
+                    มูลค่าทุนที่ประเมินได้
+                  </span>
+                  <div className="text-[30px] font-black leading-[0.95] tracking-[-0.04em] tabular-nums text-[#0F172A] mt-1">
+                    ฿{totalValuation.toLocaleString('th-TH')}
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold text-slate-600 tabular-nums shrink-0 pb-0.5">
+                  เลือก {selectedIds.length}/10 ข้อ
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowExplain((v) => !v)}
+                className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#0F172A] min-h-[28px]"
+              >
+                <span>{showExplain ? 'ซ่อนรายละเอียดการคำนวณ' : 'ดูสัดส่วนและคำอธิบายเพิ่มเติม'}</span>
+                {showExplain ? (
+                  <ChevronUp className="w-3.5 h-3.5" />
                 ) : (
-                  <span>
-                    &quot;คนเรามักคิดว่าตัวเองไม่มีทุน แต่จริง ๆ แล้ว ทำเล, เวลา, คนรู้จัก
-                    และความอึด คือ <b className="text-brand-red font-bold">ทุนที่มีมูลค่ามหาศาล</b> ลองติ๊กดูครับ!&quot;
-                  </span>
+                  <ChevronDown className="w-3.5 h-3.5" />
                 )}
-              </div>
+              </button>
 
-              {/* Big Golden Tally */}
-              <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-black font-mono text-amber-600 dark:text-amber-400 tracking-tight">
-                  ฿{totalValuation.toLocaleString()}
-                </span>
-                <span className="text-[10px] text-gray-500 dark:text-gray-400 font-bold">
-                  (เลือก {selectedIds.length} รายการจาก 10 ช่องทาง)
-                </span>
-              </div>
-
-              {/* Breakdown Tags */}
-              {totalValuation > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5 text-[9.5px]">
-                  {valuationResult.breakdown.sweatThb > 0 && (
-                    <span className="px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800 font-bold">
-                      หยาดเหงื่อ/ทักษะ: ฿{valuationResult.breakdown.sweatThb.toLocaleString()}
-                    </span>
-                  )}
-                  {valuationResult.breakdown.equipThb > 0 && (
-                    <span className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800 font-bold">
-                      เครื่องมือ/รถ: ฿{valuationResult.breakdown.equipThb.toLocaleString()}
-                    </span>
-                  )}
-                  {valuationResult.breakdown.venueThb > 0 && (
-                    <span className="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800 font-bold">
-                      ทำเล/พื้นที่: ฿{valuationResult.breakdown.venueThb.toLocaleString()}
-                    </span>
-                  )}
-                  {valuationResult.breakdown.ipThb > 0 && (
-                    <span className="px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/50 dark:border-rose-800 font-bold">
-                      เครือข่าย/คอนเนกชัน: ฿{valuationResult.breakdown.ipThb.toLocaleString()}
-                    </span>
+              {showExplain && (
+                <div className="mt-2 pt-2 border-t border-slate-900/[0.07] space-y-2 text-[11px] text-slate-600">
+                  <p className="leading-relaxed">
+                    ระบบนับทำเล เวลาว่าง เครื่องมือ คนรู้จัก และความอึด เป็นมูลค่าหุ้นลงแรงและอุปกรณ์
+                    (Hidden Nodes / Sweat &amp; Equip Equity) เพื่อนำไปใส่ในตารางแบ่งหุ้น (Cap Table)
+                  </p>
+                  {totalValuation > 0 && (
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums text-[11px]">
+                      {valuationResult.breakdown.sweatThb > 0 && (
+                        <div>ลงแรง/ทักษะ: <strong className="text-[#0F172A]">฿{valuationResult.breakdown.sweatThb.toLocaleString('th-TH')}</strong></div>
+                      )}
+                      {valuationResult.breakdown.equipThb > 0 && (
+                        <div>เครื่องมือ/รถ: <strong className="text-[#0F172A]">฿{valuationResult.breakdown.equipThb.toLocaleString('th-TH')}</strong></div>
+                      )}
+                      {valuationResult.breakdown.venueThb > 0 && (
+                        <div>ทำเล/พื้นที่: <strong className="text-[#0F172A]">฿{valuationResult.breakdown.venueThb.toLocaleString('th-TH')}</strong></div>
+                      )}
+                      {valuationResult.breakdown.ipThb > 0 && (
+                        <div>คนรู้จัก: <strong className="text-[#0F172A]">฿{valuationResult.breakdown.ipThb.toLocaleString('th-TH')}</strong></div>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
-            </div>
-          </div>
-        </div>
+            </section>
 
-        {/* Category Switcher Tabs */}
-        <div className="px-3 pt-2 pb-1.5 bg-gray-50/70 dark:bg-zinc-800/40 border-b border-gray-200/60 dark:border-zinc-800 shrink-0 flex items-center gap-1 overflow-x-auto scrollbar-none">
-          {CATEGORY_TABS.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveTab(cat.id)}
-              className={`px-2.5 py-1 rounded-xl text-[10.5px] font-bold shrink-0 transition-all flex items-center gap-1 ${
-                activeTab === cat.id
-                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-2xs'
-                  : 'bg-white dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:bg-gray-100 border border-gray-200/60 dark:border-zinc-700'
-              }`}
-            >
-              <span>{cat.emoji}</span>
-              <span>{cat.label}</span>
-            </button>
-          ))}
-        </div>
+            {/* Category Switcher Tabs */}
+            <nav className="px-3 py-2 bg-white border-b border-slate-900/[0.08] shrink-0 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {CATEGORY_TABS.map((cat) => {
+                const isActive = activeTab === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveTab(cat.id)}
+                    className={`min-h-[34px] px-3 rounded-full text-[11px] font-bold shrink-0 transition-colors border ${
+                      isActive
+                        ? 'bg-white text-[#0F172A] border-[#0F172A] border-b-2 border-b-[#FF1A1A]'
+                        : 'bg-[#FAFAFB] text-slate-600 border-slate-900/10 hover:border-slate-900/25'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </nav>
 
-        {/* Items Checklist Scrollable Area */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5">
-          {filteredItems.map((item) => {
-            const isChecked = selectedIds.includes(item.id);
-            return (
-              <div
-                key={item.id}
-                onClick={() => toggleItem(item.id)}
-                className={`p-3 rounded-2xl border transition-all cursor-pointer relative ${
-                  isChecked
-                    ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-400 dark:border-amber-600/60 shadow-xs'
-                    : 'bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 hover:border-gray-300'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="pt-0.5 shrink-0">
-                    {isChecked ? (
-                      <div className="w-5 h-5 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-xs">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      </div>
-                    ) : (
-                      <div className="w-5 h-5 rounded-lg border-2 border-gray-300 dark:border-zinc-600" />
-                    )}
-                  </div>
+            {/* Items Checklist */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 divide-y divide-slate-900/[0.07]">
+              {filteredItems.map((item) => {
+                const isChecked = selectedIds.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggleItem(item.id)}
+                    className="w-full py-3 flex items-start gap-3 text-left transition-colors hover:bg-[#FAFAFB] min-h-[48px]"
+                  >
+                    <span
+                      className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
+                        isChecked
+                          ? 'bg-[#FF1A1A] border-[#FF1A1A] text-white'
+                          : 'bg-white border-slate-900/25'
+                      }`}
+                    >
+                      {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </span>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center justify-between gap-1 mb-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base">{item.emoji}</span>
-                        <span className="text-xs sm:text-sm font-extrabold text-brand-black dark:text-white">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-[12.5px] font-bold text-[#0F172A] leading-snug">
                           {item.label}
                         </span>
+                        <span className="text-[11px] font-bold tabular-nums text-[#059669] shrink-0">
+                          +฿{item.baseEstimatedValuationThb.toLocaleString('th-TH')}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800">
-                        +฿{item.baseEstimatedValuationThb.toLocaleString()}
-                      </span>
+                      <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                        {item.subLabel}
+                      </p>
+                      {isChecked && (
+                        <p className="text-[10.5px] text-slate-600 leading-snug mt-1">
+                          แนวทางใช้จริง: {item.suggestedAction}
+                        </p>
+                      )}
                     </div>
+                  </button>
+                );
+              })}
+            </div>
 
-                    <p className="text-[10.5px] text-gray-500 dark:text-gray-400 leading-snug">
-                      {item.subLabel}
-                    </p>
+            {/* Footer */}
+            <footer className="px-4 py-3 bg-white border-t border-slate-900/[0.08] shrink-0 space-y-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleLocal}
+                  className="min-h-[42px] px-3 rounded-full bg-white border border-slate-900/15 hover:border-slate-900/40 text-[#0F172A] text-[11.5px] font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>หาคู่ค้าใกล้บ้าน</span>
+                </button>
 
-                    <div className="mt-1.5 p-2 rounded-xl bg-gray-50 dark:bg-zinc-800/60 text-[10px] text-gray-600 dark:text-gray-300 flex items-start gap-1.5">
-                      <span className="text-amber-500 font-bold shrink-0">💡 แนวทางทำเงิน:</span>
-                      <span className="line-clamp-2">{item.suggestedAction}</span>
-                    </div>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleApply}
+                  disabled={totalValuation === 0}
+                  className={`flex-1 min-h-[42px] px-4 rounded-full text-white text-[12px] font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    totalValuation > 0
+                      ? 'bg-[#FF1A1A] hover:opacity-95 active:scale-[0.98]'
+                      : 'bg-slate-300 cursor-not-allowed'
+                  }`}
+                >
+                  <Coins className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">นำไปใส่ตารางแบ่งหุ้น</span>
+                </button>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Bottom Actions Footer */}
-        <div className="p-3 sm:p-4 bg-gray-50 dark:bg-zinc-800/80 border-t border-gray-200 dark:border-zinc-800 shrink-0 flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[10.5px] text-gray-500 dark:text-gray-400">
-            มูลค่ารวมที่ได้จะถูกส่งไปเพิ่มในตารางหุ้นโดยอัตโนมัติ
-          </div>
-
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={handleLocal}
-              className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-white dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 hover:bg-gray-100 text-gray-700 dark:text-gray-200 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <MapPin className="w-3.5 h-3.5" />
-              <span>หาคู่ค้าท้องถิ่น</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleApply}
-              disabled={totalValuation === 0}
-              className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all ${
-                totalValuation > 0
-                  ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:opacity-95 active:scale-95'
-                  : 'bg-gray-400 dark:bg-zinc-700 cursor-not-allowed opacity-60'
-              }`}
-            >
-              <Coins className="w-3.5 h-3.5" />
-              <span>นำทุนชีวิตนี้ไปตั้งตารางหุ้น (Cap Table)</span>
-            </button>
+            </footer>
           </div>
         </div>
-      </div>
-    </div>
+      )}
+    </PhoneFramePortal>
   );
 };

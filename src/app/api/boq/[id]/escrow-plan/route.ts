@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { getCurrentUser } from '@/lib/auth-mock';
-import { aggregateByDivision, build7MilestonePlan } from '@/lib/boq/compare';
+import { aggregateByDivision, build7MilestonePlan, extractOwnerScopeItems } from '@/lib/boq/compare';
 
 const escrowPlanSchema = z.object({
   paymentMethod: z
@@ -35,6 +35,7 @@ export async function POST(
       include: {
         lines: {
           select: {
+            lineId: true,
             divisionCode: true,
             materialTotalSatang: true,
             laborTotalSatang: true,
@@ -56,12 +57,18 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'ไม่พบเอกสาร BOQ นี้' }, { status: 404 });
     }
 
-    const divisions = aggregateByDivision(doc.lines);
+    const ownerScopeItems = extractOwnerScopeItems(doc.rawPayloadJson);
+    const ownerIdSet = new Set(ownerScopeItems.map((x) => x.lineId));
+    const divisions = aggregateByDivision(
+      doc.lines.map((l) => ({ ...l, byOwner: ownerIdSet.has(l.lineId) })),
+      doc.schemaVersion
+    );
     const plan = build7MilestonePlan(
       divisions,
       doc.directCostSatang,
       doc.netTotalWithVatSatang,
-      parsed.data.paymentMethod
+      parsed.data.paymentMethod,
+      ownerScopeItems
     );
 
     if (parsed.data.mode === 'PREVIEW') {

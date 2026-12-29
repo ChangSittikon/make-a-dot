@@ -131,14 +131,14 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
                 <i className={tab.icon}></i>
               </span>
               <span
-                className={`text-[8px] font-mono leading-none mb-0.5 ${
+                className={`text-[10px] font-mono leading-none mb-0.5 ${
                   isMystery ? 'text-purple-500 font-bold' : isAll ? 'text-brand-red font-bold' : 'text-gray-400 dark:text-gray-500'
                 }`}
               >
                 {tab.code}
               </span>
               <span
-                className={`text-[8px] sm:text-[8.5px] leading-[1.15] px-0.5 line-clamp-2 ${
+                className={`w-full overflow-hidden break-all text-[10px] leading-[1.15] px-0.5 line-clamp-2 ${
                   isActive
                     ? isMystery
                       ? 'text-purple-600 dark:text-purple-400 font-bold'
@@ -157,7 +157,7 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
       <div className="flex-1 min-w-0 overflow-y-auto pb-24 bg-white dark:bg-[#12141a] p-3 sm:p-4 space-y-4">
         {/* TAB 0: มอนิเตอร์ดีมานด์ผู้เชี่ยวชาญ (EXPERT DEMAND MONITORING) */}
         {activeTabId === 'demand' && (
-          <ExpertDemandMonitoringView />
+          <ExpertDemandMonitoringView mode="admin" />
         )}
 
         {/* TAB 1: รวม (ALL OVERVIEW) */}
@@ -186,12 +186,12 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
               <div className="p-3 bg-gray-50 dark:bg-[#181a1f] rounded-xl border border-gray-100 dark:border-gray-800 text-center">
                 <span className="text-[10px] text-gray-400 block">อุตสาหกรรม</span>
                 <span className="text-lg font-black text-gray-900 dark:text-white font-mono">12+1</span>
-                <span className="text-[9px] text-gray-400 block mt-0.5">รวมดอทปริศนา</span>
+                <span className="text-[10px] text-gray-400 block mt-0.5">รวมดอทปริศนา</span>
               </div>
               <div className="p-3 bg-gray-50 dark:bg-[#181a1f] rounded-xl border border-gray-100 dark:border-gray-800 text-center">
                 <span className="text-[10px] text-gray-400 block">เควสต์ในระบบ</span>
                 <span className="text-lg font-black text-blue-600 dark:text-sky-400 font-mono">240+</span>
-                <span className="text-[9px] text-gray-400 block mt-0.5">Active Tasks</span>
+                <span className="text-[10px] text-gray-400 block mt-0.5">Active Tasks</span>
               </div>
               <div className="p-3 bg-gray-50 dark:bg-[#181a1f] rounded-xl border border-gray-100 dark:border-gray-800 text-center">
                 <span className="text-[10px] text-gray-400 block">สถานะระบบ</span>
@@ -199,7 +199,7 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1"></span>
                   Online
                 </span>
-                <span className="text-[9px] text-gray-400 block mt-0.5">AI Engine</span>
+                <span className="text-[10px] text-gray-400 block mt-0.5">AI Engine</span>
               </div>
             </div>
 
@@ -226,12 +226,12 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
-                          <span className="text-[9px] font-mono text-gray-400 font-bold">{ind.code}</span>
+                          <span className="text-[10px] font-mono text-gray-400 font-bold">{ind.code}</span>
                           <span className="text-[11px] font-bold text-gray-800 dark:text-gray-200 truncate block">
                             {ind.name}
                           </span>
                         </div>
-                        <span className="text-[9px] text-gray-400 block truncate">
+                        <span className="text-[10px] text-gray-400 block truncate">
                           {ind.activeBounties} เควสต์
                         </span>
                       </div>
@@ -258,7 +258,7 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
                         </span>
                       </div>
                     </div>
-                    <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300">
                       Secret
                     </span>
                   </div>
@@ -289,7 +289,7 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
                     </div>
                   </div>
                 </div>
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 shrink-0">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 shrink-0">
                   สายงานที่ {activeTab.code}
                 </span>
               </div>
@@ -314,7 +314,7 @@ export const ProcessingTab: React.FC<ProcessingTabProps> = ({
                         <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
                           {sub.code} {sub.name}
                         </span>
-                        <span className="text-[9px] font-mono text-gray-400">
+                        <span className="text-[10px] font-mono text-gray-400">
                           {sub.segments?.length || 0} รูปแบบ
                         </span>
                       </div>

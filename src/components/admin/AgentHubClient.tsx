@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { PhoneFramePortal } from "@/components/shared/PhoneFramePortal";
 
 export default function AgentHubClient({ 
   initialRules,
@@ -225,9 +226,11 @@ export default function AgentHubClient({
       
       {/* Workflow Modal */}
       {showWorkflowModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center sm:py-10 pointer-events-none">
-          <div className="w-full h-full sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent relative pointer-events-auto flex flex-col justify-end overflow-hidden">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-end justify-center sm:py-0 pointer-events-none`}>
+              <div className={`w-full h-full ${inFrame ? "" : "sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent"} relative pointer-events-auto flex flex-col justify-end overflow-hidden`}>
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
           <div className="bg-white w-full rounded-t-3xl h-[95%] flex flex-col animate-slide-up relative z-10">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10 shadow-sm">
               <div className="flex items-center gap-3">
@@ -293,13 +296,17 @@ export default function AgentHubClient({
           </div>
           </div>
         </div>
+          )}
+        </PhoneFramePortal>
       )}
 
       {/* Add/Edit Rule Modal */}
       {showRuleModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center sm:py-10 pointer-events-none">
-          <div className="w-full h-full sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent relative pointer-events-auto flex flex-col justify-end overflow-hidden">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-end justify-center pointer-events-none`}>
+              <div className={`w-full h-full ${inFrame ? "" : "sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent"} relative pointer-events-auto flex flex-col justify-end overflow-hidden`}>
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
           <div className="bg-white w-full rounded-t-3xl h-[95%] flex flex-col animate-slide-up relative z-10">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10">
               <h3 className="font-bold text-gray-900">{isEditingRule ? "แก้ไขกฎ (Edit Rule)" : "เพิ่มกฎให้ Agent ใหม่ (Add New Rule)"}</h3>
@@ -349,13 +356,17 @@ export default function AgentHubClient({
           </div>
           </div>
         </div>
+          )}
+        </PhoneFramePortal>
       )}
 
       {/* View Skills Modal */}
       {showSkillsModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center sm:py-10 pointer-events-none">
-          <div className="w-full h-full sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent relative pointer-events-auto flex flex-col justify-end overflow-hidden">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-end justify-center pointer-events-none`}>
+              <div className={`w-full h-full ${inFrame ? "" : "sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent"} relative pointer-events-auto flex flex-col justify-end overflow-hidden`}>
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
           <div className="bg-white w-full rounded-t-3xl h-[95%] flex flex-col animate-slide-up relative z-10">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10 shadow-sm">
               <div className="flex items-center gap-3">
@@ -447,13 +458,17 @@ export default function AgentHubClient({
           </div>
           </div>
         </div>
+          )}
+        </PhoneFramePortal>
       )}
 
       {/* View Docs Modal (Repo Evolution Control Room) */}
       {showDocsModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center sm:py-10 pointer-events-none">
-          <div className="w-full h-full sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent relative pointer-events-auto flex flex-col justify-end overflow-hidden">
-            <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"></div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-end justify-center pointer-events-none`}>
+              <div className={`w-full h-full ${inFrame ? "" : "sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent"} relative pointer-events-auto flex flex-col justify-end overflow-hidden`}>
+                <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"></div>
             <div className="bg-slate-50 w-full rounded-t-3xl h-[95%] flex flex-col animate-slide-up relative z-10 border-t border-slate-700">
               <div className="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10 shadow-sm">
                 <div className="flex items-center gap-3">
@@ -508,7 +523,7 @@ export default function AgentHubClient({
                           <div className="flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-md text-[10px] font-mono text-slate-700 border border-slate-200">
                             <i className="fa-regular fa-folder-open text-blue-500"></i> {mapItem.directory}
                           </div>
-                          <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${mapItem.aiConfidenceRequired === 'High' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${mapItem.aiConfidenceRequired === 'High' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>
                             {mapItem.aiConfidenceRequired} Risk
                           </span>
                         </div>
@@ -573,13 +588,17 @@ export default function AgentHubClient({
             </div>
           </div>
         </div>
+          )}
+        </PhoneFramePortal>
       )}
       
       {/* Doc Preview Modal */}
       {previewDoc && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center sm:py-10 pointer-events-none">
-          <div className="w-full h-full sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent relative pointer-events-auto flex flex-col justify-end overflow-hidden">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-end justify-center pointer-events-none`}>
+              <div className={`w-full h-full ${inFrame ? "" : "sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent"} relative pointer-events-auto flex flex-col justify-end overflow-hidden`}>
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
           <div className="bg-white w-full rounded-t-3xl h-[95%] flex flex-col animate-slide-up relative z-10">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10 shadow-sm">
               <div className="flex items-center gap-3">
@@ -606,13 +625,17 @@ export default function AgentHubClient({
           </div>
           </div>
         </div>
+          )}
+        </PhoneFramePortal>
       )}
 
       {/* View Logs Modal */}
       {showLogsModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center sm:py-10 pointer-events-none">
-          <div className="w-full h-full sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent relative pointer-events-auto flex flex-col justify-end overflow-hidden">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-end justify-center pointer-events-none`}>
+              <div className={`w-full h-full ${inFrame ? "" : "sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-transparent"} relative pointer-events-auto flex flex-col justify-end overflow-hidden`}>
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
           <div className="bg-white w-full rounded-t-3xl h-[95%] flex flex-col animate-slide-up relative z-10">
             <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10 shadow-sm">
               <div className="flex items-center gap-3">
@@ -658,6 +681,8 @@ export default function AgentHubClient({
           </div>
           </div>
         </div>
+          )}
+        </PhoneFramePortal>
       )}
 
       {/* 1. Header Card */}
@@ -773,7 +798,7 @@ export default function AgentHubClient({
               >
                 {techUpdates[tabKey]?.label}
                 {unreadCount > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center text-[8px]">
+                  <span className="w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center text-[10px]">
                     {unreadCount}
                   </span>
                 )}
@@ -810,7 +835,7 @@ export default function AgentHubClient({
                         <h4 className={`font-bold text-xs flex items-center gap-2 ${isUnread ? 'text-gray-900' : 'text-gray-700'}`}>
                           {update.name}
                           {update.importance?.level === 'Critical' || update.importance?.level === 'high' && (
-                            <span className="bg-red-100 text-red-600 text-[8px] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">
+                            <span className="bg-red-100 text-red-600 text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold">
                               Important
                             </span>
                           )}

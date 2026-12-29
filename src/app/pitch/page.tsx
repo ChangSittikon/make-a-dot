@@ -187,7 +187,7 @@ export default function PitchHubPage() {
                   </div>
                   <div className="flex items-baseline justify-between pt-2 border-t border-slate-100">
                     <span className="text-sm font-extrabold text-sky-600 tabular-nums">9 โมดูล</span>
-                    <span className="text-[10.5px] font-bold text-slate-800">Open MCP</span>
+                    <span className="text-[10.5px] font-bold text-slate-800">เชื่อมต่อระบบเปิด</span>
                   </div>
                 </button>
               </div>
@@ -212,7 +212,7 @@ export default function PitchHubPage() {
 
                   <div className="my-2 space-y-1.5">
                     <div className="text-[9.5px] font-bold tracking-wider uppercase text-brand-red">
-                      {audience === 'INVESTOR' ? 'INVESTOR RETURN' : 'DIRECTOR TIER 4'}
+                      {audience === 'INVESTOR' ? 'ผลตอบแทนผู้สนับสนุน' : 'หัวหน้าสายงาน (Director)'}
                     </div>
                     <div className="text-[13px] font-extrabold text-slate-950 leading-snug">
                       {audience === 'INVESTOR'
@@ -296,10 +296,10 @@ export default function PitchHubPage() {
               >
                 <div className="min-w-0">
                   <div className="text-[9.5px] font-bold tracking-[0.12em] uppercase text-[#059669]">
-                    LIVE DEMO · BF-1 RAMINTRA
+                    ตัวอย่างจริง · บ้านรามอินทรา
                   </div>
                   <div className="text-[11.5px] font-bold text-slate-900 truncate">
-                    ทดลองเช็กใบเสนอราคาช่าง 12 หมวด (/boq)
+                    ลองเช็กใบเสนอราคาช่าง 12 หมวด
                   </div>
                 </div>
                 <span className="w-6 h-6 rounded-full border border-slate-900/15 flex items-center justify-center text-slate-700 shrink-0">

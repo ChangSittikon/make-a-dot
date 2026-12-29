@@ -190,7 +190,10 @@ function EcosystemContent() {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-[#161a1e] font-prompt sm:py-8 transition-colors duration-300">
         {/* Mobile Device Container Frame (430px x 900px) */}
-        <div className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-[#fdfdfd] dark:bg-[#111315] relative flex flex-col overflow-hidden shadow-2xl transition-colors duration-300">
+        <div
+          id="ecosystem-mobile-frame"
+          className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-[#fdfdfd] dark:bg-[#111315] relative flex flex-col overflow-hidden shadow-2xl transition-colors duration-300"
+        >
           {/* Top Header Bar */}
           <header className="px-4 py-2.5 bg-white dark:bg-[#16191e] border-b border-gray-100 dark:border-gray-800/80 flex items-center justify-between shrink-0 z-30">
             <div className="min-w-0">
@@ -339,7 +342,10 @@ function EcosystemContent() {
   /* ---------------------------------------------------------------- */
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#161a1e] font-prompt flex flex-col items-center p-4 lg:p-8 transition-colors duration-300">
-      <div className="w-full max-w-7xl h-[92vh] min-h-[760px] bg-[#fdfdfd] dark:bg-[#111315] rounded-3xl border border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col overflow-hidden">
+      <div
+        id="ecosystem-pc-frame"
+        className="w-full max-w-7xl h-[92vh] min-h-[760px] bg-[#fdfdfd] dark:bg-[#111315] rounded-3xl border border-gray-200 dark:border-gray-800 shadow-2xl relative flex flex-col overflow-hidden"
+      >
         {/* Top PC Master Header */}
         <header className="px-6 py-3.5 bg-white dark:bg-[#16191e] border-b border-gray-100 dark:border-gray-800/80 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">

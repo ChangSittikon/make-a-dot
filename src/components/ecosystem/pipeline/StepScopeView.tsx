@@ -417,7 +417,7 @@ const StepMilestone: React.FC<{
     className="bg-white dark:bg-[#181a20] rounded-2xl border border-gray-200/80 dark:border-gray-800 p-2.5 sm:p-3 shadow-2xs flex items-center justify-between gap-3 transition-all cursor-pointer hover:border-brand-red"
   >
     <div className="flex items-center gap-2.5 min-w-0 flex-1">
-      <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold shrink-0 shadow-2xs">
+      <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold shrink-0 shadow-2xs">
         <i className="fa-solid fa-check"></i>
       </span>
       <span className="text-xs sm:text-[13px] font-bold text-gray-900 dark:text-white leading-normal break-words">
@@ -432,7 +432,7 @@ const StepMilestone: React.FC<{
       title="แก้ไข"
       className="w-7 h-7 rounded-xl text-gray-400 hover:text-brand-red bg-gray-50 hover:bg-red-50 dark:bg-gray-800/80 dark:hover:bg-red-950/40 shrink-0 transition-all flex items-center justify-center border border-gray-150 dark:border-gray-700/60 shadow-2xs"
     >
-      <i className="fa-solid fa-pen text-[9px]"></i>
+      <i className="fa-solid fa-pen text-[10px]"></i>
     </button>
   </div>
 );
@@ -523,7 +523,7 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
                 onClick={() => setIsEditingL1(true)}
                 className="text-[11px] font-bold text-gray-500 hover:text-brand-red flex items-center gap-1 transition-colors"
               >
-                <i className="fa-solid fa-pen text-[9px]"></i>
+                <i className="fa-solid fa-pen text-[10px]"></i>
                 <span>แก้ไขสเปก</span>
               </button>
             </div>
@@ -541,7 +541,7 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1 text-[10px] text-gray-400 font-medium truncate mb-0.5">
                   <span>{currentIndustry.name}</span>
-                  <i className="fa-solid fa-chevron-right text-[8px] text-gray-300"></i>
+                  <i className="fa-solid fa-chevron-right text-[10px] text-gray-300"></i>
                   <span className="text-gray-600 dark:text-gray-300">{activeSubIndustry.name}</span>
                 </div>
                 <h3 className="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white leading-tight truncate">
@@ -560,21 +560,21 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
                 onClick={() => setIsEditingL1(true)}
                 className="p-1.5 rounded-xl bg-gray-50 dark:bg-[#14161b] hover:bg-gray-100 text-left transition-colors truncate"
               >
-                <span className="text-gray-400 block text-[8.5px] leading-none mb-0.5">1. สายงาน</span>
+                <span className="text-gray-400 block text-[10px] leading-none mb-0.5">1. สายงาน</span>
                 <span className="font-bold text-gray-700 dark:text-gray-300 truncate block">{currentIndustry.name}</span>
               </button>
               <button
                 onClick={() => setIsEditingL2(true)}
                 className="p-1.5 rounded-xl bg-gray-50 dark:bg-[#14161b] hover:bg-gray-100 text-left transition-colors truncate"
               >
-                <span className="text-gray-400 block text-[8.5px] leading-none mb-0.5">2. หมวดหลัก</span>
+                <span className="text-gray-400 block text-[10px] leading-none mb-0.5">2. หมวดหลัก</span>
                 <span className="font-bold text-gray-700 dark:text-gray-300 truncate block">{activeSubIndustry.name}</span>
               </button>
               <button
                 onClick={() => setIsEditingL3(true)}
                 className="p-1.5 rounded-xl bg-gray-50 dark:bg-[#14161b] hover:bg-gray-100 text-left transition-colors truncate"
               >
-                <span className="text-gray-400 block text-[8.5px] leading-none mb-0.5">3. รูปแบบ</span>
+                <span className="text-gray-400 block text-[10px] leading-none mb-0.5">3. รูปแบบ</span>
                 <span className="font-bold text-gray-700 dark:text-gray-300 truncate block">
                   {activeSegment ? activeSegment.name : 'มาตรฐาน'}
                 </span>
@@ -583,13 +583,13 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
 
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center gap-2 text-[10.5px] text-gray-600 dark:text-gray-300">
-                <span className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center text-[9px] shrink-0">
+                <span className="w-4 h-4 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center text-[10px] shrink-0">
                   <i className="fa-solid fa-coins"></i>
                 </span>
                 <span>เกณฑ์มาตรฐานสินทรัพย์ 5 หมวด (เงินสด/แรงงาน/เครื่องมือ/สถานที่/IP)</span>
               </div>
               <div className="flex items-center gap-2 text-[10.5px] text-gray-600 dark:text-gray-300">
-                <span className="w-4 h-4 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center text-[9px] shrink-0">
+                <span className="w-4 h-4 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center text-[10px] shrink-0">
                   <i className="fa-solid fa-shield-halved"></i>
                 </span>
                 <span>รองรับระบบค้ำประกัน & Escrow งวดงาน พร้อมเชื่อมต่อ {currentIndustry.activeBounties} เควสต์</span>
@@ -660,7 +660,7 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
                         </div>
 
                         {isSelected && (
-                          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-brand-red text-white flex items-center justify-center text-[8px] shadow-2xs">
+                          <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-brand-red text-white flex items-center justify-center text-[10px] shadow-2xs">
                             <i className="fa-solid fa-check"></i>
                           </span>
                         )}
@@ -698,7 +698,7 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
                         <span className="text-xs font-bold text-gray-800 dark:text-gray-200 group-hover:text-brand-red leading-snug break-words flex-1">
                           {sub.name}
                         </span>
-                        <i className="fa-solid fa-arrow-right text-[8px] text-gray-300 group-hover:text-brand-red group-hover:translate-x-0.5 transition-all shrink-0"></i>
+                        <i className="fa-solid fa-arrow-right text-[10px] text-gray-300 group-hover:text-brand-red group-hover:translate-x-0.5 transition-all shrink-0"></i>
                       </button>
                     ))}
                   </div>
@@ -733,7 +733,7 @@ export const StepScopeView: React.FC<StepScopeViewProps> = ({
                         <span className="text-xs font-bold text-gray-800 dark:text-gray-200 group-hover:text-brand-red leading-snug break-words flex-1">
                           {seg.name}
                         </span>
-                        <i className="fa-solid fa-circle-dot text-[8px] text-gray-300 group-hover:text-brand-red transition-colors shrink-0"></i>
+                        <i className="fa-solid fa-circle-dot text-[10px] text-gray-300 group-hover:text-brand-red transition-colors shrink-0"></i>
                       </button>
                     ))}
                   </div>

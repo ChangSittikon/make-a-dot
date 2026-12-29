@@ -37,6 +37,7 @@ import { StepWeapons } from '../production/StepWeapons';
 import { StepConnect } from '../production/StepConnect';
 import { StepRoadmap } from '../production/StepRoadmap';
 import { HiddenNodesScannerModal } from '../production/HiddenNodesScannerModal';
+import { ProductionGeneratingModal, ProductionApiKeyModal } from './ProductionTabModals';
 import { AxisPlanData, MonetizationAxisId } from '@/lib/career-core';
 
 interface ProductionTabProps {
@@ -454,27 +455,27 @@ export const ProductionTab: React.FC<ProductionTabProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-1.5 w-full">
               <button
                 type="button"
                 onClick={() => setShowScannerModal(true)}
-                className="flex-1 sm:flex-none py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                className="flex-1 min-w-[120px] min-h-[36px] py-1.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               >
-                <Search className="w-3.5 h-3.5" />
-                <span>🔍 สแกนทุนชีวิต (0 บ.)</span>
+                <Search className="w-3.5 h-3.5 shrink-0" />
+                <span>สแกนทุน (0 บ.)</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowTopCompass((v) => !v)}
-                className={`flex-1 sm:flex-none py-1.5 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer ${
+                className={`flex-1 min-w-[120px] min-h-[36px] py-1.5 px-2.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer whitespace-nowrap ${
                   showTopCompass
                     ? 'bg-white text-zinc-900 shadow-sm'
                     : 'bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-600'
                 }`}
               >
-                <Compass className="w-3.5 h-3.5 text-brand-red" />
-                <span>🧭 {showTopCompass ? 'ซ่อน 6 แกนทำเงิน ▲' : 'สมการทำเงิน 6 แกน ▼'}</span>
+                <Compass className="w-3.5 h-3.5 text-brand-red shrink-0" />
+                <span>{showTopCompass ? 'ซ่อน 6 แกน ▲' : '6 แกนทำเงิน ▼'}</span>
               </button>
             </div>
           </div>
@@ -592,136 +593,33 @@ export const ProductionTab: React.FC<ProductionTabProps> = ({
         </div>
       </div>
 
-      {/* AI Analysis Loading Modal Overlay */}
-      {isGenerating && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 text-center space-y-5 shadow-2xl animate-scaleUp">
-            <div className="h-14 flex items-center justify-center">
-              <NongDot mood="launch" size={20} />
-            </div>
+      <HiddenNodesScannerModal
+        isOpen={showScannerModal}
+        onClose={() => setShowScannerModal(false)}
+        onApplyToCapTable={(data) => {
+          setScannedLifeCapital(data);
+          triggerCrossTab('CAPITAL', undefined, undefined, undefined, {
+            scannerData: data,
+          });
+        }}
+        onFindLocalPartners={() => {
+          triggerCrossTab('LOCAL');
+        }}
+      />
 
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-[#E53935] dark:bg-red-950/50 mb-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                AI Product JSON Generator Engine
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
-                กำลังผ่าตัดห่วงโซ่อุปทาน
-              </h3>
-              <p className="text-xs font-semibold text-[#E53935] mt-0.5">
-                &quot;{generatingName}&quot;
-              </p>
-            </div>
+      <ProductionGeneratingModal
+        isOpen={isGenerating}
+        generatingName={generatingName}
+        generatingPhase={generatingPhase}
+      />
 
-            <div className="space-y-2.5 text-left bg-zinc-50 dark:bg-zinc-800/50 p-4 rounded-2xl border border-zinc-100 dark:border-zinc-800 text-xs">
-              {[
-                {
-                  phase: 1,
-                  label: 'แปลงหน่วยมาตรฐานและเทียบสัดส่วนมูลค่า (Unit Normalization)...',
-                },
-                {
-                  phase: 2,
-                  label: 'ผ่าตัดโครงสร้างต้นน้ำ-กลางน้ำ-ปลายน้ำ (5 Vertical Nodes)...',
-                },
-                {
-                  phase: 3,
-                  label: 'คำนวณจุดก้าวกระโดดของราคา & หาจุดแทรกตัว 4 กลยุทธ์...',
-                },
-                {
-                  phase: 4,
-                  label: 'ประเมินคะแนนความเป็นไปได้ (20 คะแนน) และเช็กอาวุธ...',
-                },
-              ].map((s) => {
-                const isDone = generatingPhase > s.phase;
-                const isCurrent = generatingPhase === s.phase;
-
-                return (
-                  <div
-                    key={s.phase}
-                    className={`flex items-center gap-2.5 transition-all ${
-                      isDone
-                        ? 'text-emerald-600 dark:text-emerald-400 font-medium'
-                        : isCurrent
-                        ? 'text-zinc-900 dark:text-white font-bold'
-                        : 'text-zinc-400 dark:text-zinc-600'
-                    }`}
-                  >
-                    {isDone ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    ) : isCurrent ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#E53935] shrink-0" />
-                    ) : (
-                      <div className="w-4 h-4 rounded-full border border-zinc-300 dark:border-zinc-700 shrink-0" />
-                    )}
-                    <span className="leading-tight">{s.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <p className="text-[11px] text-zinc-400">
-              ใช้เวลาประมาณ 1-3 วินาที ระบบจะนำคุณเข้าสู่ผังแนวตั้งทันที
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Gemini API Key Modal */}
-      {showKeyModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                <Key className="w-4 h-4 text-[#E53935]" />
-                ตั้งค่า Google Gemini API Key (ทางเลือก)
-              </h3>
-              <button
-                onClick={() => setShowKeyModal(false)}
-                className="text-zinc-400 hover:text-zinc-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              หากคุณมี Gemini API Key สามารถกรอกที่นี่เพื่อใช้งานโมเดล Gemini 2.5 Flash
-              วิเคราะห์สินค้าใหม่แบบเรียลไทม์ (คีย์จะถูกบันทึกไว้ในเบราว์เซอร์ของคุณเท่านั้น)
-              <br />
-              <span className="text-zinc-700 dark:text-zinc-300 font-semibold">
-                *หากไม่กรอก ระบบจะใช้ Smart Archetype Engine ทำงานได้ครบถ้วน 100% โดยไม่ต้องใช้อินเทอร์เน็ต
-              </span>
-            </p>
-
-            <div>
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
-                Gemini API Key (AIzaSy...)
-              </label>
-              <input
-                type="password"
-                placeholder="AIzaSy..."
-                value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
-                className="w-full text-xs p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                onClick={() => setShowKeyModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100"
-              >
-                ยกเลิก
-              </button>
-              <button
-                onClick={handleSaveApiKey}
-                className="px-5 py-2 rounded-xl bg-[#E53935] hover:bg-red-600 text-white text-xs font-bold"
-              >
-                บันทึกคีย์
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ProductionApiKeyModal
+        isOpen={showKeyModal}
+        apiKeyInput={apiKeyInput}
+        onApiKeyChange={setApiKeyInput}
+        onClose={() => setShowKeyModal(false)}
+        onSave={handleSaveApiKey}
+      />
     </div>
   );
 };

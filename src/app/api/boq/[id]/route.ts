@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { aggregateByDivision, build7MilestonePlan } from '@/lib/boq/compare';
+import { aggregateByDivision, build7MilestonePlan, extractOwnerScopeItems } from '@/lib/boq/compare';
 
 export async function GET(
   _request: Request,
@@ -35,12 +35,26 @@ export async function GET(
       return NextResponse.json({ success: false, error: 'ไม่พบเอกสาร BOQ นี้' }, { status: 404 });
     }
 
-    const byDivision = aggregateByDivision(doc.lines);
+    const ownerScopeItems = extractOwnerScopeItems(doc.rawPayloadJson);
+    const ownerIdSet = new Set(ownerScopeItems.map((x) => x.lineId));
+    const byDivision = aggregateByDivision(
+      doc.lines.map((l) => ({
+        lineId: l.lineId,
+        divisionCode: l.divisionCode,
+        materialTotalSatang: l.materialTotalSatang,
+        laborTotalSatang: l.laborTotalSatang,
+        lineTotalSatang: l.lineTotalSatang,
+        confidence: l.confidence,
+        byOwner: ownerIdSet.has(l.lineId),
+      })),
+      doc.schemaVersion
+    );
     const defaultEscrowPlan = build7MilestonePlan(
       byDivision,
       doc.directCostSatang,
       doc.netTotalWithVatSatang,
-      'HYBRID_4_RAIL'
+      'HYBRID_4_RAIL',
+      ownerScopeItems
     );
 
     let warnings: string[] = [];
@@ -64,6 +78,7 @@ export async function GET(
         ...docHeader,
         warnings,
         coveragePct,
+        ownerScopeItems,
       },
       byDivision,
       defaultEscrowPlan,

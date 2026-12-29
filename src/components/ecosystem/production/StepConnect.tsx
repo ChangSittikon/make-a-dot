@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { ProductChain, FlatOpportunity } from './types';
 import { OppPicker } from './OppPicker';
+import { StepConnectCreateRoomModal, StepConnectPoModal } from './StepConnectModals';
 
 interface StepConnectProps {
   chain: ProductChain;
@@ -850,349 +851,37 @@ export function StepConnect({
         </div>
       </div>
 
-      {/* =================================================================== */}
-      {/* Modal 1: เปิดห้องรวมล็อตใหม่ & ตั้งค่ามัดจำปลอดภัย                   */}
-      {/* =================================================================== */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
-          <div className="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-3xl max-w-[390px] w-full p-4 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2.5 border-b border-gray-100 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-2.5 h-2.5 bg-brand-red rounded-full shrink-0"
-                  style={{
-                    animation: 'breathe 3s cubic-bezier(0.32, 0.72, 0, 1) infinite',
-                  }}
-                />
-                <h3 className="text-sm font-extrabold text-brand-black dark:text-white">
-                  เปิดห้องรวมล็อตใหม่
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="w-7 h-7 rounded-full bg-brand-gray text-gray-500 hover:text-brand-black text-xs font-bold flex items-center justify-center"
-              >
-                ✕
-              </button>
-            </div>
+      <StepConnectCreateRoomModal
+        isOpen={showCreateModal}
+        productName={chain.product.product_name}
+        modes={DEFAULT_MODES}
+        formMode={formMode}
+        formNote={formNote}
+        formFactoryName={formFactoryName}
+        formTargetCost={formTargetCost}
+        formMoqUnits={formMoqUnits}
+        formUnitLabel={formUnitLabel}
+        formTargetMembers={formTargetMembers}
+        formDepositPct={formDepositPct}
+        formPublishBoard={formPublishBoard}
+        previewDepositPerMember={previewDepositPerMember}
+        busy={busyRoomId === 'CREATING'}
+        onModeChange={setFormMode}
+        onNoteChange={setFormNote}
+        onFactoryNameChange={setFormFactoryName}
+        onTargetCostChange={setFormTargetCost}
+        onMoqUnitsChange={setFormMoqUnits}
+        onTargetMembersChange={setFormTargetMembers}
+        onDepositPctChange={setFormDepositPct}
+        onPublishBoardChange={setFormPublishBoard}
+        onClose={() => setShowCreateModal(false)}
+        onSubmit={handleCreateRoom}
+      />
 
-            <form onSubmit={handleCreateRoom} className="space-y-3 text-xs">
-              <div>
-                <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                  รูปแบบการรวมกลุ่ม
-                </label>
-                <select
-                  value={formMode}
-                  onChange={(e) => setFormMode(e.target.value)}
-                  className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white font-medium"
-                >
-                  {DEFAULT_MODES.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                  ชื่อห้อง / สเปกสินค้าที่ต้องการรวมล็อต
-                </label>
-                <input
-                  type="text"
-                  placeholder={`เช่น รวมล็อตสั่งผลิต ${chain.product.product_name} เกรดพรีเมียม`}
-                  value={formNote}
-                  onChange={(e) => setFormNote(e.target.value)}
-                  className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                  โรงงานผู้รับใบสั่งผลิต
-                </label>
-                <input
-                  type="text"
-                  value={formFactoryName}
-                  onChange={(e) => setFormFactoryName(e.target.value)}
-                  className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                    มูลค่าทั้งล็อต (บาท)
-                  </label>
-                  <input
-                    type="number"
-                    value={formTargetCost}
-                    onChange={(e) => setFormTargetCost(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white font-mono font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                    จำนวนขั้นต่ำ ({formUnitLabel})
-                  </label>
-                  <input
-                    type="number"
-                    value={formMoqUnits}
-                    onChange={(e) => setFormMoqUnits(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white font-mono font-bold"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                    จำนวนคนหาร (คน)
-                  </label>
-                  <input
-                    type="number"
-                    min={2}
-                    max={50}
-                    value={formTargetMembers}
-                    onChange={(e) => setFormTargetMembers(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white font-mono font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-brand-black dark:text-zinc-200 block mb-1">
-                    มัดจำเข้าตู้เซฟ (%)
-                  </label>
-                  <select
-                    value={formDepositPct}
-                    onChange={(e) => setFormDepositPct(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl border border-gray-200 dark:border-zinc-700 bg-brand-gray dark:bg-zinc-800 text-brand-black dark:text-white font-bold"
-                  >
-                    <option value="30">30% (มาตรฐาน)</option>
-                    <option value="50">50% (ครึ่งราคา)</option>
-                    <option value="100">100% (เต็มจำนวน)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Escrow Calculation Preview */}
-              <div className="p-3 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 space-y-1">
-                <div className="font-extrabold text-brand-red flex items-center justify-between">
-                  <span>🔒 มัดจำปลอดภัยต่อคน:</span>
-                  <span className="text-sm font-black font-mono">
-                    ฿{previewDepositPerMember.toLocaleString('th-TH')} / คน
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-gray-600 dark:text-zinc-300 leading-snug">
-                  เมื่อครบ {formTargetMembers} คน ระบบจะล็อกเงินมัดจำรวม ฿
-                  {(
-                    previewDepositPerMember *
-                    Math.max(2, Number(formTargetMembers) || 5)
-                  ).toLocaleString('th-TH')}{' '}
-                  และออกใบสั่งผลิตส่งโรงงานทันที
-                </p>
-              </div>
-
-              {/* Board Auto-Publish Checkbox */}
-              <label className="flex items-start gap-2.5 p-3 rounded-2xl bg-brand-gray dark:bg-zinc-800/60 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formPublishBoard}
-                  onChange={(e) => setFormPublishBoard(e.target.checked)}
-                  className="mt-0.5 accent-brand-red"
-                />
-                <div>
-                  <span className="font-bold text-brand-black dark:text-white block">
-                    📢 ประกาศหาแนวร่วมบนหน้าบอร์ดอัตโนมัติ
-                  </span>
-                  <span className="text-[10.5px] text-gray-500 leading-snug block mt-0.5">
-                    แสดงห้องรวมล็อตนี้บนหน้าบอร์ดเพื่อให้เพื่อนผู้ประกอบการเข้ามาร่วมแจมได้ทันที
-                  </span>
-                </div>
-              </label>
-
-              <div className="pt-1 flex flex-col gap-2">
-                <button
-                  type="submit"
-                  disabled={busyRoomId === 'CREATING'}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-brand-red hover:opacity-95 text-white font-bold shadow-sm flex items-center justify-center gap-1.5"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>
-                    {busyRoomId === 'CREATING'
-                      ? 'กำลังเปิดห้อง & ล็อกมัดจำ...'
-                      : `ยืนยันเปิดห้อง & วางมัดจำ ฿${previewDepositPerMember.toLocaleString('th-TH')}`}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="w-full py-2 rounded-2xl font-bold text-gray-500 hover:bg-brand-gray"
-                >
-                  ยกเลิก
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* Modal 2: ใบสั่งผลิตโรงงานอัตโนมัติ & สัญญาคุ้มครองเงินมัดจำ          */}
-      {/* =================================================================== */}
-      {activePoRoom && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3">
-          <div className="bg-white dark:bg-zinc-900 border-2 border-emerald-500 rounded-3xl max-w-[390px] w-full p-4 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
-            {/* PO Header */}
-            <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-gray-100 dark:border-zinc-800">
-              <div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold mb-1">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>ออกใบสั่งผลิตอัตโนมัติเรียบร้อย</span>
-                </div>
-                <h3 className="text-sm font-extrabold text-brand-black dark:text-white">
-                  ใบสั่งผลิต #{activePoRoom.purchaseOrderNo}
-                </h3>
-                <p className="text-[10.5px] text-gray-500">
-                  วันที่ออกเอกสาร:{' '}
-                  {activePoRoom.poIssuedAt
-                    ? new Date(activePoRoom.poIssuedAt).toLocaleString('th-TH')
-                    : new Date().toLocaleString('th-TH')}
-                </p>
-              </div>
-              <button
-                onClick={() => setActivePoRoom(null)}
-                className="w-7 h-7 rounded-full bg-brand-gray text-gray-500 hover:text-brand-black font-bold flex items-center justify-center shrink-0"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Parties Info (Stacked for clean mobile view) */}
-            <div className="space-y-2 text-xs">
-              <div className="p-3 rounded-2xl bg-brand-gray dark:bg-zinc-800">
-                <div className="text-[10px] text-gray-500 font-bold">
-                  ผู้สั่งผลิต (กลุ่มรวมล็อตเชื่อมดอท)
-                </div>
-                <div className="font-extrabold text-brand-black dark:text-white mt-0.5">
-                  สมาชิกผู้ร่วมลงขันครบ {activePoRoom.members} ท่าน
-                </div>
-                <div className="text-[10.5px] text-emerald-600 font-bold mt-0.5">
-                  ✓ ล็อกเงินมัดจำในตู้เซฟครบ 100%
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-brand-gray dark:bg-zinc-800">
-                <div className="text-[10px] text-gray-500 font-bold">
-                  โรงงานผู้รับใบสั่งผลิต
-                </div>
-                <div className="font-extrabold text-brand-black dark:text-white mt-0.5">
-                  {activePoRoom.factoryName}
-                </div>
-                <div className="text-[10.5px] text-brand-red font-bold mt-0.5">
-                  ✓ ส่งใบสั่งผลิตเข้าสู่ระบบโรงงานแล้ว
-                </div>
-              </div>
-            </div>
-
-            {/* Order Summary */}
-            <div className="rounded-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden text-xs">
-              <div className="bg-brand-black text-white px-3.5 py-2 font-bold flex items-center justify-between">
-                <span>รายละเอียดคำสั่งผลิต</span>
-                <span>จำนวน / ยอดเงิน</span>
-              </div>
-              <div className="p-3 space-y-2 bg-white dark:bg-zinc-900">
-                <div className="flex justify-between gap-2">
-                  <span className="text-gray-500 shrink-0">สินค้า:</span>
-                  <span className="font-bold text-brand-black dark:text-white text-right">
-                    {activePoRoom.productName}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-gray-500 shrink-0">รายการผลิต:</span>
-                  <span className="font-bold text-brand-black dark:text-white text-right">
-                    {activePoRoom.modelName}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-gray-500 shrink-0">ปริมาณรวมทั้งล็อต:</span>
-                  <span className="font-mono font-bold text-brand-black dark:text-white text-right">
-                    {activePoRoom.moqTotalUnits.toLocaleString('th-TH')}{' '}
-                    {activePoRoom.unitLabel} ({activePoRoom.unitsPerMember.toLocaleString('th-TH')}{' '}
-                    {activePoRoom.unitLabel}/คน)
-                  </span>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-gray-100 dark:border-zinc-800">
-                  <span className="text-gray-500">มูลค่ารวมทั้งล็อต:</span>
-                  <span className="font-mono font-extrabold text-brand-black dark:text-white">
-                    ฿{activePoRoom.lotCost.toLocaleString('th-TH')}
-                  </span>
-                </div>
-                <div className="flex justify-between text-emerald-600 font-bold">
-                  <span>🔒 มัดจำล็อกในตู้เซฟ ({activePoRoom.depositPercent}%):</span>
-                  <span className="font-mono text-sm font-black">
-                    ฿{activePoRoom.escrowLockedThb.toLocaleString('th-TH')}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* 3-Stage Protection */}
-            <div className="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 space-y-1.5 text-[11px]">
-              <div className="font-extrabold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
-                <Shield className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>การคุ้มครองเงินมัดจำ 3 งวด</span>
-              </div>
-              <div className="space-y-1 text-gray-700 dark:text-zinc-300">
-                <div className="flex items-center justify-between gap-2">
-                  <span>1. โรงงานยืนยันคิวผลิตและวัตถุดิบ</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold shrink-0">
-                    พร้อมเบิกงวดแรก
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span>2. ตรวจรับคุณภาพสินค้า (QC) ผ่าน</span>
-                  <span className="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[9.5px] font-bold shrink-0">
-                    ล็อกในตู้เซฟ
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span>3. จัดส่งสินค้าถึงมือสมาชิกครบทุกคน</span>
-                  <span className="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[9.5px] font-bold shrink-0">
-                    ล็อกในตู้เซฟ
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="space-y-2 pt-1">
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href="/wallet"
-                  className="py-2 px-3 rounded-2xl bg-brand-gray text-brand-black text-[11px] font-bold flex items-center justify-center gap-1"
-                >
-                  <Wallet className="w-3.5 h-3.5 text-brand-red" />
-                  <span>ดูกระเป๋าเงิน</span>
-                </Link>
-                <Link
-                  href="/board?tab=PROJECT"
-                  className="py-2 px-3 rounded-2xl bg-brand-gray text-brand-black text-[11px] font-bold flex items-center justify-center gap-1"
-                >
-                  <span>ดูบนบอร์ด</span>
-                  <ExternalLink className="w-3 h-3" />
-                </Link>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActivePoRoom(null)}
-                className="w-full py-2.5 rounded-2xl bg-brand-black text-white text-xs font-bold"
-              >
-                ปิดหน้าต่าง
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <StepConnectPoModal
+        room={activePoRoom}
+        onClose={() => setActivePoRoom(null)}
+      />
     </div>
   );
 }

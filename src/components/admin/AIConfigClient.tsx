@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { PhoneFramePortal } from "@/components/shared/PhoneFramePortal";
 
 export default function AIConfigClient() {
   const [apiKey, setApiKey] = useState("");
@@ -98,16 +99,32 @@ export default function AIConfigClient() {
     <div className="space-y-6 animate-fade-in pb-10">
       {/* Modals */}
       {activeModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex flex-col justify-end">
-          <div className="bg-white w-full rounded-t-3xl max-h-[80vh] flex flex-col animate-slide-up">
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10">
-              <h3 className="font-bold text-gray-900">
-                {activeModal === "primary" ? "เลือกโมเดลหลัก" : "เลือกโมเดลสำรอง (เลือกได้หลายตัว)"}
-              </h3>
-              <button onClick={() => setActiveModal(null)} className="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full">
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            </div>
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div
+              className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] bg-black/60 backdrop-blur-sm flex flex-col justify-end items-center`}
+              onClick={() => setActiveModal(null)}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={activeModal === "primary" ? "เลือกโมเดลหลัก" : "เลือกโมเดลสำรอง"}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white w-full max-w-[430px] rounded-t-3xl max-h-[82%] flex flex-col animate-slide-up overflow-hidden"
+              >
+                <div className="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white rounded-t-3xl z-10">
+                  <h3 className="font-bold text-gray-900">
+                    {activeModal === "primary" ? "เลือกโมเดลหลัก" : "เลือกโมเดลสำรอง (เลือกได้หลายตัว)"}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal(null)}
+                    aria-label="ปิดหน้าต่าง"
+                    className="w-9 h-9 flex items-center justify-center bg-gray-100 text-gray-600 rounded-full shrink-0"
+                  >
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
             
             <div className="overflow-y-auto p-4 space-y-2">
               {isLoadingModels ? (
@@ -157,17 +174,20 @@ export default function AIConfigClient() {
               )}
             </div>
             {activeModal === "fallback" && (
-              <div className="p-4 border-t border-gray-100 bg-white pb-8">
+              <div className="p-4 border-t border-gray-100 bg-white pb-6">
                 <button 
+                  type="button"
                   onClick={() => setActiveModal(null)}
-                  className="w-full py-3 bg-brand-red text-white text-sm font-bold rounded-xl"
+                  className="w-full min-h-[42px] py-2.5 bg-brand-red text-white text-sm font-bold rounded-xl"
                 >
                   ยืนยันการเลือก
                 </button>
               </div>
             )}
-          </div>
-        </div>
+              </div>
+            </div>
+          )}
+        </PhoneFramePortal>
       )}
 
       {/* AI Status Card */}

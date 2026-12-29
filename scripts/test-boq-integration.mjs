@@ -15,6 +15,8 @@ const LIVE_DB = path.join(ROOT_DIR, 'prisma', 'dev.db');
 const RAMINTRA_FIXTURE =
   process.env.BOQ_FIXTURE_PATH ||
   'C:\\Users\\CHANG-PCSONSAI\\OpenBot\\Shared\\boq-bridge\\ramintra-030564-priced.bf1.json';
+const RAMINTRA_V11_FIXTURE =
+  'C:\\Users\\CHANG-PCSONSAI\\OpenBot\\Shared\\boq-bridge\\ramintra-030564-priced-v1.1.bf1.json';
 
 function sha256IfExists(filePath) {
   if (!fs.existsSync(filePath)) return null;
@@ -217,8 +219,8 @@ async function main() {
 
     await check('POST /api/boq/[id]/quotes detects INCOMPLETE, OVERPRICED, SUSPICIOUSLY_LOW, FAIR', async () => {
       const inc = await postJson(`${baseUrl}/api/boq/${docId}/quotes`, {
-        contractorName: 'Missing Div 12',
-        entries: makeEntries(1, '12'),
+        contractorName: 'Missing Div 11',
+        entries: makeEntries(1, '11'),
       });
       assert.equal(inc.status, 201);
       assert.equal(inc.data.comparison.verdictCode, 'INCOMPLETE');
@@ -293,6 +295,28 @@ async function main() {
       assert.equal(second.data.alreadyExists, true);
       assert.equal(second.data.projectId, first.data.projectId);
     });
+
+    if (fs.existsSync(RAMINTRA_V11_FIXTURE)) {
+      await check('POST /api/boq/import + GET + PREVIEW supports BF-1 v1.1 (Div 12 Mgmt + byOwner + Pro-rata 7 milestones)', async () => {
+        const rawV11 = fs.readFileSync(RAMINTRA_V11_FIXTURE, 'utf8');
+        const imp = await postJson(`${baseUrl}/api/boq/import`, { rawJson: rawV11 });
+        assert.equal(imp.status, 201);
+        assert.equal(imp.data.lineCount, 73);
+        assert.equal(imp.data.document.directCostSatang, 586273402);
+        assert.equal(imp.data.document.netTotalWithVatSatang, 702590045);
+
+        const detRes = await fetch(`${baseUrl}/api/boq/${imp.data.document.id}`);
+        assert.equal(detRes.status, 200);
+        const det = await detRes.json();
+        assert.equal(det.byDivision.length, 12);
+        assert.equal(det.byDivision[3].nameTh, 'งานกระเบื้องและวัสดุตกแต่งผิว');
+        assert.equal(det.byDivision[11].benchmarkSatang, 77540000);
+        assert.equal(det.document.ownerScopeItems.length, 3);
+        assert.equal(det.defaultEscrowPlan.managementAllocatedSatang, 77540000);
+        const sumV11 = det.defaultEscrowPlan.milestones.reduce((acc, m) => acc + m.amountSatang, 0);
+        assert.equal(sumV11, 586273402);
+      });
+    }
 
     await check('Live prisma/dev.db remained untouched during tests', async () => {
       const liveHashAfter = sha256IfExists(LIVE_DB);

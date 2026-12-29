@@ -31,6 +31,7 @@ import {
   Sparkles,
   PhoneCall,
 } from 'lucide-react';
+import { LocalRfqModal, LocalAddPinModal } from './LocalTabModals';
 
 interface LocalTabProps {
   selectedIndustryId: string;
@@ -331,11 +332,11 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                   >
                     <i className={tab.icon}></i>
                   </span>
-                  <span className="text-[8px] font-mono leading-none text-gray-400 dark:text-gray-500 mb-0.5">
+                  <span className="text-[10px] font-mono leading-none text-gray-400 dark:text-gray-500 mb-0.5">
                     {tab.code}
                   </span>
                   <span
-                    className={`text-[8px] sm:text-[8.5px] leading-[1.15] px-0.5 line-clamp-2 ${
+                    className={`text-[10px] leading-[1.15] px-0.5 line-clamp-2 ${
                       isActive ? 'text-brand-red font-bold' : ''
                     }`}
                   >
@@ -433,7 +434,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                 </div>
 
                 <div className="shrink-0 text-left sm:text-right bg-gray-50 dark:bg-gray-800/70 px-3 py-1.5 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <div className="text-[9.5px] text-gray-400">สถานที่ตามผัง 5W2H</div>
+                  <div className="text-[10px] text-gray-400">สถานที่ตามผัง 5W2H</div>
                   <div className="text-[11px] font-bold text-gray-800 dark:text-gray-200">
                     {activeNode.five_w_two_h.where}
                   </div>
@@ -442,14 +443,14 @@ export const LocalTab: React.FC<LocalTabProps> = ({
 
               {/* Zone & Radius Filter Controls */}
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-bold text-gray-600 dark:text-gray-300">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 w-full min-w-0">
+                  <span className="text-[10px] font-bold text-gray-600 dark:text-gray-300 shrink-0">
                     📍 โซนพื้นที่ของคุณ:
                   </span>
                   <select
                     value={selectedZoneId}
                     onChange={(e) => setSelectedZoneId(e.target.value)}
-                    className="text-[11px] font-bold px-2.5 py-1 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#14161b] text-gray-900 dark:text-white"
+                    className="w-full min-w-0 max-w-full text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#14161b] text-gray-900 dark:text-white"
                   >
                     {THAILAND_ZONES.map((z) => (
                       <option key={z.id} value={z.id}>
@@ -527,13 +528,13 @@ export const LocalTab: React.FC<LocalTabProps> = ({
               <div className="relative h-[270px] sm:h-[310px] w-full flex items-center justify-center overflow-hidden select-none bg-[radial-gradient(circle_at_center,#1e293b_0%,#0f172a_75%)]">
                 {/* Concentric Radar Rings */}
                 <div className="w-[110px] h-[110px] rounded-full border border-emerald-500/25 absolute pointer-events-none flex items-start justify-center pt-1">
-                  <span className="text-[8px] font-mono text-emerald-400/70">5 กม.</span>
+                  <span className="text-[10px] font-mono text-emerald-400/70">5 กม.</span>
                 </div>
                 <div className="w-[210px] h-[210px] rounded-full border border-sky-500/20 absolute pointer-events-none flex items-start justify-center pt-1">
-                  <span className="text-[8px] font-mono text-sky-400/60">15 กม.</span>
+                  <span className="text-[10px] font-mono text-sky-400/60">15 กม.</span>
                 </div>
                 <div className="w-[310px] h-[310px] rounded-full border border-slate-600/30 border-dashed absolute pointer-events-none flex items-start justify-center pt-1">
-                  <span className="text-[8px] font-mono text-slate-500">30 กม.</span>
+                  <span className="text-[10px] font-mono text-slate-500">30 กม.</span>
                 </div>
 
                 {/* Crosshair Grid Lines */}
@@ -545,7 +546,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                   <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/40 border-2 border-white">
                     <Navigation className="w-4 h-4" />
                   </div>
-                  <span className="mt-1 px-2 py-0.5 rounded-full bg-black/80 text-[9px] font-bold text-emerald-300 border border-emerald-500/40">
+                  <span className="mt-1 px-2 py-0.5 rounded-full bg-black/80 text-[10px] font-bold text-emerald-300 border border-emerald-500/40">
                     🏠 บ้านของคุณ ({THAILAND_ZONES.find((z) => z.id === selectedZoneId)?.shortName})
                   </span>
                 </div>
@@ -631,7 +632,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                   <div className="px-4 py-3 bg-gradient-to-r from-slate-900 via-zinc-900 to-slate-900 border-t border-amber-500/40 flex flex-col gap-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[9.5px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
                           {activeBounty.axisLabel}
                         </span>
                         <span className="text-[10px] text-amber-300 font-bold">
@@ -639,7 +640,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                         </span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[9px] text-slate-400 block">ประมาณการรายได้เงินสด</span>
+                        <span className="text-[10px] text-slate-400 block">ประมาณการรายได้เงินสด</span>
                         <span className="text-xs sm:text-sm font-black font-mono text-emerald-400">
                           +฿{activeBounty.bountyRewardThb.toLocaleString()} บาท ({activeBounty.earningModel.split('+')[0]})
                         </span>
@@ -800,13 +801,13 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                           </span>
 
                           {pin.isPrimaryMatch && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#E53935] text-white text-[9.5px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-[#E53935] text-white text-[10px] font-bold">
                               🎯 ตรงกับโหนด {pin.matchedNodeOrder} ที่เลือก
                             </span>
                           )}
 
                           {isPinned && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
                               📌 ปักหมุดเป็นคู่ค้าใกล้บ้านแล้ว
                             </span>
                           )}
@@ -840,7 +841,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                     {/* Specs Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-gray-50 dark:bg-[#14161b] p-2.5 rounded-xl border border-gray-100 dark:border-gray-800">
                       <div>
-                        <span className="text-[9.5px] text-gray-400 block">
+                        <span className="text-[10px] text-gray-400 block">
                           ขั้นต่ำการสั่งผลิต/ซื้อ (MOQ):
                         </span>
                         <span className="font-bold text-gray-900 dark:text-white">
@@ -848,7 +849,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                         </span>
                       </div>
                       <div>
-                        <span className="text-[9.5px] text-gray-400 block">
+                        <span className="text-[10px] text-gray-400 block">
                           ช่วงราคาประเมิน:
                         </span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">
@@ -945,157 +946,28 @@ export const LocalTab: React.FC<LocalTabProps> = ({
         )}
       </div>
 
-      {/* =================================================================== */}
-      {/* Modal: Request Quotation / Sample Order                             */}
-      {/* =================================================================== */}
-      {rfqTarget && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-scaleUp">
-            <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                <Send className="w-4 h-4 text-blue-600" />
-                <span>ส่งคำขอใบเสนอราคา / ทดลองสั่ง Sample</span>
-              </h3>
-              <button
-                onClick={() => setRfqTarget(null)}
-                className="text-zinc-400 hover:text-zinc-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
+      <LocalRfqModal
+        target={rfqTarget}
+        note={rfqNote}
+        qty={rfqQty}
+        onNoteChange={setRfqNote}
+        onQtyChange={setRfqQty}
+        onClose={() => setRfqTarget(null)}
+        onSubmit={handleSubmitRfq}
+      />
 
-            <form onSubmit={handleSubmitRfq} className="space-y-3 text-xs">
-              <div className="p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40">
-                <div className="font-bold text-blue-800 dark:text-sky-300">
-                  {rfqTarget.name}
-                </div>
-                <div className="text-[10.5px] text-gray-500 dark:text-gray-400 mt-0.5">
-                  ระยะทาง {rfqTarget.distanceKm} กม. • {rfqTarget.moqLabel}
-                </div>
-              </div>
-
-              <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  รายละเอียดสเปกสินค้าที่ต้องการให้โรงงานเสนอราคา
-                </label>
-                <textarea
-                  rows={3}
-                  value={rfqNote}
-                  onChange={(e) => setRfqNote(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  จำนวนล็อตแรกที่สนใจสั่งทดลอง (หน่วย)
-                </label>
-                <input
-                  type="number"
-                  value={rfqQty}
-                  onChange={(e) => setRfqQty(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white font-mono font-bold"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setRfqTarget(null)}
-                  className="px-4 py-2 rounded-xl font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-800"
-                >
-                  ยกเลิก
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm"
-                >
-                  ส่งคำขอและปักหมุดคู่ค้า ✓
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* Modal: Add Custom Factory Pin                                       */}
-      {/* =================================================================== */}
-      {showAddPinModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#E53935]" />
-                <span>ปักหมุดโรงงาน/ซัพพลายเออร์ใกล้บ้านเพิ่มเอง</span>
-              </h3>
-              <button
-                onClick={() => setShowAddPinModal(false)}
-                className="text-zinc-400 hover:text-zinc-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleAddCustomPin} className="space-y-3 text-xs">
-              <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  ชื่อโรงงาน / ร้านค้าส่ง / ซัพพลายเออร์ใกล้บ้าน
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={`เช่น โรงงานรับผลิต ${activeChain.product.product_name} ซอยใกล้บ้าน`}
-                  value={newPinName}
-                  onChange={(e) => setNewPinName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  พิกัด / ย่าน / ถนน
-                </label>
-                <input
-                  type="text"
-                  placeholder="เช่น ถนนบางนา-ตราด กม.12 ห่างจากบ้าน 2 กม."
-                  value={newPinArea}
-                  onChange={(e) => setNewPinArea(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                  งบสั่งซื้อขั้นต่ำโดยประมาณ (บาท)
-                </label>
-                <input
-                  type="number"
-                  value={newPinMoq}
-                  onChange={(e) => setNewPinMoq(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white font-mono font-bold"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddPinModal(false)}
-                  className="px-4 py-2 rounded-xl font-bold text-gray-500 hover:bg-gray-100"
-                >
-                  ยกเลิก
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#E53935] hover:bg-red-700 text-white font-bold shadow-sm"
-                >
-                  📌 ปักหมุดลงเรดาร์ทันที
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <LocalAddPinModal
+        isOpen={showAddPinModal}
+        productName={activeChain.product.product_name}
+        pinName={newPinName}
+        pinArea={newPinArea}
+        pinMoq={newPinMoq}
+        onNameChange={setNewPinName}
+        onAreaChange={setNewPinArea}
+        onMoqChange={setNewPinMoq}
+        onClose={() => setShowAddPinModal(false)}
+        onSubmit={handleAddCustomPin}
+      />
     </div>
   );
 };

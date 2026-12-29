@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
+import { PhoneFramePortal } from "@/components/shared/PhoneFramePortal";
 
 interface EditOption {
   id: string;
@@ -89,34 +90,41 @@ export function EditModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"
-            onClick={onClose}
-          />
-          {/* Panel */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.2 }}
-            className="relative w-full max-w-[400px] max-h-[85vh] bg-white rounded-[32px] shadow-2xl flex flex-col pointer-events-auto overflow-hidden"
-          >
-            {/* Header */}
-            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-              <h3 className="font-bold text-sm">แก้ไขคำถาม</h3>
-              <button
+        <PhoneFramePortal>
+          {(inFrame) => (
+            <div className={`${inFrame ? "absolute inset-0" : "fixed inset-0"} z-[100] flex items-center justify-center p-3 pointer-events-none`}>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="absolute inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 transition"
+              />
+              {/* Panel */}
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="แก้ไขคำถาม"
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                transition={{ duration: 0.2 }}
+                className="relative w-full max-w-[398px] max-h-[85%] bg-white rounded-[24px] shadow-2xl flex flex-col pointer-events-auto overflow-hidden"
               >
-                <i className="fa-solid fa-xmark" />
-              </button>
-            </div>
+                {/* Header */}
+                <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                  <h3 className="font-bold text-sm">แก้ไขคำถาม</h3>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="ปิดหน้าต่าง"
+                    className="w-9 h-9 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 transition shrink-0"
+                  >
+                    <i className="fa-solid fa-xmark" />
+                  </button>
+                </div>
 
             {/* Content */}
             <div className="p-6 flex-1 overflow-auto">
@@ -270,6 +278,8 @@ export function EditModal({
             </div>
             </motion.div>
           </div>
+          )}
+        </PhoneFramePortal>
         )}
     </AnimatePresence>
   );

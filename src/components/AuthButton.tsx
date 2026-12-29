@@ -23,7 +23,7 @@ export default function AuthButton({ session, compact = false }: { session: any;
       <Link href="/profile" className="flex items-center gap-2 hover:opacity-80 transition-opacity bg-gray-50 pr-1 pl-2.5 py-1 rounded-full border border-gray-100 shrink-0 whitespace-nowrap">
         <div className="flex flex-col text-right">
           <span className="text-[10px] font-bold text-gray-900 leading-none">{session.user.name?.split(' ')[0]}</span>
-          <span className="text-[8px] font-bold text-brand-red leading-none mt-0.5">{tier}</span>
+          <span className="text-[10px] font-bold text-brand-red leading-none mt-0.5">{tier}</span>
         </div>
         {session.user.image ? (
           <img src={session.user.image} alt="Avatar" className="w-7 h-7 rounded-full border border-gray-200 shadow-sm" />

@@ -3,12 +3,9 @@
 import React, { useState } from 'react';
 import {
   Building,
-  Boxes,
-  Receipt,
   UserCheck,
   Scale,
   Truck,
-  ClipboardCheck,
   FileSpreadsheet,
   AlertTriangle,
 } from 'lucide-react';
@@ -72,77 +69,6 @@ export const FeasibilityGdvCalculator: React.FC = () => {
           <span>แจ้งเตือน: Net Margin ต่ำกว่า 12% ต้องเจรจาต่อรองลดราคาที่ดินหรือค่าก่อสร้าง Hard Cost ทันที</span>
         </div>
       )}
-    </div>
-  );
-};
-
-export const BoqPriceLockCalculator: React.FC = () => {
-  const [supplyMode, setSupplyMode] = useState<'owner' | 'turnkey'>('owner');
-  return (
-    <div className="bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-gray-800 rounded-2xl p-4 space-y-3 font-prompt">
-      <span className="text-xs font-bold text-[#0F172A] dark:text-white uppercase tracking-wider block pb-2 border-b border-[#E2E8F0] dark:border-gray-800 flex items-center gap-1.5">
-        <Boxes className="w-4 h-4 text-[#E11D48]" />
-        เปรียบเทียบจัดซื้อเอง vs เหมาของพร้อมแรง & มอก.
-      </span>
-      <div className="flex gap-2 text-xs">
-        <button onClick={() => setSupplyMode('owner')} className={`flex-1 py-1.5 rounded-xl font-bold border transition-all ${supplyMode === 'owner' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white dark:bg-[#0F172A] text-gray-600 border-gray-200'}`}>
-          จัดซื้อวัสดุเอง (Owner-Supplied)
-        </button>
-        <button onClick={() => setSupplyMode('turnkey')} className={`flex-1 py-1.5 rounded-xl font-bold border transition-all ${supplyMode === 'turnkey' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white dark:bg-[#0F172A] text-gray-600 border-gray-200'}`}>
-          เหมาของพร้อมแรง (Turnkey)
-        </button>
-      </div>
-      <div className="bg-white dark:bg-[#0F172A] p-2.5 rounded-xl border border-[#E2E8F0] dark:border-gray-800 text-xs space-y-1">
-        <span className="font-bold text-[#0F172A] dark:text-white block">
-          {supplyMode === 'owner' ? 'ข้อดีจัดซื้อเอง: ประหยัดต้นทุน 8-15% คุมสเปก มอก. SD40/SD50 ได้ตรง 100%' : 'ข้อดีเหมาของพร้อมแรง: ผู้รับเหมารับความเสี่ยงของขาดและราคาเหล็กผันผวน'}
-        </span>
-        <p className="text-[11px] text-gray-500">
-          เงื่อนไข Price-Lock: ระบุในสัญญาว่าราคาคอนกรีตคงที่ 6 เดือน ค่าปรับส่งช้าเกินเวลาเทปูนคิดชั่วโมงละ 2,500 บาท
-        </p>
-      </div>
-    </div>
-  );
-};
-
-export const ProgressBillingCalculator: React.FC = () => {
-  const [milestoneAmount, setMilestoneAmount] = useState(500000);
-  const advanceDeduction = milestoneAmount * 0.1; // 10% advance deduction
-  const retention = milestoneAmount * 0.05; // 5% retention
-  const netBeforeTax = milestoneAmount - advanceDeduction - retention;
-  const sbt33 = milestoneAmount * 0.033;
-  const wht3 = netBeforeTax * 0.03;
-
-  return (
-    <div className="bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-gray-800 rounded-2xl p-4 space-y-3 font-prompt">
-      <span className="text-xs font-bold text-[#0F172A] dark:text-white uppercase tracking-wider block pb-2 border-b border-[#E2E8F0] dark:border-gray-800 flex items-center gap-1.5">
-        <Receipt className="w-4 h-4 text-[#E11D48]" />
-        คำนวณ Progress Billing หัก Advance & Retention 5%
-      </span>
-      <div className="text-xs space-y-1">
-        <label className="text-[10px] text-gray-500 block">มูลค่างวดงานที่วางบิล (บาท)</label>
-        <input type="number" value={milestoneAmount} onChange={(e) => setMilestoneAmount(Number(e.target.value))} className="w-full bg-white dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-gray-700 rounded-lg p-1.5 font-mono text-xs" />
-      </div>
-      <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-        <div className="p-2 bg-white dark:bg-[#0F172A] rounded-xl border border-[#E2E8F0] dark:border-gray-800">
-          <span className="text-gray-400 block text-[10px]">หักคืนเงินล่วงหน้า (10%)</span>
-          <span className="font-bold text-[#0F172A] dark:text-white">-฿{advanceDeduction.toLocaleString()}</span>
-        </div>
-        <div className="p-2 bg-white dark:bg-[#0F172A] rounded-xl border border-[#E2E8F0] dark:border-gray-800">
-          <span className="text-gray-400 block text-[10px]">หักเงินประกันผลงาน (5%)</span>
-          <span className="font-bold text-[#E11D48]">-฿{retention.toLocaleString()}</span>
-        </div>
-        <div className="p-2 bg-white dark:bg-[#0F172A] rounded-xl border border-[#E2E8F0] dark:border-gray-800">
-          <span className="text-gray-400 block text-[10px]">ภาษีเฉพาะธุรกิจ (3.3%)</span>
-          <span className="font-bold">฿{sbt33.toLocaleString()}</span>
-        </div>
-        <div className="p-2 bg-white dark:bg-[#0F172A] rounded-xl border border-[#E2E8F0] dark:border-gray-800">
-          <span className="text-gray-400 block text-[10px]">หัก ณ ที่จ่าย 3%</span>
-          <span className="font-bold text-emerald-600">฿{wht3.toLocaleString()}</span>
-        </div>
-      </div>
-      <p className="text-[10px] text-gray-500 italic">
-        ⚠️ กฎเหล็ก: ห้ามนำเงินมัดจำของโครงการใหม่ไปโปะค่าใช้จ่ายโครงการเก่าเด็ดขาด
-      </p>
     </div>
   );
 };
@@ -211,43 +137,6 @@ export const JitLogisticsCalculator: React.FC = () => {
           <span className="font-bold block text-[#0F172A] dark:text-white mb-1">กฎ Slump Test:</span>
           <p className="text-[11px] text-gray-500">รถปูนต้องเข้าเทภายใน 90-120 นาทีหลังจากออกจากแพลนต์ ห้ามเติมน้ำหน้างานเด็ดขาด</p>
         </div>
-      </div>
-    </div>
-  );
-};
-
-export const DefectTriageCalculator: React.FC = () => {
-  const [defects, setDefects] = useState<{ id: number; name: string; severity: 'structural' | 'aesthetic'; status: 'open' | 'resolved' }[]>([
-    { id: 1, name: 'รอยร้าวคานชั้น 2 (รอยเฉียง 45 องศา)', severity: 'structural', status: 'open' },
-    { id: 2, name: 'สีกำแพงห้องรับแขกไม่สม่ำเสมอ', severity: 'aesthetic', status: 'resolved' },
-    { id: 3, name: 'กระเบื้องห้องน้ำมีรอยบิ่นมุม 2 แผ่น', severity: 'aesthetic', status: 'open' },
-  ]);
-
-  const toggleStatus = (id: number) => {
-    setDefects(defects.map(d => d.id === id ? { ...d, status: d.status === 'open' ? 'resolved' : 'open' } : d));
-  };
-
-  return (
-    <div className="bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-gray-800 rounded-2xl p-4 space-y-3 font-prompt">
-      <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-gray-800">
-        <span className="text-xs font-bold text-[#0F172A] dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-          <ClipboardCheck className="w-4 h-4 text-[#E11D48]" />
-          ระบบคัดกรอง Defect Triage (โครงสร้าง vs ตกแต่ง)
-        </span>
-        <span className="text-[10px] text-gray-500">คลิกเพื่ออัปเดตสถานะ</span>
-      </div>
-      <div className="space-y-1.5 text-xs">
-        {defects.map((d) => (
-          <div key={d.id} onClick={() => toggleStatus(d.id)} className="p-2.5 bg-white dark:bg-[#0F172A] rounded-xl border border-[#E2E8F0] dark:border-gray-800 flex items-center justify-between cursor-pointer hover:border-gray-400">
-            <div className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${d.severity === 'structural' ? 'bg-[#E11D48]' : 'bg-amber-400'}`} />
-              <span className={d.status === 'resolved' ? 'line-through text-gray-400' : 'font-medium'}>{d.name}</span>
-            </div>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${d.status === 'resolved' ? 'bg-emerald-50 text-emerald-600' : d.severity === 'structural' ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-600'}`}>
-              {d.status === 'resolved' ? 'แก้ไขแล้ว' : d.severity === 'structural' ? 'โครงสร้าง (เร่งด่วน)' : 'ผิวสัมผัส'}
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );

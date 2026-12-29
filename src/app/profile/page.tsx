@@ -90,7 +90,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 font-prompt sm:py-10">
-      <div className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-white relative flex flex-col overflow-hidden shadow-2xl">
+      <div id="mad-phone-frame" className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-white relative flex flex-col overflow-hidden shadow-2xl">
         
         <header className="px-5 py-4 flex items-center justify-between bg-white/80 backdrop-blur-md z-10 sticky top-0 border-b border-gray-100">
           <div className="flex items-center gap-4">
@@ -120,7 +120,7 @@ export default async function ProfilePage() {
                 <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-3 shadow-sm text-xl text-gray-700 relative">
                   <i className="fa-solid fa-list-check"></i>
                   {totalPendingOffers > 0 && (
-                    <span className="absolute -top-1 -right-1.5 min-w-[20px] h-5 bg-brand-red text-white text-[10px] font-bold rounded-full px-1 flex items-center justify-center shadow-xs animate-pulse">
+                    <span className="absolute -top-1 -right-1.5 w-5 h-5 bg-brand-red text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-xs animate-pulse tabular-nums">
                       {totalPendingOffers}
                     </span>
                   )}

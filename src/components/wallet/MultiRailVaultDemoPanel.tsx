@@ -12,82 +12,12 @@ import {
   CheckCircle2,
   Lock,
   ArrowRight,
+  ChevronDown,
 } from 'lucide-react';
-
-type RailKey = 'hybrid' | 'transfer' | 'cash' | 'crypto' | 'coin';
-
-interface RailDemoSpec {
-  id: RailKey;
-  code: string;
-  label: string;
-  headline: string;
-  capLabel: string;
-  mechanism: string;
-  accountingTag: string;
-  settlementTime: string;
-  depositRatioPct: number;
-}
-
-const RAIL_SPECS: RailDemoSpec[] = [
-  {
-    id: 'hybrid',
-    code: '01',
-    label: 'ผสมผสาน 4 ช่องทาง',
-    headline: 'Multi-Rail 2-of-3 Smart Escrow',
-    capLabel: 'แยก Layer 1 โอน/เครดิตวัสดุ + Layer 2 โอน/USDT/Coin ตามเพดาน',
-    mechanism: 'จับคู่ใบ PO วัสดุ (เงินโอน/เครดิต 15-30 วัน) ร่วมกับการปลดกำไรสุทธิหลังครบ 2/3 กุญแจ',
-    accountingTag: 'TFRS 15 Agent + Escrow Liability',
-    settlementTime: 'T+0 หลังตรวจรับ 2/3',
-    depositRatioPct: 100,
-  },
-  {
-    id: 'transfer',
-    code: '02',
-    label: 'เงินโอน',
-    headline: 'Bank Escrow Transfer',
-    capLabel: 'ไม่มีเพดาน (เหมาะสำหรับดีล BOQ >= 100,000 บ.)',
-    mechanism: 'จ่ายตรงบัญชีซัพพลายเออร์ตามงวดงาน ตัดโอกาสผู้รับเหมาหมุนเงินผิดประเภท',
-    accountingTag: 'Escrow Liability + WHT 50 ทวิ',
-    settlementTime: '15 นาที - 1 วันทำการ',
-    depositRatioPct: 100,
-  },
-  {
-    id: 'cash',
-    code: '03',
-    label: 'เงินสด + Deposit',
-    headline: 'Field-Verified Cash + Fee Deposit',
-    capLabel: 'เพดาน <= 20,000 บ./Bounty หรือ <= 50,000 บ./งวดโครงการ',
-    mechanism: 'ช่าง/Director ล็อกเงินค้ำค่าธรรมเนียมล่วงหน้า 15%-20% ในระบบ ก่อนส่งมอบเงินสดพร้อมรูปถ่ายและ OTP 2 ฝ่าย',
-    accountingTag: 'e-Cash Voucher + Fee Deposit Offset',
-    settlementTime: 'ทันทีที่จุดส่งมอบงาน',
-    depositRatioPct: 20,
-  },
-  {
-    id: 'crypto',
-    code: '04',
-    label: 'USDT Vault',
-    headline: 'Non-Custodial 2-of-3 USDT (Testnet Sim)',
-    capLabel: 'เพดาน <= 3,000 USDT/งาน หรือ <= 15,000 USDT/โครงการ + FX Buffer 2%',
-    mechanism: 'โอนตรงจาก Safe 2-of-3 Multi-Sig ระหว่างกระเป๋าผู้ลงทุนและผู้รับงาน แพลตฟอร์มไม่ถือครอง Private Key เงินต้น และกัน FX Buffer 2%',
-    accountingTag: 'Non-Custodial Hash + SEC Exchange Conversion',
-    settlementTime: 'On-chain ~30 วินาที (โหมดสาธิต)',
-    depositRatioPct: 102,
-  },
-  {
-    id: 'coin',
-    code: '05',
-    label: 'Dot Coin',
-    headline: 'Closed-Loop Cross-Industry Credit',
-    capLabel: 'จำกัดใช้จ่ายเฉพาะ Layer 2 ไม่เกิน <= 20% ของมูลค่าดีล (ห้ามใช้กับแรงงาน/ภาษี)',
-    mechanism: 'สมุดบัญชีแต้มปิดสำหรับแลกเปลี่ยนเครื่องมือ คำปรึกษา และส่วนลดค่าธรรมเนียมข้าม 12+1 อุตสาหกรรม',
-    accountingTag: 'Closed-Loop Deferred Credit (Non-Legal Tender)',
-    settlementTime: 'อัปเดตสมุดบัญชีทันที',
-    depositRatioPct: 20,
-  },
-];
+import { RAIL_SPECS, type RailKey } from './types';
 
 const DEMO_DEAL_THB = 120000;
-const LAYER1_BOQ_THB = Math.round(DEMO_DEAL_THB * 0.83); // 99,600 THB
+const LAYER1_BOQ_THB = Math.round(DEMO_DEAL_THB * 0.83);
 
 function RailIcon({ id }: { id: RailKey }) {
   const cls = 'w-3.5 h-3.5 shrink-0';
@@ -101,6 +31,7 @@ function RailIcon({ id }: { id: RailKey }) {
 export default function MultiRailVaultDemoPanel() {
   const [selectedRail, setSelectedRail] = useState<RailKey>('hybrid');
   const [released, setReleased] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [liveDeal, setLiveDeal] = useState<{ code: string; totalThb: number; layer1Thb: number } | null>(null);
 
   useEffect(() => {
@@ -131,44 +62,39 @@ export default function MultiRailVaultDemoPanel() {
   const ubsShareThb = Math.round(layer2ProfitThb * 0.1);
   const directorShareThb = Math.round(layer2ProfitThb * 0.03);
   const juryShareThb = Math.round(layer2ProfitThb * 0.02);
-  const netFloorThb = Math.round((ubsShareThb + directorShareThb + juryShareThb) * 1.15);
+  const governanceTotalThb = ubsShareThb + directorShareThb + juryShareThb;
+  const netFloorThb = Math.round(governanceTotalThb * 1.15);
 
   const spec = RAIL_SPECS.find((r) => r.id === selectedRail) ?? RAIL_SPECS[0];
   const requiredReserveThb = Math.round((dealTotalThb * spec.depositRatioPct) / 100);
 
   return (
     <section
-      aria-label="คลังพักมูลค่า 4 ช่องทางและกุญแจ 2 ใน 3"
-      className="rounded-[22px] bg-white border border-slate-900/10 p-5 text-slate-900"
+      aria-label="ตัวอย่างการแบ่งเงิน 4 ช่องทาง"
+      className="rounded-[22px] bg-white border border-slate-900/10 p-4 text-[#0F172A]"
     >
-      {/* Header row */}
-      <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-900/[0.07]">
-        <div>
-          <div className="flex items-center gap-2 text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500">
+      <div className="space-y-2 pb-3 border-b border-slate-900/[0.07]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-slate-500">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#059669]" />
-            <span>{liveDeal ? `BF-1 DB · ${liveDeal.code}` : 'LIVE SANDBOX SIMULATOR'}</span>
-            <span className="text-[#FF1A1A] font-black">{spec.code}</span>
+            <span>ตัวอย่างแบ่งเงิน</span>
+            <span className="text-[#FF1A1A] font-black tabular-nums">{spec.code}</span>
           </div>
-          <h2 className="mt-1 text-base font-black tracking-tight text-slate-900">
-            เงิน ฿{dealTotalThb.toLocaleString('en-US')} นี้เข้าใครและปลดล็อกยังไง
-          </h2>
-        </div>
-
-        <div className="text-right shrink-0">
-          <div className="text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500">
-            สถานะกุญแจ
-          </div>
-          <div className="mt-0.5 flex items-center justify-end gap-1.5 text-xs font-extrabold tabular-nums">
+          <div className="flex items-center gap-1 text-[11px] font-extrabold tabular-nums shrink-0">
             <KeyRound className="w-3.5 h-3.5 text-[#0284C7]" />
             <span className={released ? 'text-[#059669]' : 'text-[#D97706]'}>
-              {released ? '2 / 3 อนุมัติปลดจ่าย' : '1 / 3 รอตรวจรับงวด'}
+              {released ? 'ปลดแล้ว 2/3' : 'รออีก 1 ฝ่าย'}
             </span>
           </div>
         </div>
+
+        <h2 className="text-[15px] font-black tracking-tight text-[#0F172A] leading-snug">
+          เงิน ฿{dealTotalThb.toLocaleString('th-TH')} จ่ายใครและปลดยังไง
+        </h2>
       </div>
 
-      {/* 5-Mode Value Rail Switcher (no faded siblings, active gets thick bottom bar) */}
-      <div className="flex gap-3 overflow-x-auto pt-3 pb-1 border-b border-slate-900/[0.07] scrollbar-none">
+      {/* 5-mode channel switcher (wrapped cleanly, active 2px underline, no faded siblings) */}
+      <div className="flex flex-wrap gap-x-3 gap-y-1 pt-2 pb-0.5 border-b border-slate-900/[0.07]">
         {RAIL_SPECS.map((item) => {
           const isActive = item.id === selectedRail;
           return (
@@ -176,10 +102,10 @@ export default function MultiRailVaultDemoPanel() {
               key={item.id}
               type="button"
               onClick={() => setSelectedRail(item.id)}
-              className={`min-h-[36px] pb-2 flex items-center gap-1.5 whitespace-nowrap text-xs transition-all duration-200 border-b-2 ${
+              className={`min-h-[36px] pb-1.5 flex items-center gap-1 whitespace-nowrap text-xs border-b-2 transition-colors ${
                 isActive
-                  ? 'border-[#FF1A1A] font-black text-slate-900'
-                  : 'border-transparent font-medium text-slate-600 hover:text-slate-900'
+                  ? 'border-[#FF1A1A] font-black text-[#0F172A]'
+                  : 'border-transparent font-medium text-slate-600 hover:text-[#0F172A]'
               }`}
             >
               <RailIcon id={item.id} />
@@ -189,96 +115,130 @@ export default function MultiRailVaultDemoPanel() {
         })}
       </div>
 
-      {/* Active Rail Spec + Poster Figure */}
-      <div className="py-4 border-b border-slate-900/[0.07] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1 max-w-md">
-          <div className="text-[9.5px] font-bold tracking-[0.14em] uppercase text-[#0284C7]">
-            {spec.headline}
-          </div>
-          <p className="text-xs font-semibold text-slate-900">{spec.capLabel}</p>
-          <p className="text-[11px] text-slate-600 leading-relaxed">{spec.mechanism}</p>
+      {/* Active rail summary + poster reserve amount */}
+      <div className="py-3.5 border-b border-slate-900/[0.07] space-y-2.5">
+        <div>
+          <div className="text-xs font-bold text-[#0284C7]">{spec.plainTitle}</div>
+          <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">{spec.plainCap}</p>
         </div>
 
-        <div className="sm:text-right shrink-0">
-          <div className="text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500">
-            วงเงินล็อก / ค้ำค่าธรรมเนียม
-          </div>
-          <div className="mt-1 text-[30px] font-black leading-[0.9] tracking-[-0.04em] text-slate-900 tabular-nums">
-            ฿{requiredReserveThb.toLocaleString('en-US')}
-          </div>
-          <div className="mt-1 text-[10px] font-medium text-slate-500">
-            {spec.accountingTag}
+        <div>
+          <div className="text-[10px] font-bold text-slate-500">ยอดกันพักหรือค้ำประกัน</div>
+          <div className="mt-0.5 text-[32px] font-black leading-[0.9] tracking-[-0.04em] text-[#0F172A] tabular-nums">
+            ฿{requiredReserveThb.toLocaleString('th-TH')}
           </div>
         </div>
       </div>
 
-      {/* Layer 1 vs Layer 2 Ledger (1px hairlines, zero nested boxes) */}
+      {/* Plain 3-row ledger */}
       <div className="divide-y divide-slate-900/[0.07] text-xs">
         <div className="py-2.5 flex items-center justify-between gap-2">
-          <span className="text-slate-600">
+          <span className="text-slate-700 min-w-0">
             <span className="font-bold text-[#FF1A1A] mr-2 tabular-nums">01</span>
-            Layer 1 ต้นทุนตรง BF-1 ({Math.round((layer1BoqThb / dealTotalThb) * 100)}%)
+            ค่าก่อสร้างและวัสดุจริง ({Math.round((layer1BoqThb / dealTotalThb) * 100)}%)
           </span>
-          <span className="font-bold text-slate-900 tabular-nums">
-            ฿{layer1BoqThb.toLocaleString('en-US')}
+          <span className="font-bold text-[#0F172A] tabular-nums shrink-0">
+            ฿{layer1BoqThb.toLocaleString('th-TH')}
           </span>
         </div>
 
         <div className="py-2.5 flex items-center justify-between gap-2">
-          <span className="text-slate-600">
+          <span className="text-slate-700 min-w-0">
             <span className="font-bold text-[#FF1A1A] mr-2 tabular-nums">02</span>
-            Layer 2 ส่วนต่างกำไร/Factor F + VAT ({Math.round((layer2ProfitThb / dealTotalThb) * 100)}%)
+            ค่าดำเนินการและภาษี ({Math.round((layer2ProfitThb / dealTotalThb) * 100)}%)
           </span>
-          <span className="font-bold text-slate-900 tabular-nums">
-            ฿{layer2ProfitThb.toLocaleString('en-US')}
+          <span className="font-bold text-[#0F172A] tabular-nums shrink-0">
+            ฿{layer2ProfitThb.toLocaleString('th-TH')}
           </span>
         </div>
 
         <div className="py-2.5 flex items-center justify-between gap-2">
-          <span className="text-slate-600">
+          <span className="text-slate-700 min-w-0">
             <span className="font-bold text-[#FF1A1A] mr-2 tabular-nums">03</span>
-            Governance 5% (Director 3% + ลูกขุน 2%) + UBS 10%
+            กองทุนดูแลงานและส่วนกลาง
           </span>
-          <span className="font-bold text-[#059669] tabular-nums">
-            ฿{directorShareThb.toLocaleString('en-US')} + ฿{juryShareThb.toLocaleString('en-US')} + ฿{ubsShareThb.toLocaleString('en-US')}
+          <span className="font-bold text-[#059669] tabular-nums shrink-0">
+            ฿{governanceTotalThb.toLocaleString('th-TH')}
           </span>
         </div>
       </div>
 
-      {/* 3-Way Matching & Interactive 2-of-3 Toggle (Sole Brand Red CTA mass) */}
-      <div className="pt-3.5 mt-1 border-t border-slate-900/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
-          <Link href="/boq" className="font-bold text-[#0284C7] hover:underline">
-            เปิดหน้าเช็ก BOQ 12 หมวด
+      {/* Sole Brand Red CTA */}
+      <div className="pt-3 mt-1 border-t border-slate-900/[0.07] space-y-2.5">
+        <button
+          type="button"
+          onClick={() => setReleased((prev) => !prev)}
+          className="w-full min-h-[42px] px-4 rounded-full bg-[#FF1A1A] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97]"
+        >
+          <span>{released ? 'รีเซ็ตสถานะเป็นรอตรวจรับ' : 'จำลองอนุมัติปลดจ่าย 2 ใน 3'}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <Link href="/boq" className="min-h-[36px] inline-flex items-center font-bold text-[#0284C7] hover:underline">
+            เปิดหน้าเช็กใบเสนอราคา
           </Link>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
             {released ? (
               <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
             ) : (
               <Lock className="w-3.5 h-3.5 text-[#D97706]" />
             )}
-            <span>{released ? `โอนครบตาม ${spec.settlementTime}` : 'บริษัทรับสุทธิ >= 50% ของ Net Fee'}</span>
+            <span>{released ? 'ปลดจ่ายโหมดสาธิตแล้ว' : 'โหมดสาธิต'}</span>
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setReleased((prev) => !prev)}
-          className="min-h-[38px] px-4 py-2 rounded-full bg-[#FF1A1A] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.97] shrink-0"
-        >
-          <span>{released ? 'รีเซ็ตสถานะเป็น 1/3 กุญแจ' : 'จำลองกดอนุมัติกุญแจ 2 ใน 3'}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
       </div>
 
-      {released && (
-        <div className="mt-3 pt-2.5 border-t border-slate-900/[0.07] flex items-center justify-between text-[11px] text-[#059669] font-semibold">
-          <span>บันทึกปลดล็อกโหมดสาธิตสำเร็จ (Ledger Proof + WHT 50 ทวิอัตโนมัติ)</span>
-          <span className="tabular-nums text-slate-700">
-            Net Floor ฿{netFloorThb.toLocaleString('en-US')}
-          </span>
-        </div>
-      )}
+      {/* Opt-in deep accounting / legal / technical disclosure */}
+      <div className="pt-1 border-t border-slate-900/[0.07]">
+        <button
+          type="button"
+          aria-expanded={showDetails}
+          onClick={() => setShowDetails((prev) => !prev)}
+          className="w-full min-h-[38px] flex items-center justify-between gap-2 text-xs font-bold text-slate-700 hover:text-[#0F172A]"
+        >
+          <span>ดูเงื่อนไขบัญชี ภาษี และกุญแจ 2 ใน 3</span>
+          <ChevronDown
+            className={`w-4 h-4 text-slate-500 transition-transform ${
+              showDetails ? 'rotate-180 text-[#FF1A1A]' : ''
+            }`}
+          />
+        </button>
+
+        {showDetails && (
+          <div className="pt-2 pb-1 space-y-2 text-[11px] text-slate-600 border-t border-slate-900/[0.06]">
+            <div className="font-mono text-[10px] text-slate-500">
+              {liveDeal ? `BF-1 DB · ${liveDeal.code}` : 'LIVE SANDBOX SIMULATOR'} · {spec.headline}
+            </div>
+            <p className="font-semibold text-[#0F172A]">{spec.capLabel}</p>
+            <p className="leading-relaxed">{spec.mechanism}</p>
+            <div className="space-y-1 pt-1 border-t border-slate-900/[0.06]">
+              <div>
+                <span className="font-semibold text-[#0F172A]">การจัดบัญชี: </span>
+                {spec.accountingTag}
+              </div>
+              <div>
+                <span className="font-semibold text-[#0F172A]">ระยะเวลาโอน: </span>
+                {spec.settlementTime}
+              </div>
+              <div className="tabular-nums">
+                Layer 1: ฿{layer1BoqThb.toLocaleString('th-TH')} · Layer 2: ฿{layer2ProfitThb.toLocaleString('th-TH')}
+              </div>
+              <div className="tabular-nums">
+                Director 3%: ฿{directorShareThb.toLocaleString('th-TH')} · ลูกขุน 2%: ฿{juryShareThb.toLocaleString('th-TH')} · UBS 10%: ฿{ubsShareThb.toLocaleString('th-TH')}
+              </div>
+              <div className="tabular-nums">
+                Net Floor: ฿{netFloorThb.toLocaleString('th-TH')} · บริษัทรับสุทธิอย่างน้อย 50% ของ Net Fee
+              </div>
+            </div>
+            {released && (
+              <p className="text-[#059669] font-semibold">
+                บันทึกปลดล็อกโหมดสาธิตสำเร็จ (Ledger Proof + WHT 50 ทวิอัตโนมัติ)
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

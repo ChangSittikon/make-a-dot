@@ -10,48 +10,44 @@ interface OpenEcosystemConnectorCardProps {
   stepCode?: string;
 }
 
-type SlotId = 'DIRECTOR_PLUGIN' | 'BIGBOSS_FACTORY' | 'SCOPED_MCP';
+type SlotId = 'DIRECTOR_PLUGIN' | 'BIGBOSS_FACTORY' | 'SCOPED_MCP' | null;
 
 export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProps> = ({
   activeSidebarTab,
   onOpenOmniBuildPlugin,
   stepCode = '02',
 }) => {
-  const [expandedSlot, setExpandedSlot] = useState<SlotId>('DIRECTOR_PLUGIN');
+  const [expandedSlot, setExpandedSlot] = useState<SlotId>(null);
+
+  const toggleSlot = (slot: Exclude<SlotId, null>) => {
+    setExpandedSlot((prev) => (prev === slot ? null : slot));
+  };
 
   const isConstruction = activeSidebarTab === 'construction';
   const isMedia = activeSidebarTab === 'ind_11';
 
   const pluginTitle = isConstruction
-    ? 'OmniBuild 5D Pro (BIM 3D/5D & ถอดงบ BOQ)'
+    ? 'เครื่องมือถอดแบบและคำนวณงบ 3 มิติ'
     : isMedia
-    ? 'DOTMV & Suno Brand Audio Studio'
-    : 'สล็อตปลั๊กอินประจำสายงาน (Tier 4 Keyman Plugin)';
+    ? 'เครื่องมือตัดต่อเสียงและวิดีโอ'
+    : 'ปลั๊กอินเฉพาะทางประจำสายงาน';
 
   const pluginSubtitle = isConstruction
-    ? 'ปลั๊กอินต้นแบบสาย 01 ก่อสร้างฯ • เชื่อม SketchUp 2026 + แยกต้นทุนชั้น 1/2'
+    ? 'ต้นแบบสายก่อสร้าง กดเปิดดูรายละเอียด'
     : isMedia
-    ? 'เครื่องมือผลิตสื่อเสียงและซิงค์วิดีโอประจำสาย 11 สื่อและบันเทิง'
-    : 'เปิดรับตัวจริงประจำวงการเสียบเครื่องมือเฉพาะทาง • รับส่วนแบ่ง 70% ถือ IP 100%';
+    ? 'ต้นแบบสายสื่อและบันเทิง กดเปิดดูรายละเอียด'
+    : 'เปิดรับผู้เชี่ยวชาญนำเครื่องมือมาเชื่อมต่อ';
 
   return (
     <section className="pt-2 space-y-2.5">
-      {/* Section Header — Plain Human Question */}
-      <div className="flex items-baseline justify-between gap-2 px-0.5">
-        <div className="flex items-baseline gap-2">
-          <span className="text-[11px] font-mono font-bold text-[#FF1A1A]">{stepCode}</span>
-          <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">
-            หน้านี้เชื่อมกับปลั๊กอินและระบบไหนต่อ
-          </h3>
-        </div>
-        <span className="text-[9.5px] font-mono uppercase tracking-[0.12em] text-slate-400">
-          OPEN ARCHITECTURE
-        </span>
+      <div className="flex items-baseline gap-2 px-0.5">
+        <span className="text-[11px] font-mono font-bold text-[#FF1A1A]">{stepCode}</span>
+        <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A]">
+          เชื่อมต่อไปยังระบบเสริมอื่นได้
+        </h3>
       </div>
 
-      {/* Single Clean Outer Card — 1px Hairline Rows Only */}
       <div className="rounded-[22px] bg-white border border-slate-900/10 overflow-hidden divide-y divide-slate-900/[0.07]">
-        {/* Slot 1: Certified Tier 4 Director Plugin */}
         <div
           className={`transition-all ${
             expandedSlot === 'DIRECTOR_PLUGIN'
@@ -61,20 +57,16 @@ export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProp
         >
           <button
             type="button"
-            onClick={() => setExpandedSlot('DIRECTOR_PLUGIN')}
-            className="w-full min-h-[52px] px-3.5 py-3 flex items-center justify-between gap-3 text-left"
+            aria-expanded={expandedSlot === 'DIRECTOR_PLUGIN'}
+            onClick={() => toggleSlot('DIRECTOR_PLUGIN')}
+            className="w-full min-h-[54px] px-3.5 py-3 flex items-center justify-between gap-3 text-left"
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <Boxes className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#0F172A] truncate">
-                    {pluginTitle}
-                  </span>
-                  <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#059669]">
-                    PROTOTYPE • 70% SHARE
-                  </span>
-                </div>
+                <span className="text-xs font-bold text-[#0F172A] block leading-snug">
+                  {pluginTitle}
+                </span>
                 <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
                   {pluginSubtitle}
                 </p>
@@ -90,26 +82,34 @@ export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProp
           </button>
 
           {expandedSlot === 'DIRECTOR_PLUGIN' && (
-            <div className="px-3.5 pb-3.5 pt-1 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onOpenOmniBuildPlugin}
-                className="min-h-[36px] px-3.5 rounded-xl bg-[#FF1A1A] hover:bg-red-600 text-white text-[11px] font-bold transition-transform active:scale-[0.98]"
-              >
-                เปิดจำลองปลั๊กอิน OmniBuild 5D Pro ›
-              </button>
-              <Link
-                href="/pitch"
-                className="min-h-[36px] px-3 rounded-xl border border-slate-900/15 text-[11px] font-bold text-[#0F172A] inline-flex items-center gap-1 hover:border-slate-900/35"
-              >
-                <span>โครงสร้างรายได้ Director 3 ท่อ</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
-              </Link>
+            <div className="px-3.5 pb-3.5 pt-1 space-y-2.5 text-[11px] text-slate-600">
+              <p className="leading-relaxed">
+                {isConstruction
+                  ? 'ปลั๊กอินต้นแบบ OmniBuild 5D Pro เชื่อมโมเดล SketchUp 2026 แยกต้นทุนชั้น 1/2 (Tier 4 Director รับส่วนแบ่ง 70% ถือสิทธิ์ IP 100%)'
+                  : isMedia
+                  ? 'เครื่องมือผลิตสื่อเสียงและซิงค์วิดีโอ DOTMV & Suno Brand Audio Studio ประจำสาย 11 สื่อและบันเทิง'
+                  : 'เปิดรับตัวจริงประจำวงการเสียบเครื่องมือเฉพาะทาง (Tier 4 Keyman Plugin) รับส่วนแบ่ง 70% และถือสิทธิ์ IP 100%'}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onOpenOmniBuildPlugin}
+                  className="min-h-[38px] px-3.5 rounded-xl bg-[#FF1A1A] hover:bg-red-600 text-white text-[11px] font-bold transition-transform active:scale-[0.98]"
+                >
+                  เปิดดูประเมินงบสร้างบ้าน
+                </button>
+                <Link
+                  href="/pitch"
+                  className="min-h-[38px] px-3 rounded-xl border border-slate-900/15 text-[11px] font-bold text-[#0F172A] inline-flex items-center gap-1 hover:border-slate-900/35"
+                >
+                  <span>ดูโครงสร้างรายได้ผู้เชี่ยวชาญ</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
+                </Link>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Slot 2: BigBossEcosystem App Factory (Sandbox Iframe) */}
         <div
           className={`transition-all ${
             expandedSlot === 'BIGBOSS_FACTORY'
@@ -119,22 +119,18 @@ export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProp
         >
           <button
             type="button"
-            onClick={() => setExpandedSlot('BIGBOSS_FACTORY')}
-            className="w-full min-h-[52px] px-3.5 py-3 flex items-center justify-between gap-3 text-left"
+            aria-expanded={expandedSlot === 'BIGBOSS_FACTORY'}
+            onClick={() => toggleSlot('BIGBOSS_FACTORY')}
+            className="w-full min-h-[54px] px-3.5 py-3 flex items-center justify-between gap-3 text-left"
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <Layers className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#0F172A]">
-                    BigBossEcosystem (โรงงานเว็บแอป &amp; AI เลขาส่วนตัว)
-                  </span>
-                  <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#0284C7]">
-                    SANDBOX IFRAME
-                  </span>
-                </div>
+                <span className="text-xs font-bold text-[#0F172A] block">
+                  เครื่องมือเฉพาะกิจที่สร้างเสริม
+                </span>
                 <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                  บันไดคู่รับเครื่องมือเฉพาะกิจที่ผู้ใช้หรือ Director สร้างจาก BigBoss 9 โมดูลมาเสียบใช้งาน
+                  ทำงานแยกพื้นที่ปลอดภัย ไม่แตะข้อมูลเงินหลัก
                 </p>
               </div>
             </div>
@@ -148,22 +144,23 @@ export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProp
           </button>
 
           {expandedSlot === 'BIGBOSS_FACTORY' && (
-            <div className="px-3.5 pb-3.5 pt-1 text-[11px] text-slate-600 space-y-2">
-              <p>
-                ทำงานภายใต้กรอบแยกสิทธิ์ <span className="font-mono font-bold text-[#0F172A]">Sandbox Iframe</span> ป้องกันการเข้าถึงรหัสผ่านหรือคลังพักเงินหลักโดยตรง
+            <div className="px-3.5 pb-3.5 pt-1 text-[11px] text-slate-600 space-y-2.5">
+              <p className="leading-relaxed">
+                รองรับเว็บแอปเฉพาะกิจจากโรงงาน BigBossEcosystem (9 โมดูล) ทำงานภายใต้กรอบแยกสิทธิ์{' '}
+                <span className="font-mono font-bold text-[#0F172A]">Sandbox Iframe</span>{' '}
+                ป้องกันการเข้าถึงรหัสผ่านหรือคลังพักเงินหลักโดยตรง
               </p>
               <Link
                 href="/docs"
-                className="min-h-[36px] px-3 rounded-xl border border-slate-900/15 text-[11px] font-bold text-[#0F172A] inline-flex items-center gap-1 hover:border-slate-900/35"
+                className="min-h-[38px] px-3 rounded-xl border border-slate-900/15 text-[11px] font-bold text-[#0F172A] inline-flex items-center gap-1 hover:border-slate-900/35"
               >
-                <span>อ่านมาตรฐานความปลอดภัยปลั๊กอิน (/docs)</span>
+                <span>อ่านมาตรฐานความปลอดภัยปลั๊กอิน</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Slot 3: Scoped MCP + Digitron AI Front-Door */}
         <div
           className={`transition-all ${
             expandedSlot === 'SCOPED_MCP'
@@ -173,22 +170,18 @@ export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProp
         >
           <button
             type="button"
-            onClick={() => setExpandedSlot('SCOPED_MCP')}
-            className="w-full min-h-[52px] px-3.5 py-3 flex items-center justify-between gap-3 text-left"
+            aria-expanded={expandedSlot === 'SCOPED_MCP'}
+            onClick={() => toggleSlot('SCOPED_MCP')}
+            className="w-full min-h-[54px] px-3.5 py-3 flex items-center justify-between gap-3 text-left"
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <Cpu className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-[#0F172A]">
-                    AI ส่วนตัว (Scoped MCP) &amp; ขาเข้า Digitron AI
-                  </span>
-                  <span className="text-[9px] font-mono font-bold tracking-wider uppercase text-[#D97706]">
-                    READ &amp; DRAFT ONLY
-                  </span>
-                </div>
+                <span className="text-xs font-bold text-[#0F172A] block">
+                  ผู้ช่วย AI อ่านและช่วยร่างงาน
+                </span>
                 <p className="text-[11px] text-slate-500 leading-snug mt-0.5">
-                  เชื่อม AI ช่วยอ่านบริบทและร่างสเปกงานได้รวดเร็ว (ล็อกสิทธิ์ห้ามสั่งโอนเงินเอง)
+                  จำกัดสิทธิ์อ่านและร่างเท่านั้น ห้ามสั่งโอนเงินเอง
                 </p>
               </div>
             </div>
@@ -203,14 +196,16 @@ export const OpenEcosystemConnectorCard: React.FC<OpenEcosystemConnectorCardProp
 
           {expandedSlot === 'SCOPED_MCP' && (
             <div className="px-3.5 pb-3.5 pt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-              <span className="w-full">
-                รับบริบทผู้ใช้งานจากประตูหน้าบ้าน <span className="font-bold text-[#0F172A]">Digitron AI</span> เข้าสู่การตั้งโจทย์และล็อกเงินงวดกุญแจ 2 ใน 3
+              <span className="w-full leading-relaxed">
+                เชื่อมต่อ AI ส่วนตัวแบบจำกัดสิทธิ์ (Scoped MCP, Read &amp; Draft Only) และรับบริบทผู้ใช้จากประตู{' '}
+                <span className="font-bold text-[#0F172A]">Digitron AI</span>{' '}
+                เข้าสู่การตั้งโจทย์และล็อกเงินงวดกุญแจ 2 ใน 3
               </span>
               <Link
                 href="/wallet"
-                className="min-h-[36px] px-3 rounded-xl border border-slate-900/15 text-[11px] font-bold text-[#0F172A] inline-flex items-center gap-1 hover:border-slate-900/35"
+                className="min-h-[38px] px-3 rounded-xl border border-slate-900/15 text-[11px] font-bold text-[#0F172A] inline-flex items-center gap-1 hover:border-slate-900/35"
               >
-                <span>ตรวจคลังพักมูลค่า 4 ช่องทาง (/wallet)</span>
+                <span>ดูระบบแบ่งงวดเงิน 4 ช่องทาง</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" />
               </Link>
             </div>

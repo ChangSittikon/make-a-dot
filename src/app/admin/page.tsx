@@ -129,6 +129,27 @@ export default async function SettingsPage() {
             </div>
           </section>
 
+          {/* Tier 4-5 Only: Director & Admin Workspace Link */}
+          {(user.role === 'DIRECTOR' || user.role === 'ADMIN') && (
+            <section>
+              <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-3 text-sm px-1">เครื่องมือผู้อำนวยการและผู้ดูแล</h3>
+              <div className="bg-white dark:bg-[#1e2329] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden transition-colors duration-300">
+                <Link
+                  href="/profile/settings"
+                  className="w-full min-h-[48px] flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <i className="fa-solid fa-sliders text-brand-red w-5 text-center"></i>
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      {user.role === 'ADMIN' ? 'ศูนย์จัดการระบบ (Admin & Director)' : 'เครื่องมือผู้อำนวยการ (Director)'}
+                    </span>
+                  </div>
+                  <i className="fa-solid fa-chevron-right text-brand-red text-xs"></i>
+                </Link>
+              </div>
+            </section>
+          )}
+
           {/* Terms Section */}
           <section>
             <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-3 text-sm px-1">ข้อกำหนดและเงื่อนไข</h3>

@@ -79,7 +79,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
               className="w-8 h-7 rounded-lg bg-gray-50 hover:bg-gray-100 dark:bg-[#22272f] text-gray-500 dark:text-gray-300 flex items-center justify-center text-[10px] transition-colors"
               title="กางดูชื่อเต็ม"
             >
-              <i className="fa-solid fa-chevron-right text-[9px]"></i>
+              <i className="fa-solid fa-chevron-right text-[10px]"></i>
             </button>
           )}
         </div>
@@ -87,7 +87,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
         {/* Scrollable Items inside Rail */}
         <div className="flex-1 overflow-y-auto p-1.5 space-y-1 scrollable-content text-xs">
           {isSidebarExpanded && (
-            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wider px-2 pt-1 mb-1">
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-2 pt-1 mb-1">
               12 สายงาน (DOT017)
             </div>
           )}
@@ -127,7 +127,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
           <div className="h-px bg-gray-100 dark:bg-gray-800 my-2 mx-1"></div>
 
           {isSidebarExpanded && (
-            <div className="text-[9px] font-bold text-gray-400 uppercase tracking-wider px-2 mb-1">
+            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-2 mb-1">
               กลไกหลังบ้าน (ENGINES)
             </div>
           )}
@@ -159,7 +159,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
                 {isSidebarExpanded && (
                   <div className="min-w-0 flex-1">
                     <span className="truncate block text-xs leading-none">{eng.thName}</span>
-                    <span className="text-[8px] text-gray-400 font-mono mt-0.5 block">T{eng.tierResponsible}</span>
+                    <span className="text-[10px] text-gray-400 font-mono mt-0.5 block">T{eng.tierResponsible}</span>
                   </div>
                 )}
               </button>
@@ -173,10 +173,10 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
         {/* Banner */}
         <div className="bg-white dark:bg-[#181b20] rounded-2xl p-3.5 border border-gray-100 dark:border-gray-800 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest">
+            <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest">
               Total Back Office Solution
             </span>
-            <span className="text-[9px] text-gray-400">
+            <span className="text-[10px] text-gray-400">
               {selectedEngineId ? 'Engine View' : 'DOT017'}
             </span>
           </div>
@@ -195,7 +195,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
           <div className="flex gap-1 overflow-x-auto hide-scrollbar pt-2 border-t border-gray-100 dark:border-gray-800">
             <button
               onClick={() => setFilterTier('ALL')}
-              className={`px-2 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap transition-all border ${
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition-all border min-h-[28px] ${
                 filterTier === 'ALL'
                   ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-black'
                   : 'bg-white text-gray-600 border-gray-200 dark:bg-[#1e2329] dark:text-gray-400'
@@ -207,7 +207,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
               <button
                 key={t}
                 onClick={() => setFilterTier(t)}
-                className={`px-2 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap transition-all border ${
+                className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap transition-all border min-h-[28px] ${
                   filterTier === t
                     ? 'bg-blue-600 text-white border-blue-600'
                     : 'bg-white text-gray-600 border-gray-200 dark:bg-[#1e2329] dark:text-gray-400'
@@ -222,15 +222,15 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
         {/* Metrics Row */}
         <div className="grid grid-cols-3 gap-1.5">
           <div className="bg-white dark:bg-[#181b20] p-2 rounded-xl border border-gray-100 dark:border-gray-800 text-center shadow-xs">
-            <span className="text-[8px] text-gray-400 block font-medium">ภารกิจ</span>
+            <span className="text-[10px] text-gray-400 block font-medium">ภารกิจ</span>
             <span className="text-xs font-bold text-gray-900 dark:text-white block">{currentIndustry.activeBounties} งาน</span>
           </div>
           <div className="bg-white dark:bg-[#181b20] p-2 rounded-xl border border-gray-100 dark:border-gray-800 text-center shadow-xs">
-            <span className="text-[8px] text-gray-400 block font-medium">มูลค่ารวม</span>
+            <span className="text-[10px] text-gray-400 block font-medium">มูลค่ารวม</span>
             <span className="text-xs font-bold text-blue-600 dark:text-blue-400 block">2.5M ฿</span>
           </div>
           <div className="bg-white dark:bg-[#181b20] p-2 rounded-xl border border-gray-100 dark:border-gray-800 text-center shadow-xs">
-            <span className="text-[8px] text-gray-400 block font-medium">การันตี</span>
+            <span className="text-[10px] text-gray-400 block font-medium">การันตี</span>
             <span className="text-xs font-bold text-purple-600 dark:text-purple-400 block">100% Escrow</span>
           </div>
         </div>
@@ -244,7 +244,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
                 ผังความสัมพันธ์ (Synergy Nodes)
               </span>
             </div>
-            <span className="text-[9px] text-gray-400">
+            <span className="text-[10px] text-gray-400">
               {displayedRoles.length} บทบาท
             </span>
           </div>
@@ -273,10 +273,10 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1">
-                      <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold border ${meta.badge}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold border ${meta.badge}`}>
                         {meta.label}
                       </span>
-                      <span className="text-[8px] text-gray-400 truncate max-w-[100px]">
+                      <span className="text-[10px] text-gray-400 truncate max-w-[100px]">
                         {role.originIndustry}
                       </span>
                     </div>
@@ -290,20 +290,20 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
                     </p>
                   </div>
 
-                  <div className="mt-2.5 pt-2 border-t border-gray-50 dark:border-gray-800/80 flex items-center justify-between text-[9px]">
+                  <div className="mt-2.5 pt-2 border-t border-gray-50 dark:border-gray-800/80 flex items-center justify-between text-[10px]">
                     {isCurrent && (
                       <span className="text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1">
-                        <i className="fa-solid fa-circle-dot text-[7px]"></i> กำลังตรวจดู
+                        <i className="fa-solid fa-circle-dot text-[10px]"></i> กำลังตรวจดู
                       </span>
                     )}
                     {isDeliverableTarget && (
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                        <i className="fa-solid fa-arrow-down text-[7px]"></i> ผู้รับมอบงาน
+                        <i className="fa-solid fa-arrow-down text-[10px]"></i> ผู้รับมอบงาน
                       </span>
                     )}
                     {isDependencySource && (
                       <span className="text-purple-600 dark:text-purple-400 font-bold flex items-center gap-1">
-                        <i className="fa-solid fa-arrow-up text-[7px]"></i> ผู้ป้อนข้อมูล
+                        <i className="fa-solid fa-arrow-up text-[10px]"></i> ผู้ป้อนข้อมูล
                       </span>
                     )}
                     {!isCurrent && !isDeliverableTarget && !isDependencySource && (
@@ -313,7 +313,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
                     )}
 
                     <span className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                      ดูสายสัมพันธ์ <i className="fa-solid fa-chevron-right text-[7px] ml-0.5"></i>
+                      ดูสายสัมพันธ์ <i className="fa-solid fa-chevron-right text-[10px] ml-0.5"></i>
                     </span>
                   </div>
                 </div>
@@ -328,10 +328,10 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
             <div className="flex items-center justify-between pb-1.5 border-b border-gray-100 dark:border-gray-800">
               <div>
                 <div className="flex items-center gap-1">
-                  <span className="text-[8px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
                     Synergy Inspector
                   </span>
-                  <span className="text-[8px] px-1.5 py-0.2 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 rounded font-bold">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 rounded font-bold">
                     Tier {activeRole.tier}
                   </span>
                 </div>
@@ -347,30 +347,30 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
 
             <div className="space-y-1.5 text-[10px]">
               <div className="p-2 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-500/20 space-y-1">
-                <span className="text-[9px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wide block">
+                <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wide block">
                   ส่งมอบผลงานให้:
                 </span>
                 {activeRole.deliverables.map((item, idx) => {
                   const target = CONSTRUCTION_SYNERGY_ROLES.find(n => n.id === item.targetId);
                   return (
-                    <div key={idx} className="flex items-center justify-between text-gray-700 dark:text-gray-300">
+                    <div key={idx} className="flex items-center justify-between gap-2 text-gray-700 dark:text-gray-300">
                       <span className="truncate">• {target?.title || item.targetId}</span>
-                      <span className="text-[8px] text-emerald-700 dark:text-emerald-400 font-medium shrink-0 ml-1">({item.label})</span>
+                      <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium shrink-0">({item.label})</span>
                     </div>
                   );
                 })}
               </div>
 
               <div className="p-2 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-500/20 space-y-1">
-                <span className="text-[9px] font-bold text-purple-800 dark:text-purple-400 uppercase tracking-wide block">
+                <span className="text-[10px] font-bold text-purple-800 dark:text-purple-400 uppercase tracking-wide block">
                   พึ่งพาข้อมูลจาก:
                 </span>
                 {activeRole.dependsOn.map((item, idx) => {
                   const source = CONSTRUCTION_SYNERGY_ROLES.find(n => n.id === item.sourceId);
                   return (
-                    <div key={idx} className="flex items-center justify-between text-gray-700 dark:text-gray-300">
+                    <div key={idx} className="flex items-center justify-between gap-2 text-gray-700 dark:text-gray-300">
                       <span className="truncate">• {source?.title || item.sourceId}</span>
-                      <span className="text-[8px] text-purple-700 dark:text-purple-400 font-medium shrink-0 ml-1">({item.label})</span>
+                      <span className="text-[10px] text-purple-700 dark:text-purple-400 font-medium shrink-0">({item.label})</span>
                     </div>
                   );
                 })}
@@ -381,7 +381,7 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
 
         {/* 4 Pillars Card */}
         <div className="bg-white dark:bg-[#181b20] rounded-2xl p-3 border border-gray-100 dark:border-gray-800 shadow-xs space-y-2">
-          <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest block">
+          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest block">
             Total Back Office Solution
           </span>
           <h3 className="text-xs font-bold text-gray-900 dark:text-white leading-tight">
@@ -390,27 +390,27 @@ export const SynergyMatrixTab: React.FC<SynergyMatrixTabProps> = ({
 
           <div className="grid grid-cols-2 gap-1.5 text-[10px]">
             <div className="p-2 rounded-xl bg-gray-50 dark:bg-[#1c2128] border border-gray-100 dark:border-gray-800 space-y-0.5">
-              <span className="text-[8px] font-bold text-blue-700 dark:text-blue-400 block">12 กฎหมาย</span>
+              <span className="text-[10px] font-bold text-blue-700 dark:text-blue-400 block">12 กฎหมาย</span>
               <span className="font-bold text-gray-900 dark:text-white block text-[11px]">ตรวจโฉนด & สัญญา</span>
-              <span className="text-[9px] text-gray-500 dark:text-gray-400 leading-tight block">ยื่นขออนุญาต อ.1</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight block">ยื่นขออนุญาต อ.1</span>
             </div>
 
             <div className="p-2 rounded-xl bg-gray-50 dark:bg-[#1c2128] border border-gray-100 dark:border-gray-800 space-y-0.5">
-              <span className="text-[8px] font-bold text-emerald-700 dark:text-emerald-400 block">08 การเงิน/บัญชี</span>
+              <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block">08 การเงิน/บัญชี</span>
               <span className="font-bold text-gray-900 dark:text-white block text-[11px]">ถอดแบบ BOQ & ทุน</span>
-              <span className="text-[9px] text-gray-500 dark:text-gray-400 leading-tight block">คุมงบ ยื่นกู้โครงการ</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight block">คุมงบ ยื่นกู้โครงการ</span>
             </div>
 
             <div className="p-2 rounded-xl bg-gray-50 dark:bg-[#1c2128] border border-gray-100 dark:border-gray-800 space-y-0.5">
-              <span className="text-[8px] font-bold text-purple-700 dark:text-purple-400 block">03 ไอที/เทคโนโลยี</span>
+              <span className="text-[10px] font-bold text-purple-700 dark:text-purple-400 block">03 ไอที/เทคโนโลยี</span>
               <span className="font-bold text-gray-900 dark:text-white block text-[11px]">Smart Building IoT</span>
-              <span className="text-[9px] text-gray-500 dark:text-gray-400 leading-tight block">เซ็นเซอร์ประหยัดพลังงาน</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight block">เซ็นเซอร์ประหยัดพลังงาน</span>
             </div>
 
             <div className="p-2 rounded-xl bg-gray-50 dark:bg-[#1c2128] border border-gray-100 dark:border-gray-800 space-y-0.5">
-              <span className="text-[8px] font-bold text-amber-700 dark:text-amber-400 block">Tier 3 ค้ำประกัน</span>
+              <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">Tier 3 ค้ำประกัน</span>
               <span className="font-bold text-gray-900 dark:text-white block text-[11px]">การันตีสัญญา & QC</span>
-              <span className="text-[9px] text-gray-500 dark:text-gray-400 leading-tight block">ไม่ทิ้งงาน 100% ปลดล็อก</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight block">ไม่ทิ้งงาน 100% ปลดล็อก</span>
             </div>
           </div>
         </div>

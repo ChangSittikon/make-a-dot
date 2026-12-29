@@ -63,13 +63,13 @@ export function PitchLiveBoqProofCard() {
     return (
       <div className="rounded-[22px] bg-white border border-slate-900/10 p-4 flex items-center justify-between gap-3">
         <div className="text-xs text-slate-600">
-          ยังไม่ได้นำเข้าไฟล์ <span className="font-bold text-slate-900">priced.bf1.json</span> ในฐานข้อมูลนี้
+          ยังไม่ได้นำเข้าข้อมูลใบถอดราคาตั้งต้นในฐานข้อมูลนี้
         </div>
         <Link
           href="/boq"
-          className="text-xs font-bold text-[#FF1A1A] whitespace-nowrap inline-flex items-center gap-0.5"
+          className="text-xs font-bold text-[#FF1A1A] whitespace-nowrap inline-flex items-center gap-0.5 min-h-[36px]"
         >
-          <span>เปิด /boq</span>
+          <span>เปิดหน้าเช็กราคา</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -87,9 +87,9 @@ export function PitchLiveBoqProofCard() {
     >
       <div className="space-y-2 pb-3 border-b border-slate-900/[0.07]">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-[9.5px] font-bold tracking-[0.14em] uppercase text-slate-500 whitespace-nowrap">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] uppercase text-slate-500 whitespace-nowrap">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0" />
-            <span>LIVE DB · {doc.projectCode.toUpperCase()}</span>
+            <span>ข้อมูลจริงจากฐานข้อมูล</span>
           </div>
           <h3 className="mt-1 text-sm font-black tracking-tight text-slate-900 leading-snug">
             ต้นแบบสาย 01 ต่อครบ 3 แอปแล้ว
@@ -111,24 +111,24 @@ export function PitchLiveBoqProofCard() {
 
       <div className="grid grid-cols-3 divide-x divide-slate-900/[0.07] text-[10.5px] pb-3 border-b border-slate-900/[0.07]">
         <div className="pr-2">
-          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            Layer 1 ตรง
+          <div className="text-[10px] font-bold text-slate-500">
+            ต้นทุนตรง
           </div>
           <div className="font-extrabold text-slate-900 tabular-nums mt-0.5">
             ฿{fmtThbInt(doc.directCostSatang)}
           </div>
         </div>
         <div className="px-2">
-          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            Layer 2 / VAT
+          <div className="text-[10px] font-bold text-slate-500">
+            ค่าดำเนินการ/ภาษี
           </div>
           <div className="font-extrabold text-slate-900 tabular-nums mt-0.5">
             ฿{fmtThbInt(layer2Satang)}
           </div>
         </div>
         <div className="pl-2">
-          <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">
-            BF-1 Rows
+          <div className="text-[10px] font-bold text-slate-500">
+            รายการตรวจ
           </div>
           <div className="font-extrabold text-[#059669] tabular-nums mt-0.5">
             {doc.lineCount} รายการ
@@ -136,10 +136,10 @@ export function PitchLiveBoqProofCard() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
         <span>
-          3D SketchUp &rarr; บ้านพร้อม BF-1 &rarr; Make a Dot <span className="font-bold text-slate-900">/boq</span>
-          {doc.approvalStatus !== 'certified' ? ' · อ้างอิงเบื้องต้นรอผู้รับรอง' : ''}
+          ถอดแบบ 3 มิติ &rarr; จัดสมุดราคา &rarr; เช็กใบเสนอราคาในแอป
+          {doc.approvalStatus !== 'certified' ? ' · ยอดอ้างอิงเบื้องต้นรอผู้รับรอง' : ''}
         </span>
       </div>
 
@@ -148,14 +148,14 @@ export function PitchLiveBoqProofCard() {
           href="/boq"
           className="min-h-[36px] text-[#FF1A1A] hover:underline inline-flex items-center gap-0.5"
         >
-          <span>ทดลองเช็กใบเสนอราคา /boq</span>
+          <span>ลองเช็กใบเสนอราคา</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
         <Link
           href="/wallet"
           className="min-h-[36px] text-[#0284C7] hover:underline inline-flex items-center gap-0.5"
         >
-          <span>คลังพักมูลค่า 2/3 /wallet</span>
+          <span>ดูคลังพักเงิน 2 ใน 3</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { QuickFixCardModal } from '@/components/profile/QuickFixCardModal';
 import { BountyProposalsModal } from '@/components/profile/BountyProposalsModal';
+import { BottomTabBar } from '@/components/shared/BottomTabBar';
 
 type TabFilter = 'ALL' | 'OPEN' | 'NEGOTIATING' | 'ACTIVE' | 'COMPLETED';
 
@@ -64,15 +65,14 @@ export default function MyQuestsManagementPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 font-prompt sm:py-10">
-      {/* Sleek Mobile Frame without the thick black border */}
-      <div className="w-full h-screen sm:max-w-[430px] sm:h-[900px] sm:rounded-[36px] bg-[#fdfdfd] relative flex flex-col overflow-hidden shadow-2xl border border-gray-100">
+      <div id="mad-phone-frame" className="w-full h-screen sm:w-[430px] sm:h-[900px] sm:rounded-[48px] sm:border-[14px] sm:border-black bg-white relative flex flex-col overflow-hidden shadow-2xl">
         
         {/* Header */}
         <div className="bg-white border-b border-gray-100 sticky top-0 z-20 shadow-sm">
           <div className="px-5 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/profile/bounty" className="w-10 h-10 flex items-center justify-center bg-gray-50 rounded-full hover:bg-gray-100 transition-colors">
-                <i className="fa-solid fa-arrow-left text-gray-400"></i>
+              <Link href="/profile" aria-label="ย้อนกลับไปหน้าโปรไฟล์" className="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full hover:bg-gray-200 transition-colors">
+                <i className="fa-solid fa-arrow-left text-gray-600"></i>
               </Link>
               <div>
                 <h1 className="text-xl font-bold text-gray-900 tracking-tight">การจัดการปัญหา</h1>
@@ -258,6 +258,8 @@ export default function MyQuestsManagementPage() {
           }}
           bounty={selectedProposalBounty}
         />
+
+        <BottomTabBar />
       </div>
     </div>
   );

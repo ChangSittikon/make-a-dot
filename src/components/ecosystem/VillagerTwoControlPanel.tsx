@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { MainTabType } from './types';
 import { EcosystemTool, HumanStateContext } from '@/lib/ecosystem-tools/types';
 import { LifeTriageTool } from './LifeTriageTool';
@@ -13,6 +14,7 @@ import {
   ChevronDown,
   Building2,
   Network,
+  Lightbulb,
 } from 'lucide-react';
 
 export interface EcosystemModuleItem {
@@ -22,12 +24,12 @@ export interface EcosystemModuleItem {
   icon: React.FC<{ className?: string }>;
 }
 
-/** ประตูโปรเจกต์ 4 ทาง (ทำเมือง/ผังระบบถูกพับไว้ในหมวด "เพิ่มเติม") */
+/** ประตูโปรเจกต์ 5 ทาง: เริ่มใหม่ก่อน แล้วต่อด้วยทำทุน/ทำผลิต/ทำใกล้/แก้ปัญหา (ทำเมือง/ผังระบบถูกพับไว้ในหมวด "เพิ่มเติม") */
 export const VILLAGER_TWO_MODULES: EcosystemModuleItem[] = [
-  { id: 'CAPITAL', label: 'ทำทุน', badge: 'Cap Table + หุ้นลงแรง', icon: Coins },
-  { id: 'PRODUCTION', label: 'ทำผลิต', badge: 'Production', icon: Factory },
-  { id: 'LOCAL', label: 'ทำใกล้', badge: 'Local', icon: MapPin },
-  { id: 'SOLVER', label: 'แก้ปัญหาหน้างาน', badge: '3 Tools', icon: Wrench },
+  { id: 'CAPITAL', label: 'ทำทุน', badge: 'แบ่งหุ้นและเงินทุน', icon: Coins },
+  { id: 'PRODUCTION', label: 'ทำผลิต', badge: 'หาผู้ผลิตและต้นทุน', icon: Factory },
+  { id: 'LOCAL', label: 'ทำใกล้', badge: 'หาช่างและร้านใกล้บ้าน', icon: MapPin },
+  { id: 'SOLVER', label: 'แก้ปัญหาหน้างาน', badge: '3 เครื่องมือด่วน', icon: Wrench },
 ];
 
 export const VILLAGER_TWO_EXTRA_MODULES: EcosystemModuleItem[] = [
@@ -36,9 +38,9 @@ export const VILLAGER_TWO_EXTRA_MODULES: EcosystemModuleItem[] = [
 ];
 
 const FLOW_LABEL: Record<string, string> = {
-  BOARD: 'ส่งขึ้นบอร์ดงาน',
-  CAPITAL: 'ส่งเข้าแท็บทำทุน',
-  WALLET: 'ผูกงวดเงิน /wallet',
+  BOARD: 'ไปบอร์ดหาคนช่วย',
+  CAPITAL: 'ไปหน้าแบ่งทุน',
+  WALLET: 'ไปจัดการงวดเงิน',
 };
 
 export type VillagerTwoSection = 'MONEY' | 'PROJECT';
@@ -60,6 +62,7 @@ export const VillagerTwoControlPanel: React.FC<VillagerTwoControlPanelProps> = (
   onHumanContextChange,
   onNavigateMainTab,
   hasBridgeSync = false,
+  isPcMode = false,
   moneyTools,
   extraTools,
   activeSection,
@@ -74,6 +77,7 @@ export const VillagerTwoControlPanel: React.FC<VillagerTwoControlPanelProps> = (
       <LifeTriageTool
         onContextChange={onHumanContextChange}
         onSelectTool={onSelectTool}
+        isPcMode={isPcMode}
       />
 
       {/* 02 — สวิตช์เส้นบาง 2 ช่อง: คุมเงิน-สัญญา / ประตูโปรเจกต์ */}
@@ -95,8 +99,8 @@ export const VillagerTwoControlPanel: React.FC<VillagerTwoControlPanelProps> = (
           }`}
         >
           <span className="block text-[11.5px] font-extrabold leading-tight">คุมเงิน-สัญญา</span>
-          <span className="block text-[9.5px] font-mono text-slate-400 mt-0.5">
-            {moneyTools.length} TOOLS
+          <span className="block text-[10px] text-slate-500 mt-0.5">
+            {moneyTools.length} ตัว
           </span>
         </button>
         <button
@@ -112,8 +116,8 @@ export const VillagerTwoControlPanel: React.FC<VillagerTwoControlPanelProps> = (
           }`}
         >
           <span className="block text-[11.5px] font-extrabold leading-tight">ประตูโปรเจกต์</span>
-          <span className="block text-[9.5px] font-mono text-slate-400 mt-0.5">
-            {VILLAGER_TWO_MODULES.length} MODULES
+          <span className="block text-[10px] text-slate-500 mt-0.5">
+            {VILLAGER_TWO_MODULES.length + 1} เมนู
           </span>
         </button>
       </div>
@@ -151,6 +155,29 @@ export const VillagerTwoControlPanel: React.FC<VillagerTwoControlPanelProps> = (
 
       {activeSection === 'PROJECT' && (
         <div className="rounded-[22px] bg-white border border-slate-900/10 overflow-hidden divide-y divide-slate-900/[0.07]">
+          <Link
+            href="/project/new"
+            data-module-tab="NEW_PROJECT"
+            className="w-full min-h-[52px] px-3.5 py-2.5 bg-white flex items-center justify-between gap-2 text-left transition-colors hover:bg-[#F8FAFC] active:scale-[0.99] group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-7 h-7 rounded-lg bg-[#FF1A1A] flex items-center justify-center text-white shrink-0">
+                <Lightbulb className="w-3.5 h-3.5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12px] font-extrabold text-[#0F172A] leading-tight">
+                    เริ่มโปรเจกต์ใหม่
+                  </span>
+                  <span className="text-[9.5px] font-bold text-[#FF1A1A]">ใหม่</span>
+                </div>
+                <span className="text-[10px] text-slate-500 block leading-tight mt-0.5">
+                  จัดไอเดียและหาจุดที่ขาด
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#FF1A1A] shrink-0 transition-colors" />
+          </Link>
           {VILLAGER_TWO_MODULES.map((mod) => {
             const Icon = mod.icon;
             const showSync = hasBridgeSync && (mod.id === 'CAPITAL' || mod.id === 'LOCAL');
@@ -175,8 +202,8 @@ export const VillagerTwoControlPanel: React.FC<VillagerTwoControlPanelProps> = (
                         <span className="w-1.5 h-1.5 rounded-full bg-[#FF1A1A] shrink-0" />
                       )}
                     </div>
-                    <span className="text-[9px] font-mono text-slate-400 block leading-tight mt-0.5">
-                      {showSync ? 'SYNCED' : mod.badge}
+                    <span className="text-[10px] text-slate-500 block leading-tight mt-0.5">
+                      {showSync ? 'เชื่อมต่อแล้ว' : mod.badge}
                     </span>
                   </div>
                 </div>

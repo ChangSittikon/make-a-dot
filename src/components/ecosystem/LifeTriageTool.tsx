@@ -1,34 +1,24 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { EcosystemTool, HumanStateContext } from '@/lib/ecosystem-tools/types';
 import { ALL_REGISTERED_TOOLS } from '@/lib/ecosystem-tools/tool-registry';
 import {
-  LifeIncome,
-  LifePressure,
   LifeSituation,
-  LifeTime,
-  LIFE_INCOME_OPTIONS,
-  LIFE_PRESSURE_OPTIONS,
-  LIFE_TIME_OPTIONS,
   buildLifePlan,
   buildHumanContext,
   isCompleteSituation,
 } from '@/lib/ecosystem-tools/life-triage';
-import {
-  ChevronRight,
-  ChevronLeft,
-  X,
-  Compass,
-  Check,
-  Users,
-} from 'lucide-react';
+import { LifeTriageSteps } from './LifeTriageSteps';
+import { ChevronLeft, ChevronRight, Compass, X } from 'lucide-react';
 
 const STORAGE_KEY = 'mad.life-triage.v1';
 
 interface LifeTriageToolProps {
   onContextChange: (next: HumanStateContext) => void;
   onSelectTool: (tool: EcosystemTool) => void;
+  isPcMode?: boolean;
 }
 
 const readSavedSituation = (): LifeSituation | null => {
@@ -45,6 +35,7 @@ const readSavedSituation = (): LifeSituation | null => {
 export const LifeTriageTool: React.FC<LifeTriageToolProps> = ({
   onContextChange,
   onSelectTool,
+  isPcMode = false,
 }) => {
   const [situation, setSituation] = useState<Partial<LifeSituation>>({});
   const [isOpen, setIsOpen] = useState(false);
@@ -96,7 +87,6 @@ export const LifeTriageTool: React.FC<LifeTriageToolProps> = ({
   const answer = <K extends keyof LifeSituation>(key: K, value: LifeSituation[K]) => {
     const next: Partial<LifeSituation> = { ...situation, [key]: value };
 
-    /* แก้ข้อต้นทางแล้วให้ถามข้อถัดไปใหม่ ไม่กระโดดไปผลลัพธ์ด้วยคำตอบเก่า */
     if (key === 'income') {
       delete next.pressure;
       delete next.time;
@@ -123,13 +113,111 @@ export const LifeTriageTool: React.FC<LifeTriageToolProps> = ({
     );
   };
 
-  const summary = plan
-    ? plan.headline
-    : 'ตอบ 3 ข้อ รู้ว่าสัปดาห์นี้ควรเริ่มอะไร';
+  const summary = plan ? plan.headline : 'ตอบ 3 ข้อ รู้ว่าสัปดาห์นี้ควรเริ่มอะไร';
+
+  const dialogNode = isOpen ? (
+    <div
+      className={`absolute inset-0 z-[130] bg-slate-900/50 backdrop-blur-[2px] flex flex-col font-prompt ${
+        isPcMode ? 'items-center justify-center p-4' : 'items-center justify-end pt-8'
+      }`}
+      onClick={() => setIsOpen(false)}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="ชีวิตฉันตอนนี้"
+        onClick={(e) => e.stopPropagation()}
+        className={`w-full max-w-[430px] bg-white border border-slate-900/10 flex flex-col shadow-2xl overflow-hidden animate-slide-up ${
+          isPcMode ? 'rounded-[26px] max-h-[90%]' : 'rounded-t-[26px] max-h-full'
+        }`}
+      >
+        <header className="px-4 pt-2.5 pb-3 border-b border-slate-900/10 bg-white shrink-0">
+          {!isPcMode && (
+            <div
+              aria-hidden="true"
+              className="w-9 h-1 rounded-full bg-slate-900/15 mx-auto mb-2.5"
+            />
+          )}
+          <div className="flex items-center gap-2.5">
+            {step > 0 && step < 3 ? (
+              <button
+                type="button"
+                onClick={() => setStep((current) => Math.max(0, current - 1))}
+                aria-label="ย้อนกลับ"
+                className="w-9 h-9 rounded-full border border-slate-900/10 flex items-center justify-center text-slate-600 hover:border-slate-900/35 shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            ) : (
+              <span className="w-9 h-9 rounded-full bg-[#F8FAFC] border border-slate-900/[0.08] flex items-center justify-center text-[#0F172A] shrink-0">
+                <Compass className="w-4 h-4" />
+              </span>
+            )}
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[10.5px] font-mono font-bold text-[#FF1A1A] tabular-nums">
+                  {step === 3 ? '03' : `0${step + 1}`}/03
+                </span>
+                <h3 className="text-[15px] font-extrabold text-[#0F172A] leading-tight">
+                  ชีวิตฉันตอนนี้
+                </h3>
+              </div>
+              <p className="text-[11px] text-slate-500 truncate">
+                {step === 3
+                  ? 'แผนเริ่มต้นของคุณ'
+                  : 'ตอบสั้นๆ 3 ข้อ ไม่ต้องใช้ชื่อหรือเลขบัตร'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="ปิด"
+              className="w-9 h-9 rounded-full border border-slate-900/10 flex items-center justify-center text-slate-600 hover:border-slate-900/35 shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
+
+        <div className="flex gap-1 px-4 pt-3 shrink-0" aria-hidden>
+          {[0, 1, 2].map((index) => (
+            <span
+              key={index}
+              className={`h-[2px] flex-1 transition-colors ${
+                step >= index ? 'bg-[#FF1A1A]' : 'bg-slate-900/10'
+              }`}
+            />
+          ))}
+        </div>
+
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 bg-[#FAFAFB]">
+          <LifeTriageSteps
+            step={step}
+            plan={plan}
+            checked={checked}
+            selectedTool={selectedTool}
+            onAnswer={answer}
+            onToggleStep={toggleStep}
+            onOpenTool={(tool) => {
+              setIsOpen(false);
+              onSelectTool(tool);
+            }}
+            onResetToStepZero={() => setStep(0)}
+          />
+        </main>
+      </div>
+    </div>
+  ) : null;
+
+  const portalTarget =
+    isOpen && typeof document !== 'undefined'
+      ? document.getElementById(isPcMode ? 'ecosystem-pc-frame' : 'ecosystem-mobile-frame')
+      : null;
 
   return (
     <>
-      {/* 01 — ทางเข้าด้วยชีวิตจริง ไม่ใช่แบบสำมะโน */}
       <section className="rounded-[22px] bg-white border border-slate-900/10 overflow-hidden">
         <button
           type="button"
@@ -148,7 +236,7 @@ export const LifeTriageTool: React.FC<LifeTriageToolProps> = ({
                   ชีวิตฉันตอนนี้
                 </span>
               </div>
-              <span className="text-[10.5px] text-slate-500 block leading-snug mt-0.5 line-clamp-2">
+              <span className="text-[11px] text-slate-500 block leading-snug mt-0.5 line-clamp-2">
                 {summary}
               </span>
             </div>
@@ -160,291 +248,7 @@ export const LifeTriageTool: React.FC<LifeTriageToolProps> = ({
         </button>
       </section>
 
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[130] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 font-prompt"
-          role="dialog"
-          aria-modal="true"
-          aria-label="ชีวิตฉันตอนนี้"
-        >
-          <div className="w-full max-w-xl bg-white border border-slate-900/10 rounded-[26px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <header className="px-4 py-3 border-b border-slate-900/10 flex items-center gap-2.5 bg-white shrink-0">
-              {step > 0 && step < 3 ? (
-                <button
-                  type="button"
-                  onClick={() => setStep((current) => Math.max(0, current - 1))}
-                  aria-label="ย้อนกลับ"
-                  className="w-9 h-9 rounded-full border border-slate-900/10 flex items-center justify-center text-slate-600 hover:border-slate-900/35 shrink-0"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-              ) : (
-                <span className="w-9 h-9 rounded-full bg-[#F8FAFC] border border-slate-900/[0.08] flex items-center justify-center text-[#0F172A] shrink-0">
-                  <Compass className="w-4 h-4" />
-                </span>
-              )}
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-[10px] font-mono font-bold text-[#FF1A1A]">
-                    {step === 3 ? '03' : `0${step + 1}`}/03
-                  </span>
-                  <h3 className="text-sm font-extrabold text-[#0F172A] leading-tight">
-                    ชีวิตฉันตอนนี้
-                  </h3>
-                </div>
-                <p className="text-[10px] text-slate-500 truncate">
-                  {step === 3
-                    ? 'แผนเริ่มต้นของคุณ'
-                    : 'ตอบสั้นๆ 3 ข้อ ไม่ต้องใช้ชื่อหรือเลขบัตร'}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="ปิด"
-                className="w-9 h-9 rounded-full border border-slate-900/10 flex items-center justify-center text-slate-600 hover:border-slate-900/35 shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </header>
-
-            <div className="flex gap-1 px-4 pt-3 shrink-0" aria-hidden>
-              {[0, 1, 2].map((index) => (
-                <span
-                  key={index}
-                  className={`h-[2px] flex-1 transition-colors ${
-                    step >= index ? 'bg-[#FF1A1A]' : 'bg-slate-900/10'
-                  }`}
-                />
-              ))}
-            </div>
-
-            <main className="flex-1 overflow-y-auto p-4 space-y-4">
-              {step === 0 && (
-                <section className="space-y-2.5">
-                  <div>
-                    <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-slate-500">
-                      ข้อ 1 จาก 3
-                    </span>
-                    <h4 className="text-[15px] font-extrabold text-[#0F172A] leading-snug mt-0.5">
-                      รายได้หลักตอนนี้มาจากไหน
-                    </h4>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {LIFE_INCOME_OPTIONS.map((option, index) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        data-life-triage-option={option.id}
-                        onClick={() => answer('income', option.id as LifeIncome)}
-                        className="rounded-[18px] border border-slate-900/10 bg-white p-3 min-h-[56px] flex items-start gap-2.5 text-left transition-colors hover:border-slate-900/35 active:scale-[0.99]"
-                      >
-                        <span className="text-[10px] font-mono font-bold text-[#FF1A1A] tabular-nums mt-0.5">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[12px] font-bold text-[#0F172A] leading-snug">
-                            {option.label}
-                          </span>
-                          <span className="block text-[10px] text-slate-500 mt-0.5">
-                            {option.hint}
-                          </span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {step === 1 && (
-                <section className="space-y-2.5">
-                  <div>
-                    <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-slate-500">
-                      ข้อ 2 จาก 3
-                    </span>
-                    <h4 className="text-[15px] font-extrabold text-[#0F172A] leading-snug mt-0.5">
-                      เรื่องไหนหนักที่สุดในสัปดาห์นี้
-                    </h4>
-                  </div>
-                  <div className="rounded-[20px] border border-slate-900/10 bg-white divide-y divide-slate-900/[0.07] overflow-hidden">
-                    {LIFE_PRESSURE_OPTIONS.map((option, index) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        data-life-triage-option={option.id}
-                        onClick={() => answer('pressure', option.id as LifePressure)}
-                        className="w-full min-h-[52px] px-3.5 py-2.5 flex items-center gap-2.5 text-left transition-colors hover:bg-[#F8FAFC] active:scale-[0.995]"
-                      >
-                        <span className="text-[10px] font-mono font-bold text-[#FF1A1A] tabular-nums shrink-0">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="text-[12px] font-bold text-[#0F172A] leading-snug min-w-0">
-                          {option.label}
-                        </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-300 ml-auto shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {step === 2 && (
-                <section className="space-y-2.5">
-                  <div>
-                    <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-slate-500">
-                      ข้อ 3 จาก 3
-                    </span>
-                    <h4 className="text-[15px] font-extrabold text-[#0F172A] leading-snug mt-0.5">
-                      สัปดาห์นี้มีเวลาเรื่องนี้เท่าไร
-                    </h4>
-                  </div>
-                  <div className="rounded-[20px] border border-slate-900/10 bg-white divide-y divide-slate-900/[0.07] overflow-hidden">
-                    {LIFE_TIME_OPTIONS.map((option, index) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        data-life-triage-option={option.id}
-                        onClick={() => answer('time', option.id as LifeTime)}
-                        className="w-full min-h-[56px] px-3.5 py-2.5 flex items-center gap-2.5 text-left transition-colors hover:bg-[#F8FAFC] active:scale-[0.995]"
-                      >
-                        <span className="text-[10px] font-mono font-bold text-[#FF1A1A] tabular-nums shrink-0">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="text-[12px] font-bold text-[#0F172A] leading-snug">
-                          {option.label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {step === 3 && plan && (
-                <div data-life-triage-result className="space-y-3">
-                  <section className="rounded-[22px] bg-white border border-slate-900/10 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9.5px] font-mono uppercase tracking-[0.14em] text-slate-500">
-                        แผนเริ่มต้น 7 วัน
-                      </span>
-                      <span className="text-[9.5px] font-mono text-slate-400 tabular-nums">
-                        {plan.totalMinutes} นาที
-                      </span>
-                    </div>
-                    <p className="text-[10.5px] text-slate-500 mt-1">{plan.headline}</p>
-                    <p className="text-sm font-extrabold text-[#0F172A] leading-snug mt-1">
-                      เริ่มจากเรื่องเดียว: {plan.focus}
-                    </p>
-                  </section>
-
-                  <div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[11.5px] font-extrabold text-[#0F172A]">
-                        ทำ 3 อย่างนี้
-                      </span>
-                      <span className="text-[9px] font-mono text-slate-400">
-                        แตะเพื่อติ๊ก
-                      </span>
-                    </div>
-                    <div className="mt-1.5 rounded-[20px] border border-slate-900/10 bg-white divide-y divide-slate-900/[0.07] overflow-hidden">
-                      {plan.steps.map((item, index) => (
-                        <button
-                          key={index}
-                          type="button"
-                          onClick={() => toggleStep(index)}
-                          aria-pressed={checked[index]}
-                          className="w-full min-h-[56px] px-3.5 py-2.5 flex items-start gap-2.5 text-left transition-colors hover:bg-[#F8FAFC]"
-                        >
-                          <span
-                            className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                              checked[index]
-                                ? 'bg-[#FF1A1A] border-[#FF1A1A] text-white'
-                                : 'border-slate-900/20 text-transparent'
-                            }`}
-                          >
-                            <Check className="w-3 h-3" />
-                          </span>
-                          <span className="min-w-0">
-                            <span
-                              className={`block text-[12px] leading-snug ${
-                                checked[index]
-                                  ? 'line-through text-slate-500'
-                                  : 'text-[#0F172A] font-medium'
-                              }`}
-                            >
-                              {item.text}
-                            </span>
-                            <span className="block text-[9px] font-mono text-slate-400 mt-0.5">
-                              {item.minutes} นาที
-                            </span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {selectedTool && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsOpen(false);
-                        onSelectTool(selectedTool);
-                      }}
-                      data-life-triage-cta={selectedTool.id}
-                      className="w-full min-h-[48px] rounded-[16px] bg-[#FF1A1A] text-white px-4 py-2.5 flex items-center justify-between gap-2 active:scale-[0.99]"
-                    >
-                      <span className="text-[12px] font-extrabold text-left leading-snug">
-                        เปิด {selectedTool.title}
-                      </span>
-                      <ChevronRight className="w-4 h-4 shrink-0" />
-                    </button>
-                  )}
-
-                  <section className="rounded-[18px] border border-slate-900/10 bg-white p-3 space-y-2">
-                    <p className="flex items-start gap-2 text-[11px] leading-snug">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#D97706] shrink-0" />
-                      <span>
-                        <span className="font-bold text-[#0F172A]">ระวัง:</span>{' '}
-                        <span className="text-slate-600">{plan.avoid}</span>
-                      </span>
-                    </p>
-                    <p className="flex items-start gap-2 text-[11px] leading-snug">
-                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      <span>
-                        <span className="font-bold text-[#0F172A]">คุยกับ:</span>{' '}
-                        <span className="text-slate-600">{plan.talkTo}</span>
-                      </span>
-                    </p>
-                    <p className="text-[9.5px] text-slate-500 border-t border-slate-900/[0.07] pt-2 leading-relaxed">
-                      {plan.timeNote}
-                    </p>
-                  </section>
-
-                  <p className="text-[9px] text-slate-400 leading-relaxed">
-                    เป็นแนวทางตั้งต้น ไม่ใช่คำแนะนำการเงินหรือกฎหมาย •
-                    คำตอบถูกเก็บไว้ในเครื่องนี้เท่านั้น
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => setStep(0)}
-                    className="min-h-[44px] text-[11px] font-bold text-slate-500 hover:text-[#0F172A]"
-                  >
-                    แก้คำตอบ
-                  </button>
-                </div>
-              )}
-
-              {step < 3 && (
-                <p className="text-[9.5px] text-slate-400">
-                  เลือกแล้วไปข้อถัดไปอัตโนมัติ • ย้อนกลับได้ตลอด
-                </p>
-              )}
-            </main>
-          </div>
-        </div>
-      )}
+      {dialogNode && (portalTarget ? createPortal(dialogNode, portalTarget) : dialogNode)}
     </>
   );
 };

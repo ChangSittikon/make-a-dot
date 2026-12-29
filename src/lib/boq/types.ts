@@ -16,18 +16,18 @@ export interface Bf1DivisionMeta {
 }
 
 export const BF1_DIVISIONS: readonly Bf1DivisionMeta[] = [
-  { code: '01', nameTh: 'งานเตรียมการ ดินขุด และเสาเข็ม', shortTh: 'เตรียมการ/เข็ม' },
-  { code: '02', nameTh: 'งานโครงสร้างคอนกรีตเสริมเหล็ก', shortTh: 'โครงสร้าง ค.ส.ล.' },
-  { code: '03', nameTh: 'งานก่ออิฐและฉาบปูน', shortTh: 'ก่ออิฐ/ฉาบ' },
-  { code: '04', nameTh: 'งานพื้นและโครงสร้างรองรับ', shortTh: 'พื้น' },
-  { code: '05', nameTh: 'งานโครงหลังคาและวัสดุมุง', shortTh: 'หลังคา' },
-  { code: '06', nameTh: 'งานกระเบื้องและผิวตกแต่ง', shortTh: 'กระเบื้อง' },
-  { code: '07', nameTh: 'งานฝ้าเพดานและกันซึม', shortTh: 'ฝ้า/กันซึม' },
-  { code: '08', nameTh: 'งานประตู หน้าต่าง และกระจกอลูมิเนียม', shortTh: 'ประตู/หน้าต่าง' },
-  { code: '09', nameTh: 'งานทาสีและเคลือบผิว', shortTh: 'ทาสี' },
-  { code: '10', nameTh: 'งานระบบไฟฟ้าและสื่อสาร', shortTh: 'ไฟฟ้า' },
-  { code: '11', nameTh: 'งานระบบสุขาภิบาลและประปา', shortTh: 'สุขาภิบาล' },
-  { code: '12', nameTh: 'งานภูมิสถาปัตย์และงานเฉพาะโครงการ', shortTh: 'ภูมิสถาปัตย์/พิเศษ' },
+  { code: '01', nameTh: 'งานโครงสร้าง', shortTh: 'โครงสร้าง/ดิน' },
+  { code: '02', nameTh: 'งานโครงหลังคาและวัสดุมุง', shortTh: 'หลังคา' },
+  { code: '03', nameTh: 'งานก่อฉาบผนัง', shortTh: 'ก่อฉาบผนัง' },
+  { code: '04', nameTh: 'งานกระเบื้องและวัสดุตกแต่งผิว', shortTh: 'กระเบื้อง/ผิว' },
+  { code: '05', nameTh: 'งานฝ้าเพดาน', shortTh: 'ฝ้าเพดาน' },
+  { code: '06', nameTh: 'งานประตู หน้าต่าง และอลูมิเนียม', shortTh: 'ประตู/หน้าต่าง' },
+  { code: '07', nameTh: 'งานทาสีและผิวสำเร็จ', shortTh: 'ทาสี' },
+  { code: '08', nameTh: 'งานระบบไฟฟ้า', shortTh: 'ไฟฟ้า' },
+  { code: '09', nameTh: 'งานระบบประปา สุขาภิบาล และสุขภัณฑ์', shortTh: 'ประปา/สุขภัณฑ์' },
+  { code: '10', nameTh: 'งานสระว่ายน้ำ', shortTh: 'สระว่ายน้ำ' },
+  { code: '11', nameTh: 'งานตกแต่งประกอบอาคารและเบ็ดเตล็ดอื่นๆ', shortTh: 'ตกแต่ง/เบ็ดเตล็ด' },
+  { code: '12', nameTh: 'ค่าจัดการงานก่อสร้าง', shortTh: 'ค่าจัดการงานก่อสร้าง' },
 ] as const;
 
 export const DIVISION_NAME_MAP: Record<string, string> = Object.fromEntries(
@@ -104,6 +104,13 @@ export const RAIL_POLICIES: readonly RailPolicySpec[] = [
   },
 ] as const;
 
+export interface OwnerScopeItem {
+  lineId: string;
+  nameTh: string;
+  netQty: number;
+  unit: string;
+}
+
 export interface DivisionBenchmark {
   divisionCode: string;
   nameTh: string;
@@ -113,6 +120,7 @@ export interface DivisionBenchmark {
   benchmarkSatang: number;
   estimateLineCount: number;
   missingLineCount: number;
+  byOwnerCount?: number;
 }
 
 export interface QuoteComparisonRow {
@@ -155,6 +163,8 @@ export interface EscrowPlanPreview {
   layer1DirectSatang: number;
   layer2SpreadSatang: number;
   totalWithVatSatang: number;
+  managementAllocatedSatang?: number;
+  ownerScopeItems?: OwnerScopeItem[];
   ubsShareSatang: number;
   directorGovSatang: number;
   juryPoolSatang: number;

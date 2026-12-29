@@ -40,6 +40,7 @@ export async function POST(
       include: {
         lines: {
           select: {
+            lineId: true,
             divisionCode: true,
             materialTotalSatang: true,
             laborTotalSatang: true,
@@ -54,7 +55,7 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'ไม่พบเอกสาร BOQ นี้' }, { status: 404 });
     }
 
-    const divisions = aggregateByDivision(doc.lines);
+    const divisions = aggregateByDivision(doc.lines, doc.schemaVersion);
     const comparison = compareQuoteAgainstBoq(divisions, parsed.data.entries);
 
     const saved = await prisma.$transaction(async (tx) => {
