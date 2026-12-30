@@ -17,6 +17,7 @@ export default function NegotiatePage() {
   const [kpis, setKpis] = useState([{ metric: '', target: '', deadline: '' }]);
   const [contractType, setContractType] = useState('SMART_CONTRACT');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     async function fetchBounty() {
@@ -66,13 +67,13 @@ export default function NegotiatePage() {
       });
       const data = await res.json();
       if (data.success) {
-        alert('ตกลงรับงานและเข้าสู่โหมดเจรจาสำเร็จ!');
+        setNotice({ kind: 'ok', text: 'ตกลงรับงานและเข้าสู่โหมดเจรจาสำเร็จ!' });
         router.push('/profile');
       } else {
-        alert('เกิดข้อผิดพลาด: ' + data.error);
+        setNotice({ kind: 'err', text: 'เกิดข้อผิดพลาด: ' + data.error });
       }
-    } catch (e) {
-      alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    } catch {
+      setNotice({ kind: 'err', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' });
     } finally {
       setIsSubmitting(false);
     }
@@ -228,6 +229,11 @@ export default function NegotiatePage() {
             >
               {isSubmitting ? 'กำลังดำเนินการ...' : 'ยืนยันข้อตกลง (Accept)'}
             </button>
+            {notice && (
+              <p role="status" className={`mt-2 text-center text-xs font-semibold ${notice.kind === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>
+                {notice.text}
+              </p>
+            )}
             <p className="text-center text-[10px] text-gray-400 mt-3 mb-4">
               เมื่อกดปุ่มนี้ ระบบจะทำการล็อกทรัพยากร (Escrow) และเริ่มนับเวลาทำงานทันที
             </p>

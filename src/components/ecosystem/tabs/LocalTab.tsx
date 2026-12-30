@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { PIPELINE_TABS } from '../pipelineConstants';
 import { StepScopeView } from '../pipeline/StepScopeView';
 import { ALL_SUB_INDUSTRIES } from '../allSubIndustries';
@@ -28,8 +29,8 @@ import {
   Plus,
   ArrowLeft,
   Wallet,
-  Sparkles,
   PhoneCall,
+  Loader2,
 } from 'lucide-react';
 import { LocalRfqModal, LocalAddPinModal } from './LocalTabModals';
 
@@ -161,11 +162,19 @@ export const LocalTab: React.FC<LocalTabProps> = ({
   const [maxRadiusKm, setMaxRadiusKm] = useState<number>(30);
   const [filterType, setFilterType] = useState<string>('ALL');
   const [activePinId, setActivePinId] = useState<string>('');
-  const [pinnedIds, setPinnedIds] = useState<Record<string, boolean>>({});
   const [customPins, setCustomPins] = useState<NearbyFactoryPin[]>([]);
   const [radarMode, setRadarMode] = useState<'FACTORIES' | 'BOUNTIES'>('FACTORIES');
   const [activeBountyId, setActiveBountyId] = useState<string>('bounty_night_plumbing');
   const [bountyScriptCopied, setBountyScriptCopied] = useState<boolean>(false);
+  const [claimingBountyId, setClaimingBountyId] = useState<string | null>(null);
+  const [claimedBounties, setClaimedBounties] = useState<
+    Record<string, { problemNodeId: string; title: string }>
+  >({});
+  const [claimError, setClaimError] = useState<{
+    bountyId: string;
+    message: string;
+    requiresSignIn?: boolean;
+  } | null>(null);
 
   // Modal states
   const [rfqTarget, setRfqTarget] = useState<NearbyFactoryPin | null>(null);
@@ -195,22 +204,18 @@ export const LocalTab: React.FC<LocalTabProps> = ({
     return [...customPins, ...base];
   }, [activeChain, activeNode, activeOpp, selectedZoneId, customPins]);
 
-  // Auto-pin the primary matched factories when bridged from ProductionTab
-  useEffect(() => {
-    if (productionBridge) {
-      setActiveStep(2);
-    }
-    const initialPinned: Record<string, boolean> = {};
+  const [pinOverrides, setPinOverrides] = useState<Record<string, boolean>>({});
+  const pinnedIds = useMemo(() => {
+    const merged: Record<string, boolean> = {};
     generatedPins.forEach((p) => {
-      if (p.isPrimaryMatch) {
-        initialPinned[p.id] = true;
-      }
+      if (p.isPrimaryMatch) merged[p.id] = true;
     });
-    setPinnedIds((prev) => ({ ...initialPinned, ...prev }));
-    if (generatedPins.length > 0) {
-      setActivePinId(generatedPins[0].id);
-    }
-  }, [productionBridge?.timestamp, activeChain.product.product_id, selectedZoneId]);
+    return { ...merged, ...pinOverrides };
+  }, [generatedPins, pinOverrides]);
+
+  const effectiveActivePinId = activePinId && generatedPins.some((p) => p.id === activePinId)
+    ? activePinId
+    : (generatedPins[0]?.id || '');
 
   const filteredPins = useMemo(() => {
     return generatedPins.filter((p) => {
@@ -223,14 +228,73 @@ export const LocalTab: React.FC<LocalTabProps> = ({
   }, [generatedPins, maxRadiusKm, filterType, pinnedIds]);
 
   const selectedPin =
-    filteredPins.find((p) => p.id === activePinId) ||
+    filteredPins.find((p) => p.id === effectiveActivePinId) ||
     filteredPins[0] ||
     generatedPins[0];
 
   const pinnedCount = Object.values(pinnedIds).filter(Boolean).length;
 
   const togglePinPartner = (id: string) => {
-    setPinnedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    setPinOverrides((prev) => ({ ...prev, [id]: !pinnedIds[id] }));
+  };
+
+  const handleClaimLocalBounty = async (bounty: HyperLocalBountyPin) => {
+    if (claimingBountyId) return;
+    setClaimingBountyId(bounty.id);
+    setClaimError(null);
+    try {
+      const res = await fetch('/api/bounties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rawDescription: `${bounty.title} — ${bounty.description} (พิกัด: ${bounty.locationArea})`,
+          problemCategory: bounty.categoryLabel,
+          bountyType: 'CASH',
+          bountyPrizeSatang: Math.round(bounty.bountyRewardThb * 100),
+          bountyDescription: bounty.earningModel,
+          impactScale: 'LOCAL',
+          urgencyState: bounty.urgentLevel === 'CRITICAL_24H' ? 'HOT_MISSION' : 'NORMAL',
+          deepAttributes: {
+            source: 'ecosystem_local_radar',
+            localBountyKey: bounty.id,
+            locationArea: bounty.locationArea,
+            distanceKm: bounty.distanceKm,
+            axisLabel: bounty.axisLabel,
+            script: bounty.script,
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setClaimError({
+          bountyId: bounty.id,
+          message: 'กรุณาเข้าสู่ระบบก่อนบันทึกเควสต์ลงบอร์ดงาน',
+          requiresSignIn: true,
+        });
+        return;
+      }
+      if (!res.ok || !data?.problemNodeId) {
+        setClaimError({
+          bountyId: bounty.id,
+          message:
+            typeof data?.error === 'string'
+              ? data.error
+              : 'บันทึกเควสต์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+        });
+        return;
+      }
+      setClaimedBounties((prev) => ({
+        ...prev,
+        [bounty.id]: { problemNodeId: data.problemNodeId, title: bounty.title },
+      }));
+    } catch {
+      setClaimError({
+        bountyId: bounty.id,
+        message: 'เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+      });
+    } finally {
+      setClaimingBountyId(null);
+    }
   };
 
   const handleAddCustomPin = (e: React.FormEvent) => {
@@ -262,7 +326,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
       isPrimaryMatch: true,
     };
     setCustomPins((prev) => [customPin, ...prev]);
-    setPinnedIds((prev) => ({ ...prev, [customPin.id]: true }));
+    setPinOverrides((prev) => ({ ...prev, [customPin.id]: true }));
     setActivePinId(customPin.id);
     setNewPinName('');
     setNewPinArea('');
@@ -273,7 +337,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
     e.preventDefault();
     if (!rfqTarget) return;
     setRfqSubmittedId(rfqTarget.id);
-    setPinnedIds((prev) => ({ ...prev, [rfqTarget.id]: true }));
+    setPinOverrides((prev) => ({ ...prev, [rfqTarget.id]: true }));
     setTimeout(() => {
       setRfqTarget(null);
     }, 900);
@@ -661,7 +725,7 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                       <span className="italic select-all">&ldquo;{activeBounty.script}&rdquo;</span>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-1">
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -675,14 +739,55 @@ export const LocalTab: React.FC<LocalTabProps> = ({
                       >
                         {bountyScriptCopied ? '✓ คัดลอกสคริปต์แล้ว' : '📋 คัดลอกสคริปต์'}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => alert(`คุณได้เลือกรับเควสต์: "${activeBounty.title}" พิกัด: ${activeBounty.locationArea}`)}
-                        className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:opacity-95 text-white text-[10.5px] font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
-                      >
-                        🚀 รับเควสต์ & เริ่มปฏิบัติการ
-                      </button>
+                      {claimedBounties[activeBounty.id] ? (
+                        <Link
+                          href={`/profile/bounty/${claimedBounties[activeBounty.id].problemNodeId}`}
+                          className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold shadow-xs inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>เปิดดูเควสต์ที่บันทึกแล้ว</span>
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={claimingBountyId === activeBounty.id}
+                          onClick={() => handleClaimLocalBounty(activeBounty)}
+                          className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:opacity-95 text-white text-[10.5px] font-bold shadow-xs active:scale-95 transition-all cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+                        >
+                          {claimingBountyId === activeBounty.id ? (
+                            <>
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              <span>กำลังบันทึกเควสต์...</span>
+                            </>
+                          ) : (
+                            <span>รับเควสต์ &amp; บันทึกลงบอร์ด</span>
+                          )}
+                        </button>
+                      )}
                     </div>
+
+                    {claimedBounties[activeBounty.id] && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[10.5px] text-emerald-200">
+                        <span>บันทึกเควสต์ลงฐานข้อมูลแล้ว (สถานะ OPEN)</span>
+                        <Link href="/board" className="font-bold text-emerald-300 underline">
+                          ดูบนบอร์ดงาน
+                        </Link>
+                      </div>
+                    )}
+
+                    {claimError && claimError.bountyId === activeBounty.id && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-950/60 border border-amber-500/40 text-[10.5px] text-amber-200">
+                        <span>{claimError.message}</span>
+                        {claimError.requiresSignIn && (
+                          <Link
+                            href="/api/auth/signin?callbackUrl=/ecosystem"
+                            className="font-bold text-amber-300 underline"
+                          >
+                            เข้าสู่ระบบ
+                          </Link>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })()}

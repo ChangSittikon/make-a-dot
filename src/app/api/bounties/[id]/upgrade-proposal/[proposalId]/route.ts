@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth-mock';
+import { getSessionUser } from '@/lib/auth-session';
 import { prisma } from '@/lib/prisma';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string, proposalId: string }> }) {
   try {
     const resolvedParams = await params;
-    const user = await getCurrentUser();
+    const user = await getSessionUser();
     
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -27,7 +27,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ error: 'Bounty not found' }, { status: 404 });
     }
 
-    if (bounty.requesterId !== user.id) {
+    if (bounty.requesterId !== user.id && user.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Only the requester can approve or reject proposals' }, { status: 403 });
     }
 
@@ -65,19 +65,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         data: { status: 'REJECTED' }
       });
 
-      // Ensure mock industry exists
-      const mockIndustry = await tx.industry.upsert({
-        where: { id: 'mock-industry' },
-        update: {},
-        create: { id: 'mock-industry', name: 'Technology' }
-      });
+      // Resolve real industry (requester's industry or first seeded industry)
+      const targetIndustry =
+        (bounty.requesterIndustryId
+          ? await tx.industry.findUnique({ where: { id: bounty.requesterIndustryId } })
+          : null) ??
+        (await tx.industry.findFirst({ orderBy: { order: 'asc' } }));
+
+      if (!targetIndustry) {
+        throw new Error('ไม่พบหมวดอุตสาหกรรมในฐานข้อมูล');
+      }
 
       // 2. Create new Project Entity
       const newProject = await tx.project.create({
         data: {
           title: `Project: ${bounty.rawDescription.substring(0, 30)}...`,
           description: `Upgraded from Bounty ${bounty.id}. Vision: ${proposal.vision}`,
-          industryId: mockIndustry.id,
+          industryId: targetIndustry.id,
           ownerId: bounty.requesterId,
           status: 'ACTIVE',
           budgetSatang: bounty.bountyPrizeSatang,

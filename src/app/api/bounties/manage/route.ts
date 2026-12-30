@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { getCurrentUser } from "@/lib/auth-mock";
+import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth-session";
 
-const prisma = new PrismaClient();
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
-    const user = await getCurrentUser();
+    const user = await getSessionUser();
     if (!user) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     const filter = url.searchParams.get("filter") || "ALL";
 
     // Build the status filter according to the precise schema constraints
-    let statusFilter: any = undefined;
+    let statusFilter: string | { in: string[] } | undefined = undefined;
     
     switch (filter) {
       case "OPEN":

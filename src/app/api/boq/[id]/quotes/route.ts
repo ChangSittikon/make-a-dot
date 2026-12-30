@@ -100,3 +100,50 @@ export async function POST(
     return NextResponse.json({ success: false, error: 'Failed to compare contractor quote' }, { status: 500 });
   }
 }
+
+const patchQuoteSchema = z.object({
+  quoteId: z.string().min(1),
+  status: z.enum(['COMPARED', 'SHORTLISTED', 'AWARDED']),
+});
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id: boqDocumentId } = await params;
+    const body = await request.json();
+    const parsed = patchQuoteSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, error: 'สถานะใบเสนอราคาไม่ถูกต้อง' }, { status: 400 });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const target = await tx.contractorQuote.findFirst({
+        where: { id: parsed.data.quoteId, boqDocumentId },
+      });
+      if (!target) return null;
+
+      if (parsed.data.status === 'AWARDED') {
+        await tx.contractorQuote.updateMany({
+          where: { boqDocumentId, status: 'AWARDED', id: { not: target.id } },
+          data: { status: 'SHORTLISTED' },
+        });
+      }
+
+      return tx.contractorQuote.update({
+        where: { id: target.id },
+        data: { status: parsed.data.status },
+      });
+    });
+
+    if (!updated) {
+      return NextResponse.json({ success: false, error: 'ไม่พบใบเสนอราคานี้' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, quote: updated });
+  } catch (error) {
+    console.error('[PATCH /api/boq/[id]/quotes]', error);
+    return NextResponse.json({ success: false, error: 'อัปเดตสถานะผู้รับเหมาไม่สำเร็จ' }, { status: 500 });
+  }
+}

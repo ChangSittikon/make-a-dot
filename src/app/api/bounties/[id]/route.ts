@@ -1,19 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/auth';
-import { getCurrentUser } from '@/lib/auth-mock';
+import { getSessionUser } from '@/lib/auth-session';
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await auth();
-    let currentUserId: string | undefined = session?.user?.id;
-    if (!currentUserId) {
-      const mockUser = await getCurrentUser();
-      currentUserId = mockUser?.id;
-    }
-    if (!currentUserId) {
+    const user = await getSessionUser();
+    if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
+    const currentUserId = user.id;
 
     const body = await request.json();
     const resolvedParams = await params;
@@ -23,8 +18,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (body.scoutReward !== undefined) {
       const existing = await prisma.problemNode.findUnique({
         where: { id: problemNodeId },
-        select: { deepAttributes: true }
+        select: { deepAttributes: true, requesterId: true }
       });
+      if (!existing) {
+        return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+      }
+      if (existing.requesterId !== currentUserId && user.role !== 'ADMIN') {
+        return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
+      }
 
       let deep: Record<string, unknown> = {};
       if (existing?.deepAttributes) {

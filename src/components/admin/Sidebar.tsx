@@ -23,6 +23,7 @@ interface SidebarProps {
 export function Sidebar({ industries = defaultIndustries, activeId = "1", onSelect }: SidebarProps) {
   const [active, setActive] = useState(activeId);
   const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>({});
+  const [sidebarError, setSidebarError] = useState<string | null>(null);
 
   const handleSelect = (id: string) => {
     setActive(id);
@@ -46,10 +47,11 @@ export function Sidebar({ industries = defaultIndustries, activeId = "1", onSele
       if (res.ok) {
         window.location.reload();
       } else {
-        alert("เกิดข้อผิดพลาดในการบันทึก");
+        setSidebarError("เกิดข้อผิดพลาดในการบันทึก");
       }
     } catch (e) {
       console.error(e);
+      setSidebarError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้");
     }
   };
 
@@ -205,6 +207,9 @@ export function Sidebar({ industries = defaultIndustries, activeId = "1", onSele
         <button onClick={() => handleAddIndustry()} className="mt-4 shrink-0 w-full border border-dashed border-gray-300 text-gray-500 text-xs py-2 rounded-xl hover:bg-gray-50 hover:text-brand-black transition flex items-center justify-center gap-2">
           <i className="fa-solid fa-plus text-[10px]" /> เพิ่มสายงานใหม่
         </button>
+        {sidebarError && (
+          <p role="alert" className="mt-2 text-xs font-semibold text-[#FF1A1A] px-2">{sidebarError}</p>
+        )}
       </div>
     </aside>
   );

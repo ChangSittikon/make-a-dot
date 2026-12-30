@@ -89,10 +89,10 @@ export default function BountyNegotiationInbox({
 
         router.refresh();
       } else {
-        alert(data.error || "เกิดข้อผิดพลาดในการประมวลผล");
+        setActionMessage(data.error || "เกิดข้อผิดพลาดในการประมวลผล");
       }
     } catch {
-      alert("เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย");
+      setActionMessage("เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย");
     } finally {
       setProcessingId(null);
     }

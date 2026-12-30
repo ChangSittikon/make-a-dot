@@ -1,9 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
-import { getCurrentUser } from '@/lib/auth-mock';
+import { notFound } from 'next/navigation';
+import { getSessionUser } from '@/lib/auth-session';
 import { prisma } from '@/lib/prisma';
 import BountySummaryCard from '@/components/bounty/BountySummaryCard';
 import StickySolverBar from '@/components/bounty/StickySolverBar';
+
+export const dynamic = 'force-dynamic';
 
 export default async function BountyDetailPage({ 
   params,
@@ -15,7 +18,7 @@ export default async function BountyDetailPage({
   const resolvedParams = await params;
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const referrerId = typeof resolvedSearchParams?.ref === 'string' ? resolvedSearchParams.ref : null;
-  const user = await getCurrentUser();
+  const user = await getSessionUser();
   
   const bountyInclude = {
     requester: true,
@@ -36,88 +39,18 @@ export default async function BountyDetailPage({
     },
   };
 
-  // Try to fetch bounty, otherwise fallback to mock
-  let bounty = await prisma.problemNode.findUnique({
+  const bounty = await prisma.problemNode.findUnique({
     where: { id: resolvedParams.id },
     include: bountyInclude,
   });
 
-  
   if (!bounty) {
-    // Upsert a test bounty so the UI and API works
-    bounty = await prisma.problemNode.upsert({
-      where: { id: resolvedParams.id },
-      update: {},
-      create: {
-        id: resolvedParams.id,
-        rawDescription: "ต้องการทีมพัฒนา MVP สำหรับจองคิวร้านอาหาร โดยต้องการฟีเจอร์พื้นฐาน...",
-        entityType: "ENTERPRISE",
-        primaryGap: "SKILL_GAP",
-        urgencyState: "HOT_MISSION",
-        bountyPrizeSatang: 5000000,
-        requesterId: user?.id || "",
-      },
-      include: bountyInclude,
-    });
-
-    // Seed mock proposals if we just created the bounty
-    const mockUser1 = await prisma.user.upsert({
-      where: { id: 'mock-user-1' },
-      update: {},
-      create: {
-        id: 'mock-user-1',
-        name: 'สมชาย ครีเอเตอร์',
-        email: 'somchai@mock.com',
-        role: 'USER',
-        trustScore: 10,
-      }
-    });
-    
-    const mockUser4 = await prisma.user.upsert({
-      where: { id: 'mock-user-4' },
-      update: {},
-      create: {
-        id: 'mock-user-4',
-        name: 'ดร. วิทยา ไดเรกเตอร์',
-        email: 'wittaya@mock.com',
-        role: 'DIRECTOR',
-        trustScore: 99,
-      }
-    });
-
-    await prisma.upgradeProposal.createMany({
-      data: [
-        {
-          bountyId: bounty.id,
-          proposerId: mockUser1.id,
-          vision: "ผมเป็นช่างภาพและนักออกแบบ UI ผมเห็นว่าแอพจองคิวควรมีหน้าตาที่สวยงาม ผมขอเอาแรงเข้าแลก (Sweat Equity) เพื่อช่วยออกแบบ UI ให้โปรเจกต์นี้ครับ",
-          proposedRole: "SWEAT_SHARE",
-          status: "PENDING"
-        },
-        {
-          bountyId: bounty.id,
-          proposerId: mockUser4.id,
-          vision: "โครงสร้าง MVP นี้น่าสนใจมาก ผมมีทีมพัฒนาที่เชี่ยวชาญด้าน React/Node.js พร้อมลุยทันที ผมเสนอให้เปลี่ยนเป็น Project เพื่อแบ่ง Rev-Share กันระยะยาว",
-          proposedRole: "PROJECT_MANAGER",
-          status: "PENDING"
-        }
-      ]
-    });
-
-    // Re-fetch to get the new proposals
-    bounty = await prisma.problemNode.findUnique({
-      where: { id: resolvedParams.id },
-      include: bountyInclude,
-    });
+    notFound();
   }
-
-
-  // Fallbacks if bounty is still null for some reason
-  if (!bounty) return <div>Not Found</div>;
 
   const isAdmin = user?.role === 'ADMIN';
   const isBountyOwner = Boolean(user && user.id === bounty.requesterId);
-  const isRequester = !user || isBountyOwner || isAdmin;
+  const isRequester = Boolean(isBountyOwner || isAdmin);
   const prizeTHB = (bounty.bountyPrizeSatang / 100).toLocaleString();
 
   // Parse Step 5 targets (Occupations & Skills) for Solvers

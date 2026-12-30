@@ -12,8 +12,10 @@ export const satangSchema = z.number().int().min(0); // สตางค์ ห�
 export const createProjectSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().optional(),
-  industryId: z.string().min(1),
-  ownerId: z.string().min(1),
+  industryId: z.string().min(1).optional(),
+  ownerId: z.string().min(1).optional(),
+  status: z.enum(['DRAFT', 'SIMULATION', 'HOT_MISSION', 'ACTIVE']).optional(),
+  projectBlueprint: z.string().optional(),
   budgetSatang: satangSchema.optional(),
   province: z.string().optional(),
   district: z.string().optional(),

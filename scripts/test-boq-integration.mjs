@@ -78,10 +78,10 @@ async function stopServer(child) {
   });
 }
 
-async function postJson(url, payload) {
+async function postJson(url, payload, headers = {}) {
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(payload),
   });
   return { status: res.status, data: await res.json() };
@@ -121,20 +121,29 @@ async function main() {
     const req = createRequire(path.join(ROOT_DIR, 'package.json'));
     const { PrismaClient } = req('@prisma/client');
     const db = new PrismaClient({ datasources: { db: { url: tempDbUrl } } });
+    const sessionToken = `boq-it-session-${crypto.randomBytes(16).toString('hex')}`;
     try {
       await db.industry.create({
         data: { name: 'ก่อสร้างและอสังหาริมทรัพย์', order: 1, macroFeePercentage: 500 },
       });
-      await db.user.create({
+      const testUser = await db.user.create({
         data: {
           name: 'Makoto',
           email: 'integration-test@makeadot.local',
           role: 'ADMIN',
         },
       });
+      await db.session.create({
+        data: {
+          sessionToken,
+          userId: testUser.id,
+          expires: new Date(Date.now() + 86_400_000),
+        },
+      });
     } finally {
       await db.$disconnect();
     }
+    const authHeaders = { cookie: `authjs.session-token=${sessionToken}` };
 
     const port = await getFreePort();
     const baseUrl = `http://127.0.0.1:${port}`;
@@ -276,24 +285,215 @@ async function main() {
       assert.equal(bad.status, 400);
     });
 
-    await check('POST /api/boq/[id]/escrow-plan COMMIT is atomic and idempotent', async () => {
-      const first = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
+    await check('Gate 1 Auth fails closed (401) in production when unauthenticated', async () => {
+      const unauthCommit = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
         paymentMethod: 'HYBRID_4_RAIL',
         mode: 'COMMIT',
       });
+      assert.equal(unauthCommit.status, 401);
+
+      const unauthProj = await postJson(`${baseUrl}/api/projects`, {
+        title: 'Unauthorized Draft',
+        description: 'Should fail closed',
+      });
+      assert.equal(unauthProj.status, 401);
+
+      const unauthManage = await fetch(`${baseUrl}/api/projects/manage`);
+      assert.equal(unauthManage.status, 401);
+
+      const unauthProfile = await fetch(`${baseUrl}/api/profile`);
+      assert.equal(unauthProfile.status, 401);
+    });
+
+    await check('POST /api/boq/[id]/escrow-plan COMMIT is atomic and idempotent with real session', async () => {
+      const first = await postJson(
+        `${baseUrl}/api/boq/${docId}/escrow-plan`,
+        {
+          paymentMethod: 'HYBRID_4_RAIL',
+          mode: 'COMMIT',
+        },
+        authHeaders
+      );
       assert.equal(first.status, 201);
       assert.equal(first.data.alreadyExists, false);
       assert.equal(first.data.escrow.milestones.length, 7);
       const sum = first.data.escrow.milestones.reduce((acc, m) => acc + m.amountSatang, 0);
       assert.equal(sum, 508733402);
 
-      const second = await postJson(`${baseUrl}/api/boq/${docId}/escrow-plan`, {
-        paymentMethod: 'HYBRID_4_RAIL',
-        mode: 'COMMIT',
-      });
+      const second = await postJson(
+        `${baseUrl}/api/boq/${docId}/escrow-plan`,
+        {
+          paymentMethod: 'HYBRID_4_RAIL',
+          mode: 'COMMIT',
+        },
+        authHeaders
+      );
       assert.equal(second.status, 200);
       assert.equal(second.data.alreadyExists, true);
       assert.equal(second.data.projectId, first.data.projectId);
+    });
+
+    await check('POST /api/projects & POST /api/bounties persist real records with authenticated session', async () => {
+      const draftRes = await postJson(
+        `${baseUrl}/api/projects`,
+        {
+          title: 'ทดสอบบันทึกฉบับร่างจาก /project/new',
+          description: 'เชื่อมฐานข้อมูลจริงพร้อม Blueprint',
+          status: 'DRAFT',
+          projectBlueprint: JSON.stringify({ knownDots: ['dev'], missingDots: ['design'] }),
+        },
+        authHeaders
+      );
+      assert.equal(draftRes.status, 201);
+      assert.equal(draftRes.data.success, true);
+      assert.ok(draftRes.data.id);
+
+      const bountyRes = await postJson(
+        `${baseUrl}/api/bounties`,
+        {
+          rawDescription: 'ซ่อมระบบท่อและไฟฟ้าฉุกเฉินกะดึก (LocalTab DB Test)',
+          problemCategory: 'รับจบงานฉุกเฉิน 24 ชม.',
+          bountyType: 'CASH',
+          bountyPrizeSatang: 250000,
+          impactScale: 'LOCAL',
+          urgencyState: 'HOT_MISSION',
+        },
+        authHeaders
+      );
+      assert.equal(bountyRes.status, 200);
+      assert.equal(bountyRes.data.success, true);
+      assert.ok(bountyRes.data.problemNodeId);
+    });
+
+    let awardedQuoteId = '';
+    await check('PATCH /api/boq/[id]/quotes updates SHORTLISTED/AWARDED exclusively', async () => {
+      const detRes = await fetch(`${baseUrl}/api/boq/${docId}`);
+      const det = await detRes.json();
+      assert.ok(det.document.quotes.length >= 2);
+      const q1 = det.document.quotes[0].id;
+      const q2 = det.document.quotes[1].id;
+      const p1 = await fetch(`${baseUrl}/api/boq/${docId}/quotes`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ quoteId: q1, status: 'AWARDED' }),
+      });
+      assert.equal(p1.status, 200);
+      const p2 = await fetch(`${baseUrl}/api/boq/${docId}/quotes`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ quoteId: q2, status: 'AWARDED' }),
+      });
+      assert.equal(p2.status, 200);
+      awardedQuoteId = q2;
+      const checkDet = await (await fetch(`${baseUrl}/api/boq/${docId}`)).json();
+      const awarded = checkDet.document.quotes.filter((q) => q.status === 'AWARDED');
+      assert.equal(awarded.length, 1);
+      assert.equal(awarded[0].id, awardedQuoteId);
+    });
+
+    await check('GET /api/flow/matches returns real DB matches (no fake pravatar)', async () => {
+      const mRes = await fetch(`${baseUrl}/api/flow/matches`);
+      assert.equal(mRes.status, 200);
+      const mData = await mRes.json();
+      assert.equal(mData.success, true);
+      assert.ok(Array.isArray(mData.matches) && mData.matches.length >= 1);
+      assert.ok(mData.matches.every((m) => !String(m.avatarUrl || '').includes('pravatar.cc')));
+    });
+
+    await check('Wave 2 Field Milestones: 401 unauth, Defect blocks release, Cash requires evidence, 2/3 releases DB', async () => {
+      const activeRes = await fetch(`${baseUrl}/api/escrow/active`);
+      assert.equal(activeRes.status, 200);
+      const activeData = await activeRes.json();
+      assert.equal(activeData.success, true);
+      assert.ok(activeData.vault && activeData.vault.milestones.length >= 1);
+      const m0 = activeData.vault.milestones[0];
+
+      // Unauthenticated fail-closed
+      const unauthApp = await postJson(`${baseUrl}/api/milestones/${m0.id}/approve`, {
+        signerRole: 'OWNER',
+        rail: 'FIELD_CASH',
+      });
+      assert.equal(unauthApp.status, 401);
+      const unauthDef = await postJson(`${baseUrl}/api/milestones/${m0.id}/defects`, {
+        title: 'Should fail closed',
+        severity: 'HIGH',
+      });
+      assert.equal(unauthDef.status, 401);
+
+      // Add HIGH defect -> must block approval
+      const defRes = await postJson(
+        `${baseUrl}/api/milestones/${m0.id}/defects`,
+        { title: 'รอยร้าวผนังทดสอบ', locationNote: 'ชั้น 1', severity: 'HIGH' },
+        authHeaders
+      );
+      assert.equal(defRes.status, 201);
+      const blocked = await postJson(
+        `${baseUrl}/api/milestones/${m0.id}/approve`,
+        { signerRole: 'OWNER', rail: 'FIELD_CASH' },
+        authHeaders
+      );
+      assert.equal(blocked.status, 409);
+
+      // Fix defect
+      const fixRes = await fetch(`${baseUrl}/api/milestones/${m0.id}/defects`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ defectId: defRes.data.defect.id, status: 'FIXED' }),
+      });
+      assert.equal(fixRes.status, 200);
+
+      // 1st signature (OWNER) succeeds
+      const s1 = await postJson(
+        `${baseUrl}/api/milestones/${m0.id}/approve`,
+        { signerRole: 'OWNER', rail: 'FIELD_CASH' },
+        authHeaders
+      );
+      assert.equal(s1.status, 201);
+      assert.equal(s1.data.releasedNow, false);
+      assert.equal(s1.data.approvalCount, 1);
+
+      // 2nd signature on FIELD_CASH without evidence must block (409)
+      const s2NoEv = await postJson(
+        `${baseUrl}/api/milestones/${m0.id}/approve`,
+        { signerRole: 'DIRECTOR', rail: 'FIELD_CASH' },
+        authHeaders
+      );
+      assert.equal(s2NoEv.status, 409);
+
+      // Upload valid tiny PNG evidence
+      const pngBytes = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64'
+      );
+      const fd = new FormData();
+      fd.append('kind', 'CASH_WITNESS');
+      fd.append('rail', 'FIELD_CASH');
+      fd.append('witnessOtpCode', '123456');
+      fd.append('note', 'ภาพหลักฐานทดสอบ');
+      fd.append('file', new Blob([pngBytes], { type: 'image/png' }), 'test-evidence.png');
+      const evRes = await fetch(`${baseUrl}/api/milestones/${m0.id}/evidence`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: fd,
+      });
+      assert.equal(evRes.status, 201);
+      const evJson = await evRes.json();
+      const diskUrl = evJson.evidence?.fileUrl || '';
+      if (diskUrl.startsWith('/uploads/evidence/')) {
+        const diskPath = path.join(ROOT_DIR, 'public', diskUrl);
+        if (fs.existsSync(diskPath)) fs.unlinkSync(diskPath);
+      }
+
+      // Now 2nd signature succeeds and releases exact satang
+      const s2 = await postJson(
+        `${baseUrl}/api/milestones/${m0.id}/approve`,
+        { signerRole: 'DIRECTOR', rail: 'FIELD_CASH' },
+        authHeaders
+      );
+      assert.equal(s2.status, 201);
+      assert.equal(s2.data.releasedNow, true);
+      assert.equal(s2.data.milestone.status, 'RELEASED');
+      assert.equal(s2.data.escrow.releasedSatang, m0.amountSatang);
     });
 
     if (fs.existsSync(RAMINTRA_V11_FIXTURE)) {

@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
-import { getCurrentUser } from "@/lib/auth-mock";
+import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth-session";
 
-const prisma = new PrismaClient();
+export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
+    const user = await getSessionUser();
+    const userId = user?.id ?? null;
+
+    if (!userId) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
@@ -18,8 +20,8 @@ export async function GET(req: Request) {
     const projects = await prisma.project.findMany({
       where: {
         OR: [
-          { ownerId: user.id },
-          { members: { some: { userId: user.id } } }
+          { ownerId: userId },
+          { members: { some: { userId } } }
         ]
       },
       include: {
@@ -48,12 +50,13 @@ export async function GET(req: Request) {
       }
     });
 
-    return NextResponse.json({ success: true, projects });
+    return NextResponse.json({ success: true, currentUserId: userId, projects });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching managed projects:", error);
+    const message = error instanceof Error ? error.message : "Internal Server Error";
     return NextResponse.json(
-      { success: false, error: error.message || "Internal Server Error" },
+      { success: false, error: message },
       { status: 500 }
     );
   }

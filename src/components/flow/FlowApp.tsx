@@ -49,10 +49,15 @@ const panelVariants = {
   exit: { opacity: 0, y: -20, scale: 0.95 },
 };
 
-const dummyResults = [
-  { name: "คุณเอ (Producer)", tags: "พร้อมรับงาน, มีสตูดิโอ", avatarUrl: "https://i.pravatar.cc/150?img=11", verified: true },
-  { name: "ทีม ABC", tags: "รับจ้างผลิตวิดีโอ", avatarUrl: "https://i.pravatar.cc/150?img=47" },
-];
+interface MatchResult {
+  id: string;
+  kind: 'PROJECT' | 'QUEST' | 'USER';
+  name: string;
+  tags: string;
+  href: string;
+  verified?: boolean;
+  avatarUrl?: string;
+}
 
 export function FlowApp({ 
   session, 
@@ -76,6 +81,9 @@ export function FlowApp({
   const [showOptions, setShowOptions] = useState(initialNodes.length > 0);
   const [showResults, setShowResults] = useState(false);
   const [loading, setLoading] = useState(initialNodes.length === 0);
+  const [matches, setMatches] = useState<MatchResult[]>([]);
+  const [matchesLoading, setMatchesLoading] = useState(false);
+  const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
 
   // Quantum Universe State
   const [universeDots, setUniverseDots] = useState<FloatingDot[]>([]);
@@ -219,21 +227,45 @@ export function FlowApp({
 
       if (isEnd) {
         setShowOptions(false);
+        const queryTokens = [...selectedKeywords, option.label].slice(-3);
+        setSelectedKeywords(queryTokens);
+        setMatchesLoading(true);
+        const qs = new URLSearchParams();
+        if (industry?.id) qs.set('industryId', industry.id);
+        if (queryTokens[0]) qs.set('q', queryTokens[0]);
+
         setTimeout(() => {
           if (routeUrl) {
             router.push(routeUrl);
           } else {
             setDisplayedText("");
             setShowResults(true);
-            typeText(targetNode?.question || "เราพบ 2 โอกาสที่ตรงกับทิศทางของคุณที่สุด");
+            fetch(`/api/flow/matches?${qs.toString()}`, { cache: 'no-store' })
+              .then((res) => res.json())
+              .then((data) => {
+                const list: MatchResult[] = Array.isArray(data?.matches) ? data.matches : [];
+                setMatches(list);
+                typeText(
+                  targetNode?.question ||
+                    (list.length > 0
+                      ? `พบ ${list.length} รายการจริงที่พร้อมเชื่อมต่อ`
+                      : "ยังไม่พบรายการที่ตรงเงื่อนไข ลองดูบอร์ดทั้งหมด")
+                );
+              })
+              .catch(() => {
+                setMatches([]);
+                typeText("โหลดรายการที่ตรงกันไม่สำเร็จ ลองเปิดบอร์ดกลาง");
+              })
+              .finally(() => setMatchesLoading(false));
           }
         }, 600);
       } else {
         setShowOptions(false);
+        setSelectedKeywords((prev) => [...prev, option.label].slice(-3));
         if (targetNode) setCurrentNodeId(targetNode.id);
       }
     },
-    [isTyping, nodes, typeText]
+    [isTyping, nodes, typeText, industry?.id, router, selectedKeywords]
   );
 
   const resetFlow = () => {
@@ -241,6 +273,8 @@ export function FlowApp({
     setCurrentNodeId(startNode?.id || null);
     setShowResults(false);
     setShowOptions(false);
+    setMatches([]);
+    setSelectedKeywords([]);
     
     // Reset Universe
     setUniverseDots(prev => prev.map((dot, i) => ({
@@ -404,25 +438,41 @@ export function FlowApp({
                 {!isTyping && (
                   <motion.div 
                     initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                    className="flex flex-col gap-4"
+                    className="flex flex-col gap-3"
                   >
-                    
-                    {dummyResults.map((res, i) => (
-                      <ResultCard
-                        key={i}
-                        index={i}
-                        name={res.name}
-                        tags={res.tags}
-                        avatarUrl={res.avatarUrl}
-                        verified={res.verified}
-                      />
-                    ))}
-                    <button 
-                      onClick={resetFlow}
-                      className="mt-6 text-sm text-gray-500 font-medium hover:text-brand-red transition flex justify-center w-full"
-                    >
-                      เริ่มค้นหาใหม่
-                    </button>
+                    {matchesLoading ? (
+                      <p className="text-center text-xs text-slate-500 py-4">กำลังค้นหารายการจากฐานข้อมูล...</p>
+                    ) : matches.length > 0 ? (
+                      matches.map((res, i) => (
+                        <ResultCard
+                          key={res.id}
+                          index={i}
+                          name={res.name}
+                          tags={res.tags}
+                          href={res.href}
+                          avatarUrl={res.avatarUrl}
+                          verified={res.verified}
+                        />
+                      ))
+                    ) : (
+                      <Link
+                        href="/board"
+                        className="w-full min-h-[42px] rounded-full bg-[#FF1A1A] text-white text-xs font-bold flex items-center justify-center"
+                      >
+                        เปิดดูบอร์ดงานทั้งหมด
+                      </Link>
+                    )}
+                    <div className="flex items-center justify-center gap-5 mt-4">
+                      <Link href="/board" className="min-h-[36px] inline-flex items-center text-xs font-bold text-[#0284C7] hover:underline">
+                        ดูบอร์ดทั้งหมด
+                      </Link>
+                      <button 
+                        onClick={resetFlow}
+                        className="min-h-[36px] text-xs text-slate-500 font-semibold hover:text-[#FF1A1A] transition"
+                      >
+                        เริ่มค้นหาใหม่
+                      </button>
+                    </div>
                     
                     {/* The 3 Equal Founders (Smart & Minimal) */}
                     <div className="flex items-end justify-center gap-6 mt-10 mb-2 h-16 pointer-events-none">

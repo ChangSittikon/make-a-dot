@@ -1025,19 +1025,19 @@ ${targetUrl}`;
               </div>
               <div className="grid grid-cols-3 gap-1.5 text-center">
                 <div className="bg-gray-50 p-2 rounded-lg border border-gray-200">
-                  <div className="text-[9px] font-bold text-gray-500">งวด 1</div>
+                  <div className="text-[10px] font-bold text-gray-500">งวด 1</div>
                   <div className="text-xs font-black text-gray-900">20%</div>
-                  <div className="text-[9px] text-gray-500">มัดจำ/เตรียมของ</div>
+                  <div className="text-[10px] text-gray-500">มัดจำ/เตรียมของ</div>
                 </div>
                 <div className="bg-gray-50 p-2 rounded-lg border border-gray-200">
-                  <div className="text-[9px] font-bold text-gray-500">งวด 2</div>
+                  <div className="text-[10px] font-bold text-gray-500">งวด 2</div>
                   <div className="text-xs font-black text-gray-900">40%</div>
-                  <div className="text-[9px] text-gray-500">ตรวจรับงานหลัก</div>
+                  <div className="text-[10px] text-gray-500">ตรวจรับงานหลัก</div>
                 </div>
                 <div className="bg-gray-50 p-2 rounded-lg border border-gray-200">
-                  <div className="text-[9px] font-bold text-gray-500">งวด 3</div>
+                  <div className="text-[10px] font-bold text-gray-500">งวด 3</div>
                   <div className="text-xs font-black text-brand-red">40%</div>
-                  <div className="text-[9px] text-gray-500">ตรวจรับสมบูรณ์</div>
+                  <div className="text-[10px] text-gray-500">ตรวจรับสมบูรณ์</div>
                 </div>
               </div>
             </div>

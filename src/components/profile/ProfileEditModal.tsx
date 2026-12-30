@@ -23,6 +23,7 @@ export default function ProfileEditModal({ user, onClose }: { user: EditableUser
   const [previewImage, setPreviewImage] = useState(user.image || '');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleImageClick = () => {
     fileInputRef.current?.click();
@@ -56,11 +57,11 @@ export default function ProfileEditModal({ user, onClose }: { user: EditableUser
         onClose();
         router.refresh();
       } else {
-        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+        setErrorMsg('เกิดข้อผิดพลาดในการบันทึกข้อมูล');
       }
     } catch (error) {
       console.error(error);
-      alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+      setErrorMsg('เกิดข้อผิดพลาดในการเชื่อมต่อ');
     } finally {
       setIsSaving(false);
     }
@@ -96,6 +97,11 @@ export default function ProfileEditModal({ user, onClose }: { user: EditableUser
         </div>
 
         <form onSubmit={handleSave} className="p-5 space-y-4">
+          {errorMsg && (
+            <p role="alert" className="text-xs font-semibold text-[#FF1A1A] bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+              {errorMsg}
+            </p>
+          )}
           <div className="flex justify-center mb-2">
             <div className="relative group cursor-pointer" onClick={handleImageClick}>
               <img

@@ -15,6 +15,7 @@ export default function AIConfigClient() {
   const [autoFallback, setAutoFallback] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loadingConfig, setLoadingConfig] = useState(true);
+  const [configNotice, setConfigNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   const [availableModels, setAvailableModels] = useState<any[]>([]);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
@@ -69,7 +70,7 @@ export default function AIConfigClient() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await fetch('/api/admin/ai-config', {
+      const res = await fetch('/api/admin/ai-config', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -79,9 +80,13 @@ export default function AIConfigClient() {
           fallbackModels: fallbackModels.join(',')
         })
       });
-      alert("บันทึกการตั้งค่า AI ลงฐานข้อมูลเรียบร้อยแล้ว");
-    } catch (err) {
-      alert("เกิดข้อผิดพลาดในการบันทึก");
+      if (res.ok) {
+        setConfigNotice({ kind: 'ok', text: 'บันทึกการตั้งค่า AI ลงฐานข้อมูลเรียบร้อยแล้ว' });
+      } else {
+        setConfigNotice({ kind: 'err', text: 'เกิดข้อผิดพลาดในการบันทึก' });
+      }
+    } catch {
+      setConfigNotice({ kind: 'err', text: 'เกิดข้อผิดพลาดในการบันทึก' });
     } finally {
       setSaving(false);
     }
@@ -333,7 +338,7 @@ export default function AIConfigClient() {
             </div>
           </div>
           
-          <div className="p-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer" onClick={() => alert("กำลังพัฒนาระบบตั้งโควต้า")}>
+          <div className="p-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer" onClick={() => setConfigNotice({ kind: 'ok', text: 'กำลังพัฒนาระบบตั้งโควต้ารายอุตสาหกรรม' })}>
             <div>
               <h4 className="font-bold text-sm text-gray-900">จำกัดโควต้า (Rate Limit)</h4>
               <p className="text-xs text-gray-500 mt-0.5">100 ครั้ง / วัน / อุตสาหกรรม</p>
@@ -342,6 +347,20 @@ export default function AIConfigClient() {
           </div>
         </div>
       </section>
+
+      {configNotice && (
+        <div
+          role="status"
+          className={`mt-3 rounded-xl border px-3.5 py-2 text-xs font-semibold flex items-center justify-between gap-2 ${
+            configNotice.kind === 'ok'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border-red-200 bg-red-50 text-red-700'
+          }`}
+        >
+          <span>{configNotice.text}</span>
+          <button type="button" onClick={() => setConfigNotice(null)} className="opacity-70 hover:opacity-100">ปิด</button>
+        </div>
+      )}
 
       <button 
         onClick={handleSave}

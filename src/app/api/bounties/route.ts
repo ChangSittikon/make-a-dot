@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth-mock";
-import { auth } from "@/auth";
+import { getSessionUser } from "@/lib/auth-session";
 import { VALID_IMPACT_SCALES } from "@/config/taxonomy";
 
 export const dynamic = "force-dynamic";
@@ -54,19 +53,12 @@ export async function POST(req: Request) {
         : 0;
 
     const safeImpactScale: string =
-      typeof impactScale === "string" && VALID_IMPACT_SCALES.includes(impactScale.toUpperCase() as any)
+      typeof impactScale === "string" && (VALID_IMPACT_SCALES as readonly string[]).includes(impactScale.toUpperCase())
         ? impactScale.toUpperCase()
         : "LOCAL";
 
-    // ===== GET AUTH / CENTRALIZED MOCK USER =====
-    const session = await auth();
-    let user = session?.user?.email
-      ? await prisma.user.findUnique({ where: { email: session.user.email } })
-      : null;
-
-    if (!user) {
-      user = await getCurrentUser();
-    }
+    // ===== GET AUTHENTICATED USER (FAIL-CLOSED IN PRODUCTION) =====
+    const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(

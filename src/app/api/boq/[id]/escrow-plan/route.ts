@@ -3,8 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/auth';
-import { getCurrentUser } from '@/lib/auth-mock';
+import { getSessionUser } from '@/lib/auth-session';
 import { aggregateByDivision, build7MilestonePlan, extractOwnerScopeItems } from '@/lib/boq/compare';
 
 const escrowPlanSchema = z.object({
@@ -76,14 +75,7 @@ export async function POST(
     }
 
     // COMMIT mode: create linked Project (if missing) + EscrowVault + 7 Milestones
-    const session = await auth();
-    let actor = session?.user?.id
-      ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { id: true } })
-      : null;
-    if (!actor) {
-      const mock = await getCurrentUser();
-      actor = mock ? { id: mock.id } : null;
-    }
+    const actor = await getSessionUser();
     if (!actor) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }

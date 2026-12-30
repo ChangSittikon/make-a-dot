@@ -7,6 +7,7 @@ import { BottomTabBar } from '@/components/shared/BottomTabBar';
 import BoqImportCard, { type BoqDocListItem } from '@/components/boq/BoqImportCard';
 import QuoteInputTable from '@/components/boq/QuoteInputTable';
 import QuoteVerdictPanel, { type SavedQuote } from '@/components/boq/QuoteVerdictPanel';
+import QuoteComparisonMatrix from '@/components/boq/QuoteComparisonMatrix';
 import BoqMilestoneBridge from '@/components/boq/BoqMilestoneBridge';
 import type { DivisionBenchmark, OwnerScopeItem } from '@/lib/boq/types';
 
@@ -168,6 +169,14 @@ export default function BoqCheckerPage() {
                     quotes={detail.quotes || []}
                     activeQuoteId={activeQuoteId}
                     onSelectQuote={setActiveQuoteId}
+                  />
+
+                  <QuoteComparisonMatrix
+                    boqDocumentId={detail.id}
+                    quotes={detail.quotes || []}
+                    onUpdated={() => {
+                      if (activeId) loadDetail(activeId);
+                    }}
                   />
 
                   <BoqMilestoneBridge

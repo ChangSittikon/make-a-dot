@@ -53,6 +53,7 @@ export default function AdminPage() {
   const [aiNodeCount, setAiNodeCount] = useState(5);
   const [aiToneLevel, setAiToneLevel] = useState(2); // 0-7 index
   const [aiSmartChoices, setAiSmartChoices] = useState<string[]>([]);
+  const [flowNotice, setFlowNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     fetch('/api/industries', { cache: 'no-store' })
@@ -104,7 +105,7 @@ export default function AdminPage() {
         throw new Error(errData.error || `HTTP ${res.status}`);
       }
       
-      alert('บันทึกสำเร็จ!');
+      setFlowNotice({ kind: 'ok', text: 'บันทึกสำเร็จ!' });
       
       // Update node count in sidebar
       setIndustries(inds => inds.map(ind => 
@@ -113,7 +114,7 @@ export default function AdminPage() {
           : ind
       ));
     } catch (err: any) {
-      alert('บันทึกล้มเหลว: ' + (err?.message || 'Unknown error'));
+      setFlowNotice({ kind: 'err', text: 'บันทึกล้มเหลว: ' + (err?.message || 'Unknown error') });
       console.error('Save error:', err);
     } finally {
       setSaving(false);
@@ -138,14 +139,14 @@ export default function AdminPage() {
         })
       });
       if (res.ok) {
-        alert('บันทึกการตั้งค่าสำเร็จ');
+        setFlowNotice({ kind: 'ok', text: 'บันทึกการตั้งค่าสำเร็จ' });
         setIndustries(inds => inds.map(ind => 
           ind.id === activeIndustryId 
             ? { ...ind, name: industryName, icon: industryIcon }
             : ind
         ));
       } else {
-        alert('บันทึกล้มเหลว');
+        setFlowNotice({ kind: 'err', text: 'บันทึกล้มเหลว' });
       }
     } catch (e) {
       console.error(e);
@@ -362,6 +363,21 @@ export default function AdminPage() {
           )}
 
           <div className="flex-1 overflow-auto p-8 relative">
+            {flowNotice && (
+              <div
+                role="status"
+                className={`mb-4 flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                  flowNotice.kind === 'ok'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-red-200 bg-red-50 text-red-700'
+                }`}
+              >
+                <span>{flowNotice.text}</span>
+                <button type="button" onClick={() => setFlowNotice(null)} className="text-current opacity-70 hover:opacity-100">
+                  ปิด
+                </button>
+              </div>
+            )}
             {activeTab === 'FLOW' && (
               <div className="relative max-w-3xl pb-32">
                 {/* Vertical tree line */}
@@ -498,9 +514,9 @@ export default function AdminPage() {
                         
                         if (!res.ok) {
                           if (data.error === 'Missing GOOGLE_GENERATIVE_AI_API_KEY in .env') {
-                            alert('ยังไม่ได้ตั้งค่า GOOGLE_GENERATIVE_AI_API_KEY ในไฟล์ .env ครับ');
+                            setFlowNotice({ kind: 'err', text: 'ยังไม่ได้ตั้งค่า GOOGLE_GENERATIVE_AI_API_KEY ในไฟล์ .env ครับ' });
                           } else {
-                            alert('เกิดข้อผิดพลาดในการสร้างด้วย AI: ' + (data.error || 'Unknown'));
+                            setFlowNotice({ kind: 'err', text: 'เกิดข้อผิดพลาดในการสร้างด้วย AI: ' + (data.error || 'Unknown') });
                           }
                           return;
                         }
@@ -514,7 +530,7 @@ export default function AdminPage() {
                         }
                       } catch (e) {
                         console.error(e);
-                        alert("เกิดข้อผิดพลาดในการเชื่อมต่อ AI");
+                        setFlowNotice({ kind: 'err', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI' });
                       } finally {
                         setSaving(false);
                       }

@@ -24,6 +24,7 @@ export const StepSummaryView: React.FC<StepSummaryViewProps> = ({
 }) => {
   const [isSaved, setIsSaved] = useState(false);
   const [isDeployed, setIsDeployed] = useState(false);
+  const [deployNotice, setDeployNotice] = useState<string | null>(null);
 
   const currentIndustry = INDUSTRIES_LIST.find((i) => i.id === selectedIndustryId) || INDUSTRIES_LIST[0];
   const currentSubIndustries = ALL_SUB_INDUSTRIES[selectedIndustryId] || [];
@@ -34,14 +35,17 @@ export const StepSummaryView: React.FC<StepSummaryViewProps> = ({
 
   const handleDeployQuest = () => {
     setIsDeployed(true);
-    setTimeout(() => {
-      alert('สร้างเควสต์สำเร็จ! โครงการถูกส่งเข้ากระดานเควสต์กลาง (Make a dot Board) เรียบร้อย');
-    }, 300);
+    setDeployNotice('สร้างเควสต์สำเร็จ! โครงการถูกส่งเข้ากระดานเควสต์กลาง (Make a dot Board) เรียบร้อย');
   };
 
   return (
     <div className="p-3 sm:p-4 space-y-4 font-prompt">
       {/* Banner */}
+      {deployNotice && (
+        <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-50/90 dark:bg-emerald-950/40 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          {deployNotice}
+        </div>
+      )}
       <div className="bg-gradient-to-r from-emerald-500/10 via-brand-red/10 to-transparent p-4 rounded-2xl border border-emerald-500/20">
         <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
           ขั้นตอนที่ 12 จาก 12: พร้อมเปิดตัว

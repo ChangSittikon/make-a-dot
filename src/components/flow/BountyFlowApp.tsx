@@ -97,6 +97,7 @@ export function BountyFlowApp() {
   const [showSummary, setShowSummary] = useState(false);
   const [createdBountyId, setCreatedBountyId] = useState<string | null>(null);
   const [userProfileId, setUserProfileId] = useState<string>("");
+  const [flowError, setFlowError] = useState<string | null>(null);
 
   const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
   const [industrySuggestions, setIndustrySuggestions] = useState<string[]>([]);
@@ -280,23 +281,24 @@ export function BountyFlowApp() {
   };
 
   const validateCurrentStep = (): boolean => {
+    setFlowError(null);
     if (!currentStep) return false;
     switch (currentStep.type) {
       case "DYNAMIC_REWARD":
-        if (!rewardValue) { alert("กรุณาระบุค่าตอบแทน"); return false; }
-        if (rewardValue.bountyType === "CASH" && rewardValue.bountyPrizeSatang <= 0) { alert("กรุณาระบุจำนวนเงิน"); return false; }
-        if (rewardValue.bountyType !== "CASH" && !rewardValue.bountyDescription.trim()) { alert("กรุณาระบุรายละเอียดค่าตอบแทน"); return false; }
+        if (!rewardValue) { setFlowError("กรุณาระบุค่าตอบแทน"); return false; }
+        if (rewardValue.bountyType === "CASH" && rewardValue.bountyPrizeSatang <= 0) { setFlowError("กรุณาระบุจำนวนเงิน"); return false; }
+        if (rewardValue.bountyType !== "CASH" && !rewardValue.bountyDescription.trim()) { setFlowError("กรุณาระบุรายละเอียดค่าตอบแทน"); return false; }
         return true;
       case "CASCADING_OPTIONS":
-        if (!cascadeValue?.requesterWorkTypeId || !cascadeValue?.requesterIndustryId) { alert("กรุณาเลือกประเภทงานและวงการ"); return false; }
+        if (!cascadeValue?.requesterWorkTypeId || !cascadeValue?.requesterIndustryId) { setFlowError("กรุณาเลือกประเภทงานและวงการ"); return false; }
         return true;
       case "MAGIC_SEARCH":
-        if (selectedOccupations.length === 0 && selectedSkills.length === 0 && !inputValue.trim()) { alert("กรุณาเลือกหรือค้นหาอาชีพ/ทักษะอย่างน้อย 1 รายการ"); return false; }
+        if (selectedOccupations.length === 0 && selectedSkills.length === 0 && !inputValue.trim()) { setFlowError("กรุณาเลือกหรือค้นหาอาชีพ/ทักษะอย่างน้อย 1 รายการ"); return false; }
         return true;
       case "OPTIONS":
         return true;
       default:
-        if (!inputValue.trim()) { alert("กรุณาระบุข้อมูล"); return false; }
+        if (!inputValue.trim()) { setFlowError("กรุณาระบุข้อมูล"); return false; }
         return true;
     }
   };
@@ -460,12 +462,12 @@ export function BountyFlowApp() {
           }
           runFinalSequence();
         } else {
-          alert("เกิดข้อผิดพลาด: " + (data.error ?? "Unknown error"));
+          setFlowError("เกิดข้อผิดพลาด: " + (data.error ?? "Unknown error"));
           setIsSubmitting(false);
         }
       }, 4000);
     } catch {
-      alert("Network Error — กรุณาลองใหม่อีกครั้ง");
+      setFlowError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่อีกครั้ง");
       setIsSubmitting(false);
     }
   };
@@ -848,6 +850,12 @@ export function BountyFlowApp() {
         </div>
 
         <div className="flex-1 flex flex-col relative z-10 overflow-y-auto">
+          {flowError && (
+            <div role="alert" className="mx-5 mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-[#FF1A1A] flex items-center justify-between gap-2">
+              <span>{flowError}</span>
+              <button type="button" onClick={() => setFlowError(null)} className="shrink-0 underline">ปิด</button>
+            </div>
+          )}
           <AnimatePresence mode="wait">
             {!isSubmitting ? (
               <motion.div

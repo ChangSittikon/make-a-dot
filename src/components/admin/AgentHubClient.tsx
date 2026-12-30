@@ -102,6 +102,7 @@ export default function AgentHubClient({
   
   const [saving, setSaving] = useState(false);
   const [savingWf, setSavingWf] = useState(false);
+  const [hubNotice, setHubNotice] = useState<string | null>(null);
 
   const handleCallAgent = () => {
     setShowWorkflowModal(true);
@@ -127,7 +128,11 @@ export default function AgentHubClient({
   };
 
   const handleSaveRule = async () => {
-    if (!ruleTitle.trim() || !ruleDesc.trim()) return alert("กรุณากรอกข้อมูลให้ครบ");
+    if (!ruleTitle.trim() || !ruleDesc.trim()) {
+      setHubNotice("กรุณากรอกข้อมูลให้ครบ");
+      return;
+    }
+    setHubNotice(null);
     setSaving(true);
     
     try {
@@ -169,7 +174,7 @@ export default function AgentHubClient({
             setShowRuleModal(false);
             setShowSkillsModal(true);
             router.refresh();
-          } else alert("Error saving");
+          } else setHubNotice("บันทึกไม่สำเร็จ");
       } else {
         // Add new rule -> POST 
         const res = await fetch("/api/admin/agent-skills", { 
@@ -187,10 +192,10 @@ export default function AgentHubClient({
           setShowRuleModal(false); 
           setShowSkillsModal(true); 
           router.refresh(); 
-        } else alert("เกิดข้อผิดพลาดในการเพิ่มกฎ"); 
+        } else setHubNotice("เกิดข้อผิดพลาดในการเพิ่มกฎ"); 
       } 
-    } catch (err) {
-      alert("เกิดข้อผิดพลาด");
+    } catch {
+      setHubNotice("เกิดข้อผิดพลาด");
     } finally {
       setSaving(false);
     }
@@ -207,9 +212,9 @@ export default function AgentHubClient({
       if (res.ok) {
         setShowWorkflowModal(false);
         router.refresh();
-      } else alert("บันทึกไม่สำเร็จ");
-    } catch (err) {
-      alert("เกิดข้อผิดพลาด");
+      } else setHubNotice("บันทึกไม่สำเร็จ");
+    } catch {
+      setHubNotice("เกิดข้อผิดพลาด");
     } finally {
       setSavingWf(false);
     }
@@ -223,6 +228,12 @@ export default function AgentHubClient({
 
   return (
     <div className="space-y-6">
+      {hubNotice && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 flex items-center justify-between gap-2">
+          <span>{hubNotice}</span>
+          <button type="button" onClick={() => setHubNotice(null)} className="text-red-500 hover:text-red-800">ปิด</button>
+        </div>
+      )}
       
       {/* Workflow Modal */}
       {showWorkflowModal && (

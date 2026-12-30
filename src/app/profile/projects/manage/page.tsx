@@ -1,14 +1,25 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BottomTabBar } from '@/components/shared/BottomTabBar';
 
 type TabFilter = 'ALL' | 'OWNER' | 'MEMBER' | 'ACTIVE' | 'COMPLETED';
 
+interface ManagedProject {
+  id: string;
+  title?: string | null;
+  status: string;
+  ownerId: string;
+  blueprintDotCode?: string | null;
+  budgetSatang: number;
+  industry?: { name?: string | null } | null;
+  owner?: { id?: string; name?: string | null; image?: string | null } | null;
+  members?: Array<{ userId: string }>;
+}
+
 export default function MyProjectsManagementPage() {
-  const [projects, setProjects] = useState<any[]>([]);
-  const [filteredProjects, setFilteredProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<ManagedProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabFilter>('ALL');
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -20,16 +31,18 @@ export default function MyProjectsManagementPage() {
         const res = await fetch('/api/projects/manage');
         const data = await res.json();
         if (data.success) {
-          setProjects(data.projects);
-          setFilteredProjects(data.projects);
-          
-          // Get current user id from the mock auth endpoint or just deduce it from the first owned project.
-          // Since we need it for role-based button rendering, let's fetch profile first or get it from API response if possible.
-          // Actually, let's deduce it if we have owned projects. If not, we might not need to show the button anyway.
-          const resProfile = await fetch('/api/profile');
-          const profileData = await resProfile.json();
-          if (profileData.success) {
-            setCurrentUserId(profileData.user.id);
+          setProjects(Array.isArray(data.projects) ? data.projects : []);
+
+          if (data.currentUserId) {
+            setCurrentUserId(data.currentUserId);
+          } else {
+            const resProfile = await fetch('/api/user/profile');
+            if (resProfile.ok) {
+              const profileData = await resProfile.json();
+              if (profileData.success && profileData.user?.id) {
+                setCurrentUserId(profileData.user.id);
+              }
+            }
           }
         }
       } catch (error) {
@@ -41,29 +54,22 @@ export default function MyProjectsManagementPage() {
     fetchMyProjects();
   }, []);
 
-  useEffect(() => {
-    if (!projects) return;
-    
-    // Client-side filtering
-    let result = projects;
+  const filteredProjects = useMemo(() => {
+    if (!projects.length) return [];
     switch (activeTab) {
       case 'OWNER':
-        result = projects.filter(p => p.ownerId === currentUserId);
-        break;
+        return projects.filter((p) => p.ownerId === currentUserId);
       case 'MEMBER':
-        result = projects.filter(p => p.ownerId !== currentUserId && p.members?.some((m: any) => m.userId === currentUserId));
-        break;
+        return projects.filter(
+          (p) => p.ownerId !== currentUserId && p.members?.some((m) => m.userId === currentUserId)
+        );
       case 'ACTIVE':
-        result = projects.filter(p => p.status === 'ACTIVE' || p.status === 'HOT_MISSION');
-        break;
+        return projects.filter((p) => p.status === 'ACTIVE' || p.status === 'HOT_MISSION');
       case 'COMPLETED':
-        result = projects.filter(p => p.status === 'COMPLETED' || p.status === 'CANCELLED');
-        break;
+        return projects.filter((p) => p.status === 'COMPLETED' || p.status === 'CANCELLED');
       default:
-        result = projects;
-        break;
+        return projects;
     }
-    setFilteredProjects(result);
   }, [activeTab, projects, currentUserId]);
 
   const tabs: { id: TabFilter; label: string }[] = [
@@ -214,9 +220,9 @@ export default function MyProjectsManagementPage() {
                         ดูรายละเอียด
                       </Link>
                       {isOwner && (
-                        <button className="flex-1 bg-gray-900 text-white font-bold py-2.5 rounded-full text-[12px] hover:bg-black transition-colors shadow-sm text-center">
+                        <Link href={`/project/${project.id}/edit`} className="flex-1 bg-gray-900 text-white font-bold py-2.5 rounded-full text-[12px] hover:bg-black transition-colors shadow-sm text-center">
                           จัดการโปรเจกต์
-                        </button>
+                        </Link>
                       )}
                     </div>
                   </div>

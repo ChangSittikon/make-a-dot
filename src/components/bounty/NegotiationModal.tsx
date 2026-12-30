@@ -365,14 +365,14 @@ export default function NegotiationModal({
                       className="bg-gray-50 p-2 rounded-xl border border-gray-200 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="text-[8.5px] font-bold text-gray-500 uppercase">
+                        <div className="text-[10px] font-bold text-gray-500 uppercase">
                           {phase.phase}
                         </div>
                         <div className="text-xs font-black text-gray-900 mt-0.5">
                           {phase.pct}
                         </div>
                       </div>
-                      <div className="text-[8.5px] text-gray-600 mt-1 leading-tight font-medium">
+                      <div className="text-[10px] text-gray-600 mt-1 leading-tight font-medium">
                         {phase.title}
                       </div>
                     </div>

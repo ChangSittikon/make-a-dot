@@ -122,14 +122,14 @@ export function PitchHeroCarousel({ audience, metrics, onOpenDetail }: PitchHero
         <>
           <span className="w-1.5 h-1.5 rounded-full mb-1 ring-1 ring-white" style={{ backgroundColor: focusRow.color }} />
           <span className="text-[18px] font-black tabular-nums tracking-tight">{focusRow.dotValue}</span>
-          <span className="text-[8px] font-semibold mt-1 opacity-90">{focusRow.amt}</span>
+          <span className="text-[10px] font-semibold mt-1 opacity-90">{focusRow.amt}</span>
         </>
       ) : (
         <>
           <span className="text-[19px] font-black tabular-nums tracking-tight">
             {(metrics.projectContract / 1_000_000).toFixed(2)}
           </span>
-          <span className="text-[8px] font-semibold mt-1 opacity-90">ล้านบาท · มูลค่าดีล</span>
+          <span className="text-[10px] font-semibold mt-1 opacity-90">ล้านบาท · มูลค่าดีล</span>
         </>
       );
     }
@@ -137,7 +137,7 @@ export function PitchHeroCarousel({ audience, metrics, onOpenDetail }: PitchHero
       return (
         <>
           <span className="text-[15px] font-black tabular-nums tracking-tight">12+1</span>
-          <span className="text-[7.5px] font-semibold mt-0.5 opacity-90">สายงาน</span>
+          <span className="text-[10px] font-semibold mt-0.5 opacity-90">สายงาน</span>
         </>
       );
     }

@@ -130,6 +130,12 @@ model User {
   matchesAsRequester MatchMakingLog[]  @relation("MatchRequester")
   matchesAsSolver    MatchMakingLog[]  @relation("MatchSolver")
 
+  // Field Construction Evidence, Defects & 2-of-3 Milestone Approvals
+  milestoneEvidences MilestoneEvidence[]
+  defectsReported    MilestoneDefect[]   @relation("DefectReporter")
+  defectsResolved    MilestoneDefect[]   @relation("DefectResolver")
+  milestoneApprovals MilestoneApproval[]
+
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
   userRequester User_Requester?
@@ -372,7 +378,72 @@ model Milestone {
   approvedAt   DateTime?
   releasedAt   DateTime?
 
+  evidences    MilestoneEvidence[]
+  defects      MilestoneDefect[]
+  approvals    MilestoneApproval[]
+
   createdAt DateTime @default(now())
+}
+
+model MilestoneEvidence {
+  id             String    @id @default(cuid())
+  milestoneId    String
+  milestone      Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  uploadedById   String
+  uploadedBy     User      @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  kind           String    @default("PHOTO") // PHOTO | PDF | CASH_WITNESS | SLIP | TX_HASH
+  rail           String    @default("BANK_TRANSFER") // BANK_TRANSFER | FIELD_CASH | USDT_SMART_VAULT | DOT_COIN
+  fileName       String
+  fileUrl        String
+  mimeType       String
+  sizeBytes      Int       @default(0)
+  note           String?
+  witnessOtpCode String?
+
+  createdAt      DateTime  @default(now())
+
+  @@index([milestoneId])
+  @@index([uploadedById])
+}
+
+model MilestoneDefect {
+  id             String    @id @default(cuid())
+  milestoneId    String
+  milestone      Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  reportedById   String
+  reportedBy     User      @relation("DefectReporter", fields: [reportedById], references: [id], onDelete: Cascade)
+  resolvedById   String?
+  resolvedBy     User?     @relation("DefectResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  title          String
+  locationNote   String?
+  severity       String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  status         String    @default("OPEN") // OPEN | FIXED | VERIFIED
+  photoUrl       String?
+  resolutionNote String?
+
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  @@index([milestoneId])
+  @@index([status])
+}
+
+model MilestoneApproval {
+  id          String    @id @default(cuid())
+  milestoneId String
+  milestone   Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  approverId  String
+  approver    User      @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  signerRole  String    // OWNER | CONTRACTOR | DIRECTOR
+  rail        String    @default("BANK_TRANSFER")
+  note        String?
+  approvedAt  DateTime  @default(now())
+
+  @@unique([milestoneId, signerRole])
+  @@index([milestoneId])
 }
 
 // ============================================================

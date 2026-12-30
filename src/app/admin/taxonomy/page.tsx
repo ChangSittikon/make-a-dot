@@ -157,7 +157,7 @@ export default function TaxonomyAdminPage() {
         setTimeout(() => setActionSuccessMsg(null), 4000);
       }
     } catch (e) {
-      alert("เกิดข้อผิดพลาดในการอนุมัติ");
+      setActionSuccessMsg("เกิดข้อผิดพลาดในการอนุมัติ");
     }
   };
 
@@ -181,7 +181,7 @@ export default function TaxonomyAdminPage() {
       const tempTag = testTagInput.trim();
       const existing = learnedTags.find((t) => t.tagName.toLowerCase() === tempTag.toLowerCase());
       if (existing) {
-        alert("คำนี้อยู่ในคิวการวิเคราะห์เรียบร้อยแล้ว");
+        setActionSuccessMsg("คำนี้อยู่ในคิวการวิเคราะห์เรียบร้อยแล้ว");
         setIsAnalyzingTest(false);
         return;
       }

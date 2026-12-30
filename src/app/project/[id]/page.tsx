@@ -1,10 +1,10 @@
 'use client';
-import { useState, use, useEffect } from 'react';
+import { useState, use, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import TrustShield from '@/components/shared/TrustShield';
-import TrustTimeline from '@/components/shared/TrustTimeline';
 import OmniBuildBoqSummaryCard from '@/components/project/OmniBuildBoqSummaryCard';
+import ProjectFieldMilestonesCard from '@/components/project/ProjectFieldMilestonesCard';
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -13,21 +13,36 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
   const [project, setProject] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchProject() {
-      try {
-        const res = await fetch(`/api/projects/${id}`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          setProject(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch project:", error);
-      } finally {
-        setIsLoading(false);
+  const fetchProject = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/projects/${id}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setProject(data);
       }
+    } catch (error) {
+      console.error("Failed to fetch project:", error);
+    } finally {
+      setIsLoading(false);
     }
-    fetchProject();
+  }, [id]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/projects/${id}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data) setProject(data);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch project:", error);
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, [id]);
 
   const handleBack = () => {
@@ -90,11 +105,11 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
             <p className="text-[10px] text-gray-500 dark:text-gray-400">{project.industry?.name || 'General'}</p> 
           </div> 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="px-2 py-1 text-[9px] font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-800 uppercase tracking-wider"> 
+            <span className="px-2 py-1 text-[10px] font-bold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full border border-blue-100 dark:border-blue-800 uppercase tracking-wider"> 
               {project.status === 'DRAFT' ? 'กำลังฟอร์มทีม' : project.status} 
             </span> 
-            <Link href={`/project/${project.id}/edit`} className="w-7 h-7 flex items-center justify-center bg-brand-red/10 text-brand-red rounded-full hover:bg-brand-red hover:text-white transition-colors border border-brand-red/20 shadow-sm">
-              <i className="fa-solid fa-gear text-[10px]"></i>
+            <Link href={`/project/${project.id}/edit`} className="w-8 h-8 flex items-center justify-center bg-brand-red/10 text-brand-red rounded-full hover:bg-brand-red hover:text-white transition-colors border border-brand-red/20 shadow-sm">
+              <i className="fa-solid fa-gear text-[11px]"></i>
             </Link>
           </div>
         </header> 
@@ -120,7 +135,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 <div className="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
                   <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${fundingPercent}%` }}></div>
                 </div>
-                <p className="text-[9px] text-gray-400 mt-1.5 text-right">{fundingPercent}% Funded</p>
+                <p className="text-[10px] text-gray-400 mt-1.5 text-right">{fundingPercent}% Funded</p>
               </div>
 
               {/* RevShare Card */}
@@ -135,7 +150,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                 <div className="w-full bg-gray-100 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
                   <div className="bg-blue-500 h-full rounded-full" style={{ width: `${totalRevShareDistributed}%` }}></div>
                 </div>
-                <p className="text-[9px] text-gray-500 dark:text-gray-400 mt-1.5 text-right">เหลือ {availableRevShare}% (Available)</p>
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1.5 text-right">เหลือ {availableRevShare}% (Available)</p>
               </div>
             </div>
 
@@ -176,7 +191,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                       <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">ผลตอบแทน: <span className="font-bold text-gray-700 dark:text-gray-300">{role.offer}</span></p>
                     </div>
                   </div>
-                  <span className={`px-2 py-1 rounded-md text-[9px] font-bold ${role.type === 'Cash' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'}`}>
+                  <span className={`px-2 py-1 rounded-md text-[10px] font-bold shrink-0 ${role.type === 'Cash' ? 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'}`}>
                     {role.type}
                   </span>
                 </div>
@@ -208,33 +223,22 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ id: st
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-black text-gray-900 dark:text-white">{member.revSharePercentage / 100}%</p>
-                    <p className="text-[9px] text-gray-400 uppercase tracking-wider font-bold">RevShare</p>
+                    <p className="text-[10px] text-gray-400 uppercase tracking-wider font-bold">RevShare</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Escrow Details (If exists) */}
+          {/* Escrow Details & Field Inspection (If exists) */}
           {escrow && (
-            <section className="border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#1e2329] rounded-[16px] p-4 shadow-sm">
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <h3 className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
-                    <i className="fa-solid fa-vault text-gray-600 dark:text-gray-400"></i>
-                    Escrow Vault
-                  </h3>
-                </div>
-                <div className="text-right">
-                   <p className="text-sm font-black text-gray-900 dark:text-white">
-                     ฿{(escrow.totalAmountSatang / 100).toLocaleString('th-TH')}
-                   </p>
-                </div>
-              </div>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                เงินทุนส่วนนี้ถูกล็อคไว้ในระบบ Escrow จะเบิกจ่ายได้ต่อเมื่องานสำเร็จตาม Milestone ที่ตกลงไว้ใน Smart Contract เท่านั้น
-              </p>
-            </section>
+            <ProjectFieldMilestonesCard
+              escrowTotalSatang={escrow.totalAmountSatang || 0}
+              releasedSatang={escrow.releasedSatang || 0}
+              paymentMethod={escrow.paymentMethod || 'BANK_TRANSFER'}
+              milestones={escrow.milestones || []}
+              onRefresh={fetchProject}
+            />
           )}
 
         </main>

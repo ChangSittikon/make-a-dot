@@ -13,11 +13,40 @@ export async function GET(
     const project = await prisma.project.findUnique({
       where: { id },
       include: {
-        members: { include: { user: true } },
+        industry: { select: { id: true, name: true } },
+        members: {
+          include: {
+            user: {
+              select: { id: true, name: true, avatarUrl: true, image: true, role: true, isVerified: true },
+            },
+          },
+        },
         canvas: { include: { resources: true } },
-        escrow: { include: { milestones: true } },
+        escrow: {
+          include: {
+            milestones: {
+              orderBy: { order: 'asc' },
+              include: {
+                evidences: {
+                  orderBy: { createdAt: 'desc' },
+                  include: { uploadedBy: { select: { name: true } } },
+                },
+                defects: {
+                  orderBy: { createdAt: 'desc' },
+                  include: { reportedBy: { select: { name: true } } },
+                },
+                approvals: {
+                  orderBy: { approvedAt: 'asc' },
+                  include: { approver: { select: { name: true } } },
+                },
+              },
+            },
+          },
+        },
         guarantor: true,
-        endorsements: true,
+        endorsements: {
+          include: { director: { select: { displayName: true, title: true } } },
+        },
         simulations: { orderBy: { createdAt: 'desc' } }
       }
     });

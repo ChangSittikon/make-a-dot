@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -16,40 +16,211 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BottomTabBar } from '@/components/shared/BottomTabBar';
-import { NewProjectStepResult } from '@/components/project/NewProjectStepResult';
+import {
+  NewProjectStepResult,
+  type MissingDotRecommendation,
+  type SavedDraftProject,
+} from '@/components/project/NewProjectStepResult';
 
 const KNOWN_DOT_OPTIONS = [
-  { id: 'dev', name: 'เขียนระบบ', Icon: Code2 },
-  { id: 'design', name: 'ออกแบบ', Icon: PenTool },
-  { id: 'marketing', name: 'การตลาด', Icon: Megaphone },
-  { id: 'capital', name: 'เงินทุน', Icon: Coins },
-  { id: 'time', name: 'เวลาเต็มที่', Icon: Clock },
-  { id: 'connection', name: 'เครือข่าย', Icon: Handshake },
+  {
+    id: 'dev',
+    name: 'เขียนระบบ',
+    Icon: Code2,
+    missingTitle: 'ผู้เชี่ยวชาญสายเทคนิค',
+    missingDesc: 'ช่วยวางโครงสร้างระบบและฐานข้อมูลให้ใช้งานได้จริงอย่างปลอดภัย',
+  },
+  {
+    id: 'design',
+    name: 'ออกแบบ',
+    Icon: PenTool,
+    missingTitle: 'นักออกแบบประสบการณ์ใช้งาน',
+    missingDesc: 'ช่วยจัดหน้าจอและขั้นตอนใช้งานให้คนทั่วไปเข้าใจง่ายตั้งแต่รุ่นแรก',
+  },
+  {
+    id: 'marketing',
+    name: 'การตลาด',
+    Icon: Megaphone,
+    missingTitle: 'ผู้วางแผนการตลาดและลูกค้า',
+    missingDesc: 'ช่วยทดสอบกลุ่มเป้าหมายและวางช่องทางสร้างรายได้จริง',
+  },
+  {
+    id: 'capital',
+    name: 'เงินทุน',
+    Icon: Coins,
+    missingTitle: 'พาร์ทเนอร์ร่วมทุนและคลังงวดงาน',
+    missingDesc: 'ช่วยวางแผนต้นทุนตั้งต้นและแบ่งงวดจ่ายผ่านระบบพักมูลค่า',
+  },
+  {
+    id: 'time',
+    name: 'เวลาเต็มที่',
+    Icon: Clock,
+    missingTitle: 'ผู้ประสานงานลงมือทำหลัก',
+    missingDesc: 'ช่วยขับเคลื่อนงานรายสัปดาห์และติดตามส่งมอบให้เสร็จตามแผน',
+  },
+  {
+    id: 'connection',
+    name: 'เครือข่าย',
+    Icon: Handshake,
+    missingTitle: 'ผู้เปิดตลาดและคู่ค้าในวงการ',
+    missingDesc: 'ช่วยเชื่อมซัพพลายเออร์ พื้นที่ และพันธมิตรที่เกี่ยวข้อง',
+  },
 ] as const;
 
 const STEP_LABELS = ['ไอเดีย', 'สิ่งที่มี', 'จุดที่ขาด'] as const;
 
+interface IndustryOption {
+  id: string;
+  name: string;
+}
+
 export default function ProjectBuilder() {
   const [step, setStep] = useState(1);
   const [idea, setIdea] = useState('');
+  const [industries, setIndustries] = useState<IndustryOption[]>([]);
+  const [industryId, setIndustryId] = useState('');
   const [knownDots, setKnownDots] = useState<string[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [showDeepDetail, setShowDeepDetail] = useState(false);
-  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedProject, setSavedProject] = useState<SavedDraftProject | null>(null);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const [requiresSignIn, setRequiresSignIn] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/industries')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!active || !Array.isArray(data)) return;
+        const list = data
+          .filter((item): item is IndustryOption => Boolean(item && item.id && item.name))
+          .map((item) => ({ id: item.id, name: item.name }));
+        setIndustries(list);
+        if (list.length > 0) {
+          setIndustryId((prev) => prev || list[0].id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const recommendations = useMemo<MissingDotRecommendation[]>(() => {
+    const missing = KNOWN_DOT_OPTIONS.filter((opt) => !knownDots.includes(opt.id));
+    if (missing.length === 0) {
+      return [
+        {
+          id: 'director-review',
+          title: 'ผู้อำนวยการวงการที่ปรึกษา',
+          desc: 'คุณมีองค์ประกอบครบแล้ว แนะนำให้ขอคำรับรองความเสี่ยงและแผนขยายผลก่อนเปิดจริง',
+          tag: 'แนะนำเพิ่ม',
+          tagTone: 'emerald',
+        },
+        {
+          id: 'escrow-structure',
+          title: 'กติกาแบ่งสัดส่วนและงวดงาน',
+          desc: 'บันทึกฉบับร่างแล้วตั้งกระดาน Collaboration Canvas เพื่อล็อกกติกาทีมให้ชัดเจน',
+          tag: 'พร้อมตั้งค่า',
+          tagTone: 'emerald',
+        },
+      ];
+    }
+
+    return missing.slice(0, 2).map((opt, idx) => ({
+      id: opt.id,
+      title: opt.missingTitle,
+      desc: opt.missingDesc,
+      tag: idx === 0 ? 'ยังขาด' : 'แนะนำเพิ่ม',
+      tagTone: idx === 0 ? 'amber' : 'emerald',
+    }));
+  }, [knownDots]);
+
+  const knownLabels = useMemo(
+    () =>
+      KNOWN_DOT_OPTIONS.filter((opt) => knownDots.includes(opt.id)).map((opt) => opt.name),
+    [knownDots]
+  );
 
   const handleAnalyze = () => {
     setIsAnalyzing(true);
-    setDraftNote(null);
+    setDraftError(null);
+    setRequiresSignIn(false);
+    setSavedProject(null);
     window.setTimeout(() => {
       setIsAnalyzing(false);
       setStep(3);
-    }, 900);
+    }, 350);
   };
 
   const toggleDot = (dot: string) => {
+    setSavedProject(null);
     setKnownDots((prev) =>
       prev.includes(dot) ? prev.filter((d) => d !== dot) : [...prev, dot]
     );
+  };
+
+  const handleSaveDraft = async () => {
+    const trimmed = idea.trim();
+    if (!trimmed) {
+      setDraftError('กรุณากรอกรายละเอียดไอเดียก่อนบันทึก');
+      return;
+    }
+
+    setIsSaving(true);
+    setDraftError(null);
+    setRequiresSignIn(false);
+
+    try {
+      const firstLine = trimmed.split(/\r?\n/)[0].trim();
+      const title = firstLine.length > 80 ? `${firstLine.slice(0, 77)}...` : firstLine;
+      const missingIds = KNOWN_DOT_OPTIONS.filter((o) => !knownDots.includes(o.id)).map(
+        (o) => o.id
+      );
+
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          description: trimmed,
+          industryId: industryId || undefined,
+          status: 'DRAFT',
+          projectBlueprint: JSON.stringify({
+            idea: trimmed,
+            knownDots,
+            missingDots: missingIds,
+            createdVia: 'project_new_wizard',
+          }),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setRequiresSignIn(true);
+        setDraftError('กรุณาเข้าสู่ระบบก่อนบันทึกฉบับร่างลงฐานข้อมูล');
+        return;
+      }
+      if (!res.ok || !data?.id) {
+        setDraftError(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'ไม่สามารถบันทึกฉบับร่างได้ กรุณาลองใหม่อีกครั้ง'
+        );
+        return;
+      }
+
+      setSavedProject({
+        id: data.id,
+        title: data.title || title,
+        industryName: data.industry?.name,
+      });
+    } catch {
+      setDraftError('เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -58,7 +229,7 @@ export default function ProjectBuilder() {
         <header className="px-4 py-3 bg-white border-b border-slate-900/10 flex items-center gap-2.5 shrink-0">
           <Link
             href="/ecosystem?subtab=universal&section=project"
-            aria-label="กลับไปประตูโปรเจกต์ที่หน้าชาวบ้าน2"
+            aria-label="กลับไปประตูโปรเจกต์ที่หน้าเชื่อมดอท"
             className="w-9 h-9 rounded-full border border-slate-900/10 bg-white flex items-center justify-center text-slate-700 hover:border-[#FF1A1A] hover:text-[#FF1A1A] transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -125,17 +296,39 @@ export default function ProjectBuilder() {
                       โปรเจกต์ของคุณอยากทำอะไร
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      เขียนสั้นๆ เพื่อช่วยจัดทีมและดูสิ่งที่ยังขาด
+                      เขียนสั้นๆ เพื่อช่วยจัดทีมและบันทึกฉบับร่าง
                     </p>
                   </div>
                 </div>
 
                 <textarea
                   value={idea}
-                  onChange={(e) => setIdea(e.target.value)}
+                  onChange={(e) => {
+                    setIdea(e.target.value);
+                    setSavedProject(null);
+                  }}
                   placeholder="เช่น อยากทำแอปช่วยดูแลสัตว์จรจัด โดยให้คนถ่ายรูปแจ้งพิกัดได้ง่าย"
                   className="w-full h-36 p-3.5 rounded-2xl bg-[#FAFAFB] border border-slate-900/10 focus:border-[#FF1A1A] outline-none resize-none text-sm text-[#0F172A] placeholder:text-slate-400"
                 />
+
+                {industries.length > 0 && (
+                  <label className="block space-y-1">
+                    <span className="text-[11px] font-bold text-slate-500">
+                      หมวดอุตสาหกรรม
+                    </span>
+                    <select
+                      value={industryId}
+                      onChange={(e) => setIndustryId(e.target.value)}
+                      className="w-full min-h-[42px] px-3 rounded-xl bg-[#FAFAFB] border border-slate-900/10 text-xs font-semibold text-[#0F172A] focus:border-[#FF1A1A] outline-none"
+                    >
+                      {industries.map((ind) => (
+                        <option key={ind.id} value={ind.id}>
+                          {ind.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
 
                 <button
                   type="button"
@@ -213,11 +406,26 @@ export default function ProjectBuilder() {
 
             {step === 3 && (
               <NewProjectStepResult
+                recommendations={recommendations}
+                knownLabels={knownLabels}
                 showDeepDetail={showDeepDetail}
-                draftNote={draftNote}
+                isSaving={isSaving}
+                savedProject={savedProject}
+                draftError={draftError}
+                requiresSignIn={requiresSignIn}
                 onToggleDeepDetail={() => setShowDeepDetail((prev) => !prev)}
-                onBack={() => setStep(2)}
-                onSaveDraft={() => setDraftNote('หน้านี้ยังเป็นโหมดตัวอย่าง ยังไม่บันทึกลงฐานข้อมูล')}
+                onBack={() => {
+                  if (savedProject) {
+                    setIdea('');
+                    setKnownDots([]);
+                    setSavedProject(null);
+                    setDraftError(null);
+                    setStep(1);
+                  } else {
+                    setStep(2);
+                  }
+                }}
+                onSaveDraft={handleSaveDraft}
               />
             )}
           </section>

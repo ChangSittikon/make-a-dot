@@ -2,14 +2,17 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/auth-session';
 
-export async function POST(request: Request) {
+export async function POST() {
   try {
-    // Get the first user and industry to act as dummy data
-    const user = await prisma.user.findFirst();
-    const industry = await prisma.industry.findFirst();
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const industry = await prisma.industry.findFirst({ orderBy: { order: 'asc' } });
 
-    if (!user || !industry) {
+    if (!industry) {
       return NextResponse.json({ error: 'Database not seeded properly' }, { status: 400 });
     }
 

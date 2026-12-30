@@ -19,6 +19,7 @@ export interface SavedQuote {
   contractorName: string;
   quoteRefNo: string | null;
   totalQuotedSatang: number;
+  status?: string;
   variancePct: number;
   missingCoreCount: number;
   verdictSummary: string | null;

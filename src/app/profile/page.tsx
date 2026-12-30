@@ -1,5 +1,4 @@
-import { auth } from '@/auth';
-import { getCurrentUser } from '@/lib/auth-mock';
+import { resolveSessionUser } from '@/lib/auth-session';
 import { prisma } from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -15,30 +14,22 @@ import RecentActivitySection from '@/components/profile/RecentActivitySection';
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {
-  let session = await auth();
-  
-  if (!session || !session.user) {
-    const mockUser = await getCurrentUser();
-    if (mockUser) {
-      session = {
-        user: {
-          id: mockUser.id,
-          name: mockUser.name,
-          email: mockUser.email,
-          role: mockUser.role,
-        },
-        expires: new Date(Date.now() + 86400000).toISOString(),
-      } as any;
-    } else {
-      redirect('/api/auth/signin?callbackUrl=/profile');
-    }
-  }
-
-  if (!session?.user?.id) {
+  const resolved = await resolveSessionUser();
+  if (!resolved) {
     redirect('/api/auth/signin?callbackUrl=/profile');
   }
 
-  const sessionUser = session.user;
+  const sessionUser = resolved.user;
+  const session = {
+    user: {
+      id: sessionUser.id,
+      name: sessionUser.name,
+      email: sessionUser.email,
+      image: sessionUser.image,
+      role: sessionUser.role,
+    },
+    expires: resolved.expires,
+  };
 
   const user = await prisma.user.findUnique({
     where: { id: sessionUser.id },

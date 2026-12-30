@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma"
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
+  trustHost: true,
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
@@ -18,7 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Add role to session (custom property)
         // Note: we might need to cast or define types, but in JS/TS without strict type checking on session it works
         // The role is stored on the user model, so we can access it from the user parameter
-        session.user.role = (user as any).role || 'USER'
+        session.user.role = (user as { role?: string }).role || 'USER'
       }
       return session
     },

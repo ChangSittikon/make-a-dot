@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth-mock";
-import { auth } from "@/auth";
+import { getSessionUser } from "@/lib/auth-session";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -54,14 +53,7 @@ export async function POST(req: Request, { params }: RouteParams) {
     const body = await req.json();
 
     // 1. Resolve User
-    const session = await auth();
-    let user = session?.user?.email
-      ? await prisma.user.findUnique({ where: { email: session.user.email } })
-      : null;
-
-    if (!user) {
-      user = await getCurrentUser();
-    }
+    const user = await getSessionUser();
 
     if (!user) {
       return NextResponse.json(
@@ -185,13 +177,12 @@ export async function PATCH(req: Request, { params }: RouteParams) {
     }
 
     // 1. Resolve User (Must be Requester or ADMIN)
-    const session = await auth();
-    let user = session?.user?.email
-      ? await prisma.user.findUnique({ where: { email: session.user.email } })
-      : null;
-
+    const user = await getSessionUser();
     if (!user) {
-      user = await getCurrentUser();
+      return NextResponse.json(
+        { success: false, error: "กรุณาเข้าสู่ระบบก่อนทำรายการ" },
+        { status: 401 }
+      );
     }
 
     const bounty = await prisma.problemNode.findUnique({

@@ -9,6 +9,7 @@ export default function NegotiationSandbox({ bountyId, prizeTHB, requesterName }
   const [kpis, setKpis] = useState([{ metric: '', target: '', deadline: '' }]);
   const [contractType, setContractType] = useState('SMART_CONTRACT');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   const handleAddKpi = () => {
     setKpis([...kpis, { metric: '', target: '', deadline: '' }]);
@@ -33,13 +34,13 @@ export default function NegotiationSandbox({ bountyId, prizeTHB, requesterName }
       });
       const data = await res.json();
       if (data.success) {
-        alert('ตกลงรับงานสำเร็จ!');
+        setNotice({ kind: 'ok', text: 'ตกลงรับงานสำเร็จ!' });
         router.push('/profile');
       } else {
-        alert('เกิดข้อผิดพลาด: ' + data.error);
+        setNotice({ kind: 'err', text: 'เกิดข้อผิดพลาด: ' + data.error });
       }
-    } catch (e) {
-      alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    } catch {
+      setNotice({ kind: 'err', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' });
     } finally {
       setIsSubmitting(false);
     }
@@ -132,6 +133,11 @@ export default function NegotiationSandbox({ bountyId, prizeTHB, requesterName }
         >
           {isSubmitting ? 'กำลังดำเนินการ...' : 'ยืนยันข้อตกลง (Accept)'}
         </button>
+        {notice && (
+          <p role="status" className={`text-center text-xs font-semibold mb-2 ${notice.kind === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>
+            {notice.text}
+          </p>
+        )}
         <p className="text-center text-[10px] text-gray-400 mb-5">
           ระบบจะทำการล็อกทรัพยากร (Escrow) และเริ่มนับเวลาทำงานทันที
         </p>
